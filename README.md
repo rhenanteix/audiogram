@@ -125,4 +125,4 @@ Backend:
 
 ## 📄 Licença
 
-Uso interno.
+AGPLv3 — GNU Affero General Public License v3. Consulte o arquivo [LICENSE](LICENSE).
