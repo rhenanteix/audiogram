@@ -23,10 +23,7 @@ export default function Hero() {
 
       <div className="container hero__inner">
         <div className="hero__content">
-          <motion.span className="hero__badge" {...fade(0)}>
-            <span className="hero__badge-dot" />
-            {content.hero.badge}
-          </motion.span>
+
 
           <motion.h1 className="hero__title" {...fade(0.08)}>
             {content.hero.headline}
