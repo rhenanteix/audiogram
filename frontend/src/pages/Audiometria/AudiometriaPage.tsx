@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react'
 import {
   Card, Col, Row, Typography, Input, Divider, Tag, Select,
-  Button, Space, Alert, Spin, App,
+  Button, Space, Alert, Spin, App, InputNumber,
 } from 'antd'
 import {
   SaveOutlined, FilePdfOutlined, CheckCircleOutlined, LoadingOutlined, EditOutlined, CloseOutlined,
 } from '@ant-design/icons'
+import { useSearchParams } from 'react-router-dom'
 import AudiogramChart from './AudiogramChart'
 import ThresholdInput from './ThresholdInput'
 import SpeechAudiometryInput from './SpeechAudiometryInput'
@@ -227,8 +228,25 @@ interface AudiometriaPageProps {
   cdAtendimento?: number | null
 }
 
-export default function AudiometriaPage({ cdPaciente, cdAtendimento }: AudiometriaPageProps) {
+function toPositiveInt(value: string | null): number | null {
+  if (!value) return null
+  const n = Number(value)
+  return Number.isFinite(n) && n > 0 ? n : null
+}
+
+export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendimento: cdAtendimentoProp }: AudiometriaPageProps) {
   const { notification } = App.useApp()
+  const [searchParams] = useSearchParams()
+
+  // Identificação do paciente: prioriza props, depois query string, senão vazio.
+  // Sem isso os botões de ação ficavam permanentemente desabilitados.
+  const [cdPaciente, setCdPaciente] = useState<number | null>(
+    cdPacienteProp ?? toPositiveInt(searchParams.get('cdPaciente')),
+  )
+  const [cdAtendimento, setCdAtendimento] = useState<number | null>(
+    cdAtendimentoProp ?? toPositiveInt(searchParams.get('cdAtendimento')),
+  )
+
   const [data, setData] = useState<AudiometryData>(emptyData())
   const [idExame, setIdExame] = useState<number | null>(null)
   const [status, setStatus] = useState<string | null>(null)
@@ -244,6 +262,28 @@ export default function AudiometriaPage({ cdPaciente, cdAtendimento }: Audiometr
   const gradeLeft = ptaLeft !== null ? classifyHearingLoss(ptaLeft) : null
   const isFinalizado = status === 'FINALIZADO'
   const isDisabled = isFinalizado && !editMode
+  const hasChiefComplaint = !!data.chiefComplaint && data.chiefComplaint.trim() !== ''
+
+  // Reinicia o exame carregado quando o paciente/atendimento muda.
+  function resetExame() {
+    setIdExame(null)
+    setStatus(null)
+    setEditMode(false)
+    setData(emptyData())
+    setDataOriginal(emptyData())
+  }
+
+  function handlePacienteChange(value: number | null) {
+    if (value === cdPaciente) return
+    setCdPaciente(value)
+    resetExame()
+  }
+
+  function handleAtendimentoChange(value: number | null) {
+    if (value === cdAtendimento) return
+    setCdAtendimento(value)
+    resetExame()
+  }
 
   // Carrega exame existente ao abrir
   useEffect(() => {
@@ -365,6 +405,47 @@ export default function AudiometriaPage({ cdPaciente, cdAtendimento }: Audiometr
 
   return (
     <div style={{ padding: '0 8px' }}>
+      {/* Identificação do Paciente */}
+      <Card
+        style={{ marginBottom: 16, boxShadow: '0 2px 8px rgba(0, 0, 0, 0.08)', borderLeft: '4px solid #667eea' }}
+        size="small"
+      >
+        <Row gutter={[16, 16]} align="middle">
+          <Col xs={24} sm={12} md={8}>
+            <Text strong style={{ display: 'block', marginBottom: 6 }}>
+              <span style={{ color: '#ff4d4f' }}>*</span> Prontuário do Paciente
+            </Text>
+            <InputNumber
+              style={{ width: '100%' }}
+              min={1}
+              controls={false}
+              placeholder="Informe o prontuário"
+              value={cdPaciente ?? undefined}
+              onChange={(v) => handlePacienteChange(typeof v === 'number' ? v : null)}
+              status={!cdPaciente ? 'warning' : undefined}
+            />
+          </Col>
+          <Col xs={24} sm={12} md={8}>
+            <Text strong style={{ display: 'block', marginBottom: 6 }}>Atendimento (opcional)</Text>
+            <InputNumber
+              style={{ width: '100%' }}
+              min={1}
+              controls={false}
+              placeholder="Código do atendimento"
+              value={cdAtendimento ?? undefined}
+              onChange={(v) => handleAtendimentoChange(typeof v === 'number' ? v : null)}
+            />
+          </Col>
+          <Col xs={24} md={8}>
+            <Text type="secondary" style={{ fontSize: 13 }}>
+              {cdPaciente
+                ? 'Paciente identificado. Preencha a queixa e os limiares para habilitar Salvar/Finalizar.'
+                : 'Informe o prontuário para habilitar Salvar e Finalizar o exame.'}
+            </Text>
+          </Col>
+        </Row>
+      </Card>
+
       {/* Status do exame */}
       {status && (
         <Alert
@@ -570,7 +651,7 @@ export default function AudiometriaPage({ cdPaciente, cdAtendimento }: Audiometr
                   type="default"
                   icon={<CheckCircleOutlined />}
                   loading={saving}
-                  disabled={!cdPaciente}
+                  disabled={!cdPaciente || !hasChiefComplaint}
                   onClick={finalizar}
                 >
                   Finalizar Exame
