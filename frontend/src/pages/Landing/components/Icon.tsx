@@ -10,6 +10,8 @@ export type IconName =
   | 'shield'
   | 'users'
   | 'plug'
+  | 'code'
+  | 'eye'
   | 'check'
   | 'arrow'
 
@@ -66,6 +68,17 @@ const paths: Record<IconName, JSX.Element> = {
   plug: (
     <>
       <path d="M9 3v5M15 3v5M7 8h10v2a5 5 0 0 1-10 0zM12 15v4a2 2 0 0 0 4 0" />
+    </>
+  ),
+  code: (
+    <>
+      <path d="M8 6 3 12l5 6M16 6l5 6-5 6" />
+    </>
+  ),
+  eye: (
+    <>
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z" />
+      <circle cx="12" cy="12" r="3" />
     </>
   ),
   check: <path d="M4 12l5 5L20 6" />,

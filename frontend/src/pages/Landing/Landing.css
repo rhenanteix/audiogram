@@ -1092,3 +1092,590 @@
     transform: none;
   }
 }
+/* ==========================================================================
+   Tema Navy — Audiogram
+   Fundo navy, azul #7aa2ff, botões em degradê azul-roxo, logo de barras.
+   ========================================================================== */
+
+.landing {
+  --primary: #7aa2ff;
+  --primary-600: #6a92f5;
+  --primary-700: #8fb0ff;
+  --accent: #a78bfa;
+  --ink: #e9edf7;
+  --ink-soft: #b4bdd6;
+  --muted: #8b95b3;
+  --line: rgba(122, 162, 255, 0.16);
+  --bg: #0a0f1e;
+  --bg-tint: #0d1426;
+  --surface: #111a30;
+  --surface-2: #0f1729;
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 18px 50px rgba(0, 0, 0, 0.45);
+
+  background: var(--bg);
+  color: var(--ink);
+}
+
+/* Logo de barras */
+.brand__logo {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  object-fit: cover;
+  background: rgba(122, 162, 255, 0.12);
+  border: 1px solid var(--line);
+}
+
+.site-footer__logo {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  margin-bottom: 14px;
+}
+
+/* Botões */
+.landing .btn--primary {
+  background: linear-gradient(135deg, #7aa2ff 0%, #a78bfa 100%);
+  color: #0a0f1e;
+  box-shadow: 0 12px 30px rgba(122, 162, 255, 0.35);
+}
+
+.landing .btn--primary:hover {
+  background: linear-gradient(135deg, #8fb0ff 0%, #b7a0ff 100%);
+  box-shadow: 0 16px 38px rgba(122, 162, 255, 0.45);
+}
+
+.landing .btn--ghost {
+  background: rgba(122, 162, 255, 0.08);
+  color: var(--ink);
+  border-color: rgba(122, 162, 255, 0.28);
+}
+
+.landing .btn--ghost:hover {
+  border-color: var(--primary);
+  color: #fff;
+  background: rgba(122, 162, 255, 0.16);
+}
+
+.landing .btn--login {
+  color: var(--ink);
+}
+
+.landing .btn--login:hover {
+  color: #fff;
+  background: rgba(122, 162, 255, 0.12);
+}
+
+/* Header */
+.landing .site-header--scrolled {
+  background: rgba(10, 15, 30, 0.82);
+  box-shadow: 0 1px 0 var(--line);
+}
+
+.landing .site-nav__list a {
+  color: var(--ink-soft);
+}
+
+.landing .site-nav__list a:hover {
+  background: rgba(122, 162, 255, 0.1);
+  color: #fff;
+}
+
+.landing .nav-toggle {
+  border-color: var(--line);
+}
+
+.landing .nav-toggle span {
+  background: var(--ink);
+}
+
+/* Hero */
+.landing .hero {
+  background:
+    radial-gradient(1100px 520px at 82% -12%, rgba(122, 162, 255, 0.22), transparent 60%),
+    radial-gradient(900px 480px at 0% 0%, rgba(167, 139, 250, 0.18), transparent 55%),
+    linear-gradient(180deg, #0a0f1e 0%, #0a0f1e 100%);
+}
+
+.landing .hero__title {
+  background: linear-gradient(120deg, #e9edf7 30%, #7aa2ff 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.landing .hero__badge {
+  background: rgba(122, 162, 255, 0.12);
+  border-color: rgba(122, 162, 255, 0.24);
+  color: #a9c0ff;
+}
+
+.landing .hero__card {
+  background: rgba(17, 26, 48, 0.72);
+  border-color: rgba(122, 162, 255, 0.18);
+}
+
+.landing .hero__chip {
+  background: var(--surface);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.landing .hero__signals li {
+  color: var(--ink-soft);
+}
+
+.landing .audiogram-bg {
+  fill: #0f1729;
+  stroke: rgba(122, 162, 255, 0.22);
+}
+
+.landing .audiogram-grid {
+  stroke: rgba(122, 162, 255, 0.1);
+}
+
+.landing .audiogram-axis {
+  stroke: rgba(122, 162, 255, 0.35);
+}
+
+.landing .audiogram-label {
+  fill: var(--muted);
+}
+
+.landing .audiogram-title {
+  fill: var(--ink-soft);
+}
+
+/* Cards / superfícies */
+.landing .card,
+.landing .step,
+.landing .feature,
+.landing .faq__item,
+.landing .contact__card {
+  background: var(--surface);
+  border-color: var(--line);
+}
+
+.landing .card:hover,
+.landing .feature:hover {
+  border-color: rgba(122, 162, 255, 0.5);
+  box-shadow: var(--shadow-md);
+}
+
+.landing .card__icon {
+  background: rgba(122, 162, 255, 0.14);
+  color: #a9c0ff;
+}
+
+.landing .card__benefit {
+  color: #a9c0ff;
+}
+
+.landing .feature__icon {
+  background: rgba(167, 139, 250, 0.16);
+  color: #c4b0ff;
+}
+
+.landing .step__number {
+  background: linear-gradient(135deg, #7aa2ff 0%, #a78bfa 100%);
+  color: #0a0f1e;
+}
+
+.landing .faq__question {
+  color: var(--ink);
+}
+
+.landing .faq__question:focus-visible {
+  outline-color: rgba(122, 162, 255, 0.5);
+}
+
+.landing .faq__chevron {
+  border-color: var(--muted);
+}
+
+.landing .faq__answer {
+  color: var(--ink-soft);
+}
+
+/* Formulário */
+.landing .form__field label {
+  color: var(--ink);
+}
+
+.landing .form__field input,
+.landing .form__field select,
+.landing .form__field textarea {
+  background: var(--surface-2);
+  border-color: var(--line);
+  color: var(--ink);
+}
+
+.landing .form__field input:focus-visible,
+.landing .form__field select:focus-visible,
+.landing .form__field textarea:focus-visible {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(122, 162, 255, 0.2);
+}
+
+.landing .form__checkbox {
+  color: var(--ink-soft) !important;
+}
+
+.landing .form__checkbox a {
+  color: #a9c0ff;
+}
+
+.landing .contact__feedback--success {
+  background: rgba(122, 162, 255, 0.08);
+}
+
+/* Rodapé */
+.landing .site-footer {
+  background: #080c18;
+  border-top: 1px solid var(--line);
+}
+
+.landing .site-footer__login {
+  color: #a9c0ff !important;
+}
+
+.landing .site-footer__login:hover {
+  color: #fff !important;
+}
+
+/* ---------- Badge de seção ---------- */
+.section__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(122, 162, 255, 0.12);
+  border: 1px solid rgba(122, 162, 255, 0.24);
+  color: #a9c0ff;
+  font-size: 13px;
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.section__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  justify-content: center;
+  margin-top: 40px;
+}
+
+/* ---------- Planos ---------- */
+.pricing-blocks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+  max-width: 900px;
+  margin: 0 auto 44px;
+}
+
+.pricing-block {
+  display: flex;
+  gap: 16px;
+  padding: 24px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+}
+
+.pricing-block__icon {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  background: rgba(122, 162, 255, 0.14);
+  color: #a9c0ff;
+}
+
+.pricing-block__title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 0 0 6px;
+  color: var(--ink);
+}
+
+.pricing-block__text {
+  color: var(--ink-soft);
+  font-size: 15px;
+}
+
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.plan {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 28px 22px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.plan:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-md);
+  border-color: rgba(122, 162, 255, 0.5);
+}
+
+.plan--featured {
+  border-color: rgba(122, 162, 255, 0.6);
+  background: linear-gradient(180deg, rgba(122, 162, 255, 0.1), var(--surface) 60%);
+  box-shadow: 0 20px 50px rgba(122, 162, 255, 0.25);
+}
+
+.plan__tag {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7aa2ff 0%, #a78bfa 100%);
+  color: #0a0f1e;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.plan__name {
+  font-size: 1.15rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.plan__price {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #a9c0ff;
+  margin: 0 0 18px;
+  min-height: 1.4em;
+}
+
+.plan__price--free {
+  color: #7ee0c8;
+}
+
+.plan__items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 11px;
+}
+
+.plan__items li {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 14.5px;
+  color: var(--ink-soft);
+}
+
+.plan__items svg {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: var(--accent);
+}
+
+.pricing-note {
+  max-width: 720px;
+  margin: 36px auto 0;
+  text-align: center;
+  font-size: 15px;
+  color: var(--ink-soft);
+  padding: 16px 20px;
+  border-radius: var(--radius-sm);
+  background: rgba(122, 162, 255, 0.07);
+  border: 1px solid var(--line);
+}
+
+/* Responsivo — planos e blocos */
+@media (max-width: 1024px) {
+  .pricing-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .pricing-blocks {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 560px) {
+  .pricing-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Pricing (3 planos estilo Formbricks) ---------- */
+.pricing-grid--3 {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.plan__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+
+.plan__head .plan__name {
+  margin: 0;
+}
+
+.plan__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: rgba(122, 162, 255, 0.12);
+  border: 1px solid rgba(122, 162, 255, 0.24);
+  color: #a9c0ff;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.plan__price {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #a9c0ff;
+  margin: 0 0 12px;
+}
+
+.plan__desc {
+  color: var(--ink-soft);
+  font-size: 14.5px;
+  margin: 0 0 18px;
+  min-height: 3.2em;
+}
+
+.plan__actions {
+  display: grid;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.plan__includes {
+  display: grid;
+  gap: 10px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+  flex: 1 1 auto;
+}
+
+.plan__includes-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.plan__foot {
+  margin-top: 18px;
+  display: grid;
+  gap: 10px;
+}
+
+.plan__avail {
+  display: inline-flex;
+  align-items: center;
+  justify-self: start;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.plan__avail--available {
+  background: rgba(126, 224, 200, 0.14);
+  color: #7ee0c8;
+  border: 1px solid rgba(126, 224, 200, 0.3);
+}
+
+.plan__avail--soon {
+  background: rgba(167, 139, 250, 0.14);
+  color: #c4b0ff;
+  border: 1px solid rgba(167, 139, 250, 0.3);
+}
+
+.plan__footnote {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0;
+}
+
+@media (max-width: 1024px) {
+  .pricing-grid--3 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .pricing-grid--3 {
+    grid-template-columns: 1fr;
+  }
+  .plan__desc {
+    min-height: 0;
+  }
+}
+
+/* ---------- Rodapé: e-mail copiável ---------- */
+.site-footer__email {
+  display: inline-block;
+  font-size: 15px;
+  color: #fff;
+  word-break: break-all;
+}
+
+.site-footer__email:hover {
+  color: var(--accent);
+}
+
+.site-footer__copy {
+  margin-top: 10px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: rgba(122, 162, 255, 0.1);
+  color: #a9c0ff;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.site-footer__copy:hover {
+  background: rgba(122, 162, 255, 0.2);
+  color: #fff;
+  border-color: rgba(122, 162, 255, 0.5);
+}
+
+.site-footer__copy:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}

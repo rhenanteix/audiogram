@@ -1,13 +1,25 @@
-import { Link } from 'react-router-dom'
+import { useState } from 'react'
 import { content } from '../content'
 
 export default function Footer() {
   const year = new Date().getFullYear()
+  const [copied, setCopied] = useState(false)
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(content.footer.contactEmail)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+    }
+  }
+
   return (
     <footer className="site-footer" id="politica-de-privacidade">
       <div className="container site-footer__inner">
         <div className="site-footer__brand">
-          <span className="brand__name">{content.brand.name}</span>
+          <img src="/loguinho.jpeg" alt="" className="site-footer__logo" aria-hidden="true" />
           <p className="site-footer__tagline">{content.footer.tagline}</p>
         </div>
 
@@ -23,10 +35,17 @@ export default function Footer() {
 
         <div className="site-footer__contact">
           <span className="site-footer__label">{content.footer.contactLabel}</span>
-          <a href={`mailto:${content.footer.contactEmail}`}>{content.footer.contactEmail}</a>
-          <Link to={content.footer.login.href} className="site-footer__login">
-            {content.footer.login.label}
+          <a href={`mailto:${content.footer.contactEmail}`} className="site-footer__email">
+            {content.footer.contactEmail}
+          </a>
+          <button type="button" className="site-footer__copy" onClick={copyEmail}>
+            {copied ? content.footer.copiedLabel : content.footer.copyLabel}
+          </button>
+          {/* Login desativado por enquanto.
+          <Link to="/login" className="site-footer__login">
+            Entrar na plataforma
           </Link>
+          */}
         </div>
       </div>
 

@@ -7,11 +7,22 @@ export const content = {
   nav: {
     links: [
       { label: 'Produto', href: '#produto' },
-      { label: 'Como funciona', href: '#como-funciona' },
+      { label: 'Código aberto', href: '#codigo-aberto' },
+      { label: 'Como funciona', href: '#planos' },
       { label: 'FAQ', href: '#faq' },
     ],
-    cta: 'Agendar demonstração',
-    login: { label: 'Entrar', href: '/login' },
+    cta: 'Ver planos',
+    // Login desativado por enquanto.
+    // login: { label: 'Entrar', href: '/login' },
+  },
+
+  links: {
+    // Repositório do código (troque a URL aqui).
+    repo: 'https://github.com/rhenanteix/audiogram',
+    // Instagram / contato (troque a URL aqui).
+    instagram: 'https://www.instagram.com/',
+    // E-mail do projeto (fácil de copiar no rodapé).
+    email: 'audiometria@ribeiraconnect.com.br',
   },
 
   hero: {
@@ -19,9 +30,10 @@ export const content = {
     headline: 'Audiometria digital que se conecta ao seu jeito de trabalhar.',
     subtitle:
       'Realize exames, gere laudos e integre resultados aos sistemas e equipamentos que a sua clínica já usa.',
-    primaryCta: 'Agendar demonstração',
+    primaryCta: 'Ver planos',
+    primaryHref: '#planos',
     secondaryCta: 'Falar com a equipe',
-    note: 'Sem compromisso. Conheça a plataforma e tire suas dúvidas com a nossa equipe.',
+    secondaryHref: 'mailto:audiometria@ribeiraconnect.com.br',
   },
 
   trust: {
@@ -57,7 +69,7 @@ export const content = {
   },
 
   howItWorks: {
-    title: 'Como funciona',
+    title: 'Como funciona na prática',
     subtitle: 'Um fluxo simples, do exame ao resultado integrado.',
     steps: [
       { number: '01', title: 'Conecte', description: 'Configure a clínica, a equipe e os equipamentos ou sistemas parceiros.' },
@@ -77,6 +89,111 @@ export const content = {
       { icon: 'users', title: 'Multiusuário', description: 'Equipe trabalhando de forma colaborativa e organizada.' },
       { icon: 'plug', title: 'Compatibilidade', description: 'Integração com equipamentos e softwares de audiometria do mercado.' },
     ],
+  },
+
+  openSource: {
+    id: 'codigo-aberto',
+    badge: 'Código aberto',
+    title: 'Um sistema aberto, construído em público.',
+    text: 'O código do Audiogram é aberto e cada passo da construção é mostrado ao vivo. A meta é virar um software completo para a fonoaudiologia e, a partir dele, criar novos produtos para a saúde ocupacional. Queremos ouvir quem trabalha na área para definir como vamos entregar isso.',
+    cards: [
+      {
+        icon: 'code',
+        title: 'Código aberto',
+        text: 'O código é público. Dá para ver, estudar e adaptar do seu jeito.',
+      },
+      {
+        icon: 'eye',
+        title: 'Construção em público',
+        text: 'Cada etapa do desenvolvimento é mostrada abertamente, sem caixa-preta.',
+      },
+      {
+        icon: 'users',
+        title: 'Feito com quem é da área',
+        text: 'Ouvimos quem usa no dia a dia para decidir o que vem a seguir.',
+      },
+    ],
+    primaryCta: 'Conheça o projeto',
+    secondaryCta: 'Comente LAUDO ou mande um direct',
+  },
+
+  pricing: {
+    id: 'planos',
+    badge: 'Como funciona',
+    title: 'Instale e use sem pagar nada. A mensalidade é só para quem quer tudo pronto.',
+    subtitle:
+      'O Audiogram é um software livre (licença AGPLv3). Você pode auto-hospedar, ou deixar tudo pronto com a gente.',
+    // Três planos — edite nomes, textos e itens aqui.
+    plans: [
+      {
+        name: 'Community Edition',
+        badge: 'Open Source',
+        price: 'Livre para usar, para sempre',
+        description:
+          'Execute você mesmo, com suporte da comunidade. Adicione uma chave de licença quando estiver pronto.',
+        cta: 'Leia a documentação de auto-hospedagem',
+        ctaHref: 'https://github.com/rhenanteix/audiogram',
+        secondaryCta: '',
+        secondaryHref: '',
+        includesLabel: 'Inclui:',
+        items: [
+          'Audiometria completa',
+          'Roda nos seus servidores, no seu banco de dados',
+          'API e webhooks',
+          'Suporte da comunidade',
+        ],
+        availability: 'Disponível hoje',
+        availabilityType: 'available',
+        featured: false,
+        footnote: 'Auto-hospedado',
+      },
+      {
+        name: 'Experience Suite',
+        badge: 'Personalizado',
+        price: 'Licença anual, orçamento sob consulta',
+        description:
+          'Tudo o que uma operação de saúde precisa, em infraestrutura que você controla.',
+        cta: 'Fale conosco',
+        ctaHref: 'mailto:audiometria@ribeiraconnect.com.br',
+        secondaryCta: 'Obtenha uma licença de teste',
+        secondaryHref: 'mailto:audiometria@ribeiraconnect.com.br',
+        includesLabel: 'Tudo do Community Edition, mais:',
+        items: [
+          'Análise de dados e dashboards',
+          'Fluxos de trabalho e alertas',
+          'Single sign-on, papéis e logs de auditoria',
+          'Suporte humano com SLA',
+          'Plano de sucesso de implantação',
+        ],
+        availability: 'Em breve',
+        availabilityType: 'soon',
+        featured: true,
+        footnote: '',
+      },
+      {
+        name: 'Experience Suite, gerenciado por nós',
+        badge: 'Personalizado',
+        price: 'Licença anual, orçamento sob consulta',
+        description:
+          'Nuvem dedicada: uma instância exclusiva que executamos na sua conta de nuvem (AWS, Azure ou GCP).',
+        cta: 'Fale conosco',
+        ctaHref: 'mailto:audiometria@ribeiraconnect.com.br',
+        secondaryCta: '',
+        secondaryHref: '',
+        includesLabel: 'Tudo do auto-hospedado, mais:',
+        items: [
+          'Nós executamos a instância para você',
+          'Sua escolha de região',
+          'O mesmo software, para você migrar depois',
+        ],
+        availability: 'Em breve',
+        availabilityType: 'soon',
+        featured: false,
+        footnote: 'Experimente na sua própria instância por 15 dias. Obtenha uma licença de teste.',
+      },
+    ],
+    note: 'Antes de fixar qualquer valor, queremos ouvir quem é da área. Sua opinião define o que entra em cada plano.',
+    cta: 'Quero dar minha opinião',
   },
 
   faq: {
@@ -115,39 +232,21 @@ export const content = {
     ],
   },
 
-  contact: {
-    title: 'Agende uma demonstração',
-    subtitle: 'Conte um pouco sobre você e a sua clínica. Nossa equipe entra em contato.',
-    fields: {
-      name: 'Nome',
-      email: 'E-mail',
-      company: 'Empresa / Clínica',
-      interest: 'Tipo de interesse',
-      message: 'Mensagem (opcional)',
-    },
-    interestOptions: ['SaaS', 'API', 'Integração'],
-    consentLabel: 'Concordo com o uso dos meus dados para contato, conforme a',
-    privacyLink: 'Política de Privacidade',
-    submit: 'Enviar pedido',
-    successTitle: 'Recebemos o seu pedido!',
-    successMessage: 'Em breve a nossa equipe entrará em contato pelo e-mail informado.',
-    errorTitle: 'Não foi possível enviar',
-    errorMessage: 'Confira os campos e tente novamente.',
-  },
-
   footer: {
     tagline: 'Audiometria digital para clínicas, profissionais e desenvolvedores.',
     links: [
       { label: 'Produto', href: '#produto' },
-      { label: 'Como funciona', href: '#como-funciona' },
+      { label: 'Código aberto', href: '#codigo-aberto' },
+      { label: 'Como funciona', href: '#planos' },
       { label: 'FAQ', href: '#faq' },
     ],
     contactLabel: 'Contato',
-    contactEmail: 'contato@audiogram.app',
-    login: { label: 'Entrar na plataforma', href: '/login' },
+    contactEmail: 'audiometria@ribeiraconnect.com.br',
+    copyLabel: 'Copiar e-mail',
+    copiedLabel: 'Copiado!',
+    // Login desativado por enquanto.
+    // login: { label: 'Entrar na plataforma', href: '/login' },
     privacy: 'Política de Privacidade',
     copyright: '© {ano} Audiogram. Todos os direitos reservados.',
   },
 } as const
-
-export type Interest = (typeof content.contact.interestOptions)[number]
