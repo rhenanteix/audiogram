@@ -683,100 +683,6 @@
   font-size: 14.5px;
 }
 
-/* ---------- Developers ---------- */
-.dev {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-items: center;
-  gap: 56px;
-}
-
-.dev__list {
-  list-style: none;
-  padding: 0;
-  margin: 24px 0 0;
-  display: grid;
-  gap: 12px;
-}
-
-.dev__list li {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  color: var(--ink-soft);
-  font-size: 15px;
-}
-
-.dev__list svg {
-  flex: 0 0 auto;
-  color: var(--accent);
-  margin-top: 2px;
-}
-
-.dev__actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 28px;
-}
-
-.dev__code {
-  background: #0f1420;
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-md);
-  overflow: hidden;
-  border: 1px solid #1c2333;
-}
-
-.dev__code-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 14px 18px;
-  border-bottom: 1px solid #1c2333;
-}
-
-.dev__dot {
-  width: 11px;
-  height: 11px;
-  border-radius: 50%;
-  background: #2b3346;
-}
-
-.dev__dot:nth-child(1) {
-  background: #ff5f57;
-}
-.dev__dot:nth-child(2) {
-  background: #febc2e;
-}
-.dev__dot:nth-child(3) {
-  background: #28c840;
-}
-
-.dev__code-title {
-  margin-left: 8px;
-  font-size: 12px;
-  color: #8b93a7;
-  font-family: 'Inter', sans-serif;
-}
-
-.dev__pre {
-  margin: 0;
-  padding: 20px 22px;
-  overflow-x: auto;
-  font-size: 13px;
-  line-height: 1.7;
-  color: #d6def0;
-  font-family: 'SFMono-Regular', ui-monospace, 'JetBrains Mono', Menlo, Consolas, monospace;
-}
-
-.dev__note {
-  padding: 12px 22px 18px;
-  font-size: 12px;
-  color: #7b8398;
-  border-top: 1px solid #1c2333;
-}
-
 /* ---------- FAQ ---------- */
 .faq {
   max-width: 780px;
@@ -1103,7 +1009,6 @@
   .steps {
     grid-template-columns: 1fr 1fr;
   }
-  .dev,
   .contact {
     grid-template-columns: 1fr;
     gap: 32px;

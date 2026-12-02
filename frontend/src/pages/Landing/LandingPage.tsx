@@ -4,7 +4,6 @@ import Hero from './components/Hero'
 import UseCases from './components/UseCases'
 import HowItWorks from './components/HowItWorks'
 import Features from './components/Features'
-import Developers from './components/Developers'
 import FAQ from './components/FAQ'
 import ContactForm from './components/ContactForm'
 import Footer from './components/Footer'
@@ -44,7 +43,6 @@ export default function LandingPage() {
         <UseCases />
         <HowItWorks />
         <Features />
-        <Developers />
         <FAQ />
         <ContactForm />
       </main>

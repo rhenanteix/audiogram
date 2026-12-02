@@ -8,7 +8,6 @@ export const content = {
     links: [
       { label: 'Produto', href: '#produto' },
       { label: 'Como funciona', href: '#como-funciona' },
-      { label: 'Para desenvolvedores', href: '#desenvolvedores' },
       { label: 'FAQ', href: '#faq' },
     ],
     cta: 'Agendar demonstração',
@@ -80,32 +79,6 @@ export const content = {
     ],
   },
 
-  developers: {
-    title: 'Para desenvolvedores',
-    subtitle: 'Integre a audiometria ao seu produto com uma API simples e previsível.',
-    bullets: [
-      'Documentação clara e exemplos prontos.',
-      'Sandbox para testar integrações com segurança.',
-      'Resposta estruturada e pronta para o seu frontend.',
-    ],
-    codeTitle: 'Exemplo ilustrativo (fictício)',
-    code: `POST /v1/audiometrias
-Authorization: Bearer <sua-chave>
-
-{
-  "paciente": { "nome": "Exemplo", "nascimento": "1990-01-01" },
-  "exame": {
-    "tipo": "tonal",
-    "limiares": [
-      { "frequencia": 1000, "via": "aerea", "orelha": "direita", "db": 20 }
-    ]
-  }
-}`,
-    cta: 'Ver documentação',
-    ctaSecondary: 'Acessar sandbox',
-    note: 'Código meramente ilustrativo. Endpoints e payloads reais serão disponibilizados na documentação.',
-  },
-
   faq: {
     title: 'Perguntas frequentes',
     items: [
@@ -167,7 +140,6 @@ Authorization: Bearer <sua-chave>
     links: [
       { label: 'Produto', href: '#produto' },
       { label: 'Como funciona', href: '#como-funciona' },
-      { label: 'Para desenvolvedores', href: '#desenvolvedores' },
       { label: 'FAQ', href: '#faq' },
     ],
     contactLabel: 'Contato',
