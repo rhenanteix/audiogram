@@ -1,0 +1,42 @@
+version: '3.8'
+
+services:
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: api-audiogram-python
+    container_name: api-audiogram-container
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    environment:
+      - RUNNING_IN_DOCKER=1
+      - DATABASE_URL=sqlite:////app/data/audiogram.db
+    volumes:
+      - ./backend/data:/app/data
+    restart: always
+    networks:
+      - audiogram-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        # Caminho vazio faz o Axios usar "/api" relativo, roteado pelo proxy reverso do Nginx
+        VITE_API_URL: ""
+    image: web-audiogram-react
+    container_name: web-audiogram-container
+    ports:
+      - "${FRONTEND_PORT:-8080}:8080"
+    environment:
+      - BACKEND_UPSTREAM=http://api-audiogram-container:8000
+    depends_on:
+      - backend
+    restart: always
+    networks:
+      - audiogram-net
+
+networks:
+  audiogram-net:
+    driver: bridge

@@ -1,0 +1,53 @@
+# app/api/v1/tenants.py
+from fastapi import APIRouter, Depends, HTTPException, status
+from sqlalchemy.orm import Session
+
+from app.dependencies import get_db, get_current_tenant
+from app.db.repositories import tenant as repo
+from app.schemas.tenant import TenantCreate, TenantUpdate, TenantResponse, TenantBranding
+from app.db.models import Tenant
+from app.config import settings
+
+router = APIRouter(prefix="/tenants", tags=["Tenants (White-label)"])
+
+
+@router.get("/branding", response_model=TenantBranding)
+def get_branding(
+    tenant: Tenant = Depends(get_current_tenant),
+):
+    """Retorna os dados de branding do tenant atual para o frontend aplicar white-label."""
+    return TenantBranding(
+        app_name=settings.APP_NAME,
+        app_short_name=settings.APP_SHORT_NAME,
+        nm_fantasia=tenant.nm_fantasia,
+        ds_logo_url=tenant.ds_logo_url,
+        ds_cor_primaria=tenant.ds_cor_primaria or settings.DEFAULT_PRIMARY_COLOR,
+        ds_cor_secundaria=tenant.ds_cor_secundaria or settings.DEFAULT_SECONDARY_COLOR,
+    )
+
+
+@router.get("", response_model=list[TenantResponse])
+def list_tenants(db: Session = Depends(get_db)):
+    return repo.list_all(db)
+
+
+@router.post("", response_model=TenantResponse, status_code=status.HTTP_201_CREATED)
+def create_tenant(payload: TenantCreate, db: Session = Depends(get_db)):
+    if repo.get_by_slug(db, payload.slug):
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Já existe um tenant com este slug.",
+        )
+    return repo.create_tenant(db, payload)
+
+
+@router.patch("/{id_tenant}", response_model=TenantResponse)
+def update_tenant(
+    id_tenant: int,
+    payload: TenantUpdate,
+    db: Session = Depends(get_db),
+):
+    tenant = repo.get_by_id(db, id_tenant)
+    if not tenant:
+        raise HTTPException(status_code=404, detail="Tenant não encontrado.")
+    return repo.update_tenant(db, tenant, payload)

@@ -1,0 +1,35 @@
+import axios from 'axios'
+
+const API_URL = import.meta.env.VITE_API_URL || ''
+const APP_SHORT_NAME = import.meta.env.VITE_APP_SHORT_NAME || 'audiogram'
+
+const api = axios.create({
+  baseURL: `${API_URL}/api/v1`,
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  timeout: 30000,
+})
+
+api.interceptors.request.use((config) => {
+  const token = sessionStorage.getItem('access_token')
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`
+  }
+  // White-label: identifica o tenant em cada requisição
+  const tenantSlug = sessionStorage.getItem(`${APP_SHORT_NAME}_tenant`) || 'clinica'
+  config.headers['X-Tenant-ID'] = tenantSlug
+  return config
+})
+
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response?.status === 401 && !window.location.pathname.includes('/login')) {
+      window.dispatchEvent(new CustomEvent('auth-unauthorized'))
+    }
+    return Promise.reject(error)
+  },
+)
+
+export default api
