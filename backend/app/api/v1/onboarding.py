@@ -2,10 +2,12 @@
 import re
 import unicodedata
 
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.core.licensing import has_feature, max_tenants
+from app.core.ratelimit import check_rate_limit
 from app.core.security import create_access_token, hash_password
 from app.db.models import Perfil, Tenant, User
 from app.dependencies import get_db
@@ -13,6 +15,10 @@ from app.schemas.onboarding import OnboardingRegister, OnboardingResponse
 from app.schemas.user import UserResponse
 
 router = APIRouter(prefix="/onboarding", tags=["Onboarding Self-Service"])
+
+# Limite de tentativas de cadastro por IP (janela de 1 hora).
+_RATE_LIMIT = 10
+_RATE_WINDOW = 3600
 
 
 def _slugify(text: str) -> str:
@@ -31,12 +37,43 @@ def _unique_slug(db: Session, base: str) -> str:
 
 
 @router.post("/register", response_model=OnboardingResponse, status_code=status.HTTP_201_CREATED)
-def onboarding_register(payload: OnboardingRegister, db: Session = Depends(get_db)):
+def onboarding_register(
+    payload: OnboardingRegister,
+    request: Request,
+    db: Session = Depends(get_db),
+):
     """Criação atômica de Tenant + usuário admin e retorno do JWT.
 
     Fluxo self-service: a clínica informa nome, responsável, e-mail e senha.
     O tenant recebe um slug único derivado do nome da clínica.
+
+    Segurança:
+    - Rate limit por IP (contém cadastro em massa).
+    - Respeita o guard de multi-tenancy/limite da licença. Em Community
+      (single-tenant) só é permitido o bootstrap (banco sem tenants).
     """
+    client_ip = request.client.host if request.client else "unknown"
+    if not check_rate_limit(f"onboarding:{client_ip}", _RATE_LIMIT, _RATE_WINDOW):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Muitas tentativas de cadastro. Tente novamente mais tarde.",
+        )
+
+    total_tenants = db.query(Tenant).count()
+    if not has_feature("multi_tenancy") and total_tenants > 0:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=(
+                "O cadastro self-service (multi-tenant) requer licença Enterprise ativa. "
+                "Nesta instalação single-tenant, use o login padrão da clínica."
+            ),
+        )
+    if total_tenants >= max_tenants():
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Limite de clínicas da licença atingido ({max_tenants()}).",
+        )
+
     email = payload.ds_email.strip().lower()
 
     if db.query(User).filter(User.ds_email == email).first():
