@@ -14,7 +14,7 @@ class UserCreate(BaseModel):
     ds_email: str
     ds_senha: str
     ds_perfil: PerfilLiteral = "OPERADOR"
-    id_tenant: int
+    id_tenant: Optional[int] = None
     nr_conselho: Optional[str] = None
     ds_especialidade: Optional[str] = None
 
