@@ -32,11 +32,9 @@ export default function Footer() {
           <ul>
             {content.footer.links.map((link) => (
               <li key={link.href}>
-                {link.href.startsWith('/') ? (
-                  <Link to={link.href}>{link.label}</Link>
-                ) : (
-                  <a href={link.href}>{link.label}</a>
-                )}
+                <Link to={link.href.startsWith('/') ? link.href : `/${link.href}`}>
+                  {link.label}
+                </Link>
               </li>
             ))}
           </ul>
@@ -60,7 +58,7 @@ export default function Footer() {
 
       <div className="container site-footer__bottom">
         <p>{content.footer.copyright.replace('{ano}', String(year))}</p>
-        <a href="#politica-de-privacidade">{content.footer.privacy}</a>
+        <Link to="/#politica-de-privacidade">{content.footer.privacy}</Link>
       </div>
     </footer>
   )
