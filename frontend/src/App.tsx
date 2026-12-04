@@ -1,25 +1,33 @@
+import { Suspense, lazy } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
-import { ConfigProvider, App as AntdApp, Result, Button } from 'antd'
+import { ConfigProvider, App as AntdApp, Result, Button, Spin } from 'antd'
 import { StyleProvider, legacyLogicalPropertiesTransformer } from '@ant-design/cssinjs'
 import ptBR from 'antd/locale/pt_BR'
 import { ErrorBoundary } from 'react-error-boundary'
 import { AuthProvider, BrandingProvider } from '@/contexts'
 import { ProtectedRoute, AppLayout } from '@/components'
-import { LoginPage } from '@/pages/Login'
-import { RegisterPage } from '@/pages/Register'
-import { VerifyEmailPage } from '@/pages/VerifyEmail'
-import { HomePage } from '@/pages/Home'
-import { AudiometriaPage } from '@/pages/Audiometria'
-import { ExamesRecentesPage } from '@/pages/ExamesRecentes'
-import {
-  ProntuariosListPage,
-  ProntuarioFormPage,
-  AcuidadeVisualPage,
-  GeradorProntuariosPage,
-} from '@/pages/Prontuarios'
-import EnterprisePanel from '@/ee/EnterprisePanel'
-import { LandingPage } from '@/pages/Landing'
-import { PricingPage } from '@/pages/Pricing'
+
+const LoginPage = lazy(() => import('@/pages/Login').then((m) => ({ default: m.LoginPage })))
+const RegisterPage = lazy(() => import('@/pages/Register').then((m) => ({ default: m.RegisterPage })))
+const VerifyEmailPage = lazy(() => import('@/pages/VerifyEmail').then((m) => ({ default: m.VerifyEmailPage })))
+const HomePage = lazy(() => import('@/pages/Home').then((m) => ({ default: m.HomePage })))
+const AudiometriaPage = lazy(() => import('@/pages/Audiometria').then((m) => ({ default: m.AudiometriaPage })))
+const ExamesRecentesPage = lazy(() => import('@/pages/ExamesRecentes').then((m) => ({ default: m.ExamesRecentesPage })))
+const ProntuariosListPage = lazy(() => import('@/pages/Prontuarios').then((m) => ({ default: m.ProntuariosListPage })))
+const ProntuarioFormPage = lazy(() => import('@/pages/Prontuarios').then((m) => ({ default: m.ProntuarioFormPage })))
+const AcuidadeVisualPage = lazy(() => import('@/pages/Prontuarios').then((m) => ({ default: m.AcuidadeVisualPage })))
+const GeradorProntuariosPage = lazy(() => import('@/pages/Prontuarios').then((m) => ({ default: m.GeradorProntuariosPage })))
+const EnterprisePanel = lazy(() => import('@/ee/EnterprisePanel'))
+const LandingPage = lazy(() => import('@/pages/Landing').then((m) => ({ default: m.LandingPage })))
+const PricingPage = lazy(() => import('@/pages/Pricing').then((m) => ({ default: m.PricingPage })))
+
+function RouteFallback() {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>
+      <Spin size="large" />
+    </div>
+  )
+}
 
 function ErrorFallback({ error, resetErrorBoundary }: any) {
   return (
@@ -58,7 +66,8 @@ export default function App() {
         <AntdApp>
           <AuthProvider>
             <BrandingProvider>
-              <BrowserRouter>
+<BrowserRouter>
+              <Suspense fallback={<RouteFallback />}>
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
                   <Route path="/pricing" element={<PricingPage />} />
@@ -90,8 +99,9 @@ export default function App() {
                   </Route>
 
                   <Route path="*" element={<Navigate to="/home" replace />} />
-                </Routes>
-              </BrowserRouter>
+</Routes>
+              </Suspense>
+            </BrowserRouter>
             </BrandingProvider>
           </AuthProvider>
         </AntdApp>

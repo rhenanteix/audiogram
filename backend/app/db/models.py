@@ -80,10 +80,10 @@ class Exame(Base):
 
     id_exame = Column("id_exame", Integer, primary_key=True)
     id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
-    id_paciente = Column("id_paciente", Integer, nullable=False)
+    id_paciente = Column("id_paciente", Integer, nullable=False, index=True)
     nm_paciente = Column("nm_paciente", String(200), nullable=True)
     dt_nascimento_paciente = Column("dt_nascimento_paciente", Date, nullable=True)
-    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False, index=True)
     id_atendimento = Column("id_atendimento", Integer, nullable=True)
     id_equipamento = Column("id_equipamento", Integer, nullable=True)
     ds_tipo = Column("ds_tipo", String(30), nullable=False)
