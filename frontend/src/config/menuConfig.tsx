@@ -49,13 +49,6 @@ export const menuTree: MenuConfigItem[] = [
     ],
   },
   {
-    key: '/admin',
-    label: 'Painel Administrativo',
-    icon: <IconSettings size={22} />,
-    path: '/admin',
-    roles: ['ADMIN'],
-  },
-  {
     key: 'grupo-exames-clinicos',
     label: 'Exames Clínicos',
     icon: <IconStethoscope size={22} />,
@@ -109,6 +102,19 @@ export const menuTree: MenuConfigItem[] = [
     label: 'Acuidade Visual',
     icon: <IconEye size={22} />,
     path: '/acuidade-visual',
+  },
+  {
+    key: '/gerador-prontuarios',
+    label: 'Gerador de Prontuários',
+    icon: <IconFileSearch size={22} />,
+    path: '/gerador-prontuarios',
+  },
+  {
+    key: '/admin',
+    label: 'Painel Administrativo',
+    icon: <IconSettings size={22} />,
+    path: '/admin',
+    roles: ['ADMIN'],
   },
 ]
 

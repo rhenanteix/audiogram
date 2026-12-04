@@ -296,6 +296,30 @@ def _html_acuidade_visual(exame: "Exame", dados: dict, nm_usuario: str, nr_conse
 
 # ── Entrada pública ────────────────────────────────────────────────────────────
 
+def gerar_pdf_modelo(
+    ds_tipo: str,
+    nm_usuario: str = "",
+    nr_conselho: str = "",
+    ds_especialidade: str = "",
+) -> bytes:
+    """Gera um PDF de prontuário em branco (modelo/template) para o tipo informado."""
+    from types import SimpleNamespace
+
+    exame = SimpleNamespace(
+        id_exame=0,
+        id_paciente=0,
+        nm_paciente="",
+        id_atendimento=None,
+        dt_nascimento_paciente=None,
+        dt_exame=datetime.now(),
+        ds_status="RASCUNHO",
+        ds_observacoes="",
+        ds_tipo=ds_tipo,
+        ds_dados=None,
+    )
+    return gerar_pdf_prontuario(exame, nm_usuario, nr_conselho, ds_especialidade)
+
+
 def gerar_pdf_prontuario(
     exame: "Exame",
     nm_usuario: str,

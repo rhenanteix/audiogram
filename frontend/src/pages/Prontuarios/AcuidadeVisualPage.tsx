@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   Col,
+  Collapse,
   DatePicker,
   Form,
   Input,
@@ -20,6 +21,7 @@ import {
   CheckOutlined,
   ArrowLeftOutlined,
   EyeOutlined,
+  ProfileOutlined,
 } from '@ant-design/icons'
 import { useNavigate, useParams } from 'react-router-dom'
 import dayjs from 'dayjs'
@@ -79,6 +81,7 @@ export default function AcuidadeVisualPage() {
   const [status, setStatus] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [activeSection, setActiveSection] = useState<string>('identificacao')
   const isFinalizado = status === 'FINALIZADO'
 
   useEffect(() => {
@@ -195,152 +198,242 @@ export default function AcuidadeVisualPage() {
     }
   }
 
+  const scrollTo = (key: string) => {
+    setActiveSection(key)
+    document.getElementById(`secao-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const tocItems = [
+    { key: 'identificacao', label: 'Identificação' },
+    { key: 'acuidade', label: 'Acuidade Visual' },
+    { key: 'campo', label: 'Campo Visual' },
+    { key: 'cromatica', label: 'Cromática / Noturna' },
+    { key: 'observacoes', label: 'Observações' },
+  ]
+
+  const selectOpts = (opts: string[]) => opts.map((v) => ({ value: v, label: v }))
+
   return (
-    <div>
-      <Space style={{ marginBottom: 12 }}>
-        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/acuidade-visual')}>
+    <div style={{ paddingBottom: 88 }}>
+      {/* Cabeçalho fixo */}
+      <div
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 10,
+          background: 'linear-gradient(135deg, #0a0f1e 0%, #141b33 100%)',
+          borderRadius: 10,
+          padding: '14px 18px',
+          marginBottom: 16,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          flexWrap: 'wrap',
+        }}
+      >
+        <Button type="text" icon={<ArrowLeftOutlined />} onClick={() => navigate('/acuidade-visual')} style={{ color: '#fff' }}>
           Voltar
         </Button>
-        <Title level={4} style={{ margin: 0 }}>
-          <EyeOutlined /> Atestado de Acuidade Visual
-        </Title>
-        {status && (
-          <Tag color={isFinalizado ? 'green' : 'orange'}>{isFinalizado ? 'Finalizado' : 'Rascunho'}</Tag>
-        )}
-      </Space>
-
-      <Form form={form} layout="vertical" disabled={loading || isFinalizado}>
-        <Card
-          style={{
-            marginBottom: 16,
-            background: 'linear-gradient(135deg, #0a0f1e 0%, #141b33 100%)',
-            border: 'none',
-          }}
-          styles={{ body: { padding: 20 } }}
-        >
-          <Row gutter={16}>
-            <Col xs={24} sm={12} md={6}>
-              <Form.Item
-                name="id_paciente"
-                label={<span style={{ color: '#c7cede' }}>Prontuário do Paciente</span>}
-                rules={[{ required: true }]}
-              >
-                <InputNumber style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={10}>
-              <Form.Item
-                name="nm_paciente"
-                label={<span style={{ color: '#c7cede' }}>Nome do Paciente</span>}
-                rules={[{ required: true }]}
-              >
-                <Input placeholder="Nome completo" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={8}>
-              <Form.Item
-                name="dt_nascimento"
-                label={<span style={{ color: '#c7cede' }}>Data de Nascimento</span>}
-              >
-                <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={8}>
-              <Form.Item
-                name="id_atendimento"
-                label={<span style={{ color: '#c7cede' }}>Atendimento</span>}
-              >
-                <InputNumber style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={8}>
-              <Form.Item
-                name="tipo_exame"
-                label={<span style={{ color: '#c7cede' }}>Tipo de Exame</span>}
-              >
-                <Select options={TIPOS_EXAME.map((v) => ({ value: v, label: v }))} placeholder="Selecione" />
-              </Form.Item>
-            </Col>
-          </Row>
+        <div style={{ flex: 1, minWidth: 200 }}>
+          <Title level={4} style={{ margin: 0, color: '#fff' }}>
+            <EyeOutlined /> Atestado de Acuidade Visual
+          </Title>
           <Text style={{ color: '#7aa2ff', fontSize: 12 }}>
-            Preencha os dados do paciente e os resultados da acuidade visual.
+            {idExame ? `Prontuário #${idExame}` : 'Novo atestado'}
           </Text>
-        </Card>
+        </div>
+        {status && (
+          <Tag color={isFinalizado ? 'green' : 'orange'} style={{ margin: 0 }}>
+            {isFinalizado ? 'Finalizado' : 'Rascunho'}
+          </Tag>
+        )}
+      </div>
 
-        <Card title="Acuidade Visual" style={{ marginBottom: 16 }}>
-          <Row gutter={16}>
-            <Col xs={24} md={12}>
-              <Title level={5}>Olho Direito (OD)</Title>
-              <Form.Item name="od_sem" label="Sem Correção">
-                <Select allowClear placeholder="—" options={VALORES_ACUIDADE.map((v) => ({ value: v, label: v }))} />
-              </Form.Item>
-              <Form.Item name="od_com" label="Com Correção">
-                <Select allowClear placeholder="—" options={VALORES_ACUIDADE.map((v) => ({ value: v, label: v }))} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} md={12}>
-              <Title level={5}>Olho Esquerdo (OE)</Title>
-              <Form.Item name="oe_sem" label="Sem Correção">
-                <Select allowClear placeholder="—" options={VALORES_ACUIDADE.map((v) => ({ value: v, label: v }))} />
-              </Form.Item>
-              <Form.Item name="oe_com" label="Com Correção">
-                <Select allowClear placeholder="—" options={VALORES_ACUIDADE.map((v) => ({ value: v, label: v }))} />
-              </Form.Item>
-            </Col>
-          </Row>
-        </Card>
+      <Row gutter={16}>
+        {/* TOC lateral */}
+        <Col xs={24} lg={6} xl={5}>
+          <Card size="small" style={{ position: 'sticky', top: 90 }} styles={{ body: { padding: 8 } }}>
+            <Space direction="vertical" size={2} style={{ width: '100%' }}>
+              {tocItems.map((it) => (
+                <Button
+                  key={it.key}
+                  type={activeSection === it.key ? 'primary' : 'text'}
+                  size="small"
+                  block
+                  style={{ justifyContent: 'flex-start', textAlign: 'left' }}
+                  onClick={() => scrollTo(it.key)}
+                >
+                  {it.label}
+                </Button>
+              ))}
+            </Space>
+          </Card>
+        </Col>
 
-        <Card title="Campo Visual" style={{ marginBottom: 16 }}>
-          <Row gutter={16}>
-            <Col xs={24} md={12}>
-              <Title level={5}>Olho Direito (OD)</Title>
-              <Form.Item name="od_nasal" label="Visão Nasal">
-                <Select allowClear placeholder="—" options={CAMPO_OPCOES.map((v) => ({ value: v, label: v }))} />
-              </Form.Item>
-              <Form.Item name="od_temporal" label="Visão Temporal">
-                <Select allowClear placeholder="—" options={CAMPO_OPCOES.map((v) => ({ value: v, label: v }))} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} md={12}>
-              <Title level={5}>Olho Esquerdo (OE)</Title>
-              <Form.Item name="oe_nasal" label="Visão Nasal">
-                <Select allowClear placeholder="—" options={CAMPO_OPCOES.map((v) => ({ value: v, label: v }))} />
-              </Form.Item>
-              <Form.Item name="oe_temporal" label="Visão Temporal">
-                <Select allowClear placeholder="—" options={CAMPO_OPCOES.map((v) => ({ value: v, label: v }))} />
-              </Form.Item>
-            </Col>
-          </Row>
-        </Card>
+        {/* Formulário */}
+        <Col xs={24} lg={18} xl={19}>
+          <Form form={form} layout="vertical" disabled={loading || isFinalizado}>
+            <Card
+              id="secao-identificacao"
+              style={{
+                marginBottom: 16,
+                scrollMarginTop: 90,
+                background: 'linear-gradient(135deg, #0a0f1e 0%, #141b33 100%)',
+                border: 'none',
+              }}
+              styles={{ body: { padding: 20 } }}
+            >
+              <Title level={5} style={{ color: '#fff', marginTop: 0 }}>
+                <ProfileOutlined /> Identificação
+              </Title>
+              <Row gutter={16}>
+                <Col xs={24} sm={12} md={6}>
+                  <Form.Item name="id_paciente" label={<span style={{ color: '#c7cede' }}>Prontuário do Paciente</span>} rules={[{ required: true }]}>
+                    <InputNumber style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12} md={10}>
+                  <Form.Item name="nm_paciente" label={<span style={{ color: '#c7cede' }}>Nome do Paciente</span>} rules={[{ required: true }]}>
+                    <Input placeholder="Nome completo" />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12} md={8}>
+                  <Form.Item name="dt_nascimento" label={<span style={{ color: '#c7cede' }}>Data de Nascimento</span>}>
+                    <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12} md={8}>
+                  <Form.Item name="id_atendimento" label={<span style={{ color: '#c7cede' }}>Atendimento</span>}>
+                    <InputNumber style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12} md={8}>
+                  <Form.Item name="tipo_exame" label={<span style={{ color: '#c7cede' }}>Tipo de Exame</span>}>
+                    <Select options={selectOpts(TIPOS_EXAME)} placeholder="Selecione" />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Card>
 
-        <Card title="Visão Cromática, Estereoscópica e Noturna" style={{ marginBottom: 16 }}>
-          <Row gutter={16}>
-            <Col xs={24} md={8}>
-              <Form.Item name="visao_cromatica" label="Visão Cromática">
-                <Select options={CROMATICA_OPCOES.map((v) => ({ value: v, label: v }))} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} md={8}>
-              <Form.Item name="visao_estereoscopica" label="Visão Estereoscópica">
-                <Select options={ESTEREOSCOPICA_OPCOES.map((v) => ({ value: v, label: v }))} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} md={8}>
-              <Form.Item name="ofuscamento_tempo" label="Ofuscação e Visão Noturna (Tempo)">
-                <Select allowClear placeholder="—" options={OFUSCAMENTO_OPCOES.map((v) => ({ value: v, label: v }))} />
-              </Form.Item>
-            </Col>
-          </Row>
-        </Card>
+            <Collapse
+              accordion
+              items={[
+                {
+                  key: 'acuidade',
+                  label: 'Acuidade Visual',
+                  children: (
+                    <div id="secao-acuidade" style={{ scrollMarginTop: 90 }}>
+                      <Row gutter={16}>
+                        <Col xs={24} md={12}>
+                          <Title level={5}>Olho Direito (OD)</Title>
+                          <Form.Item name="od_sem" label="Sem Correção">
+                            <Select allowClear placeholder="—" options={selectOpts(VALORES_ACUIDADE)} />
+                          </Form.Item>
+                          <Form.Item name="od_com" label="Com Correção">
+                            <Select allowClear placeholder="—" options={selectOpts(VALORES_ACUIDADE)} />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} md={12}>
+                          <Title level={5}>Olho Esquerdo (OE)</Title>
+                          <Form.Item name="oe_sem" label="Sem Correção">
+                            <Select allowClear placeholder="—" options={selectOpts(VALORES_ACUIDADE)} />
+                          </Form.Item>
+                          <Form.Item name="oe_com" label="Com Correção">
+                            <Select allowClear placeholder="—" options={selectOpts(VALORES_ACUIDADE)} />
+                          </Form.Item>
+                        </Col>
+                      </Row>
+                    </div>
+                  ),
+                },
+                {
+                  key: 'campo',
+                  label: 'Campo Visual',
+                  children: (
+                    <div id="secao-campo" style={{ scrollMarginTop: 90 }}>
+                      <Row gutter={16}>
+                        <Col xs={24} md={12}>
+                          <Title level={5}>Olho Direito (OD)</Title>
+                          <Form.Item name="od_nasal" label="Visão Nasal">
+                            <Select allowClear placeholder="—" options={selectOpts(CAMPO_OPCOES)} />
+                          </Form.Item>
+                          <Form.Item name="od_temporal" label="Visão Temporal">
+                            <Select allowClear placeholder="—" options={selectOpts(CAMPO_OPCOES)} />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} md={12}>
+                          <Title level={5}>Olho Esquerdo (OE)</Title>
+                          <Form.Item name="oe_nasal" label="Visão Nasal">
+                            <Select allowClear placeholder="—" options={selectOpts(CAMPO_OPCOES)} />
+                          </Form.Item>
+                          <Form.Item name="oe_temporal" label="Visão Temporal">
+                            <Select allowClear placeholder="—" options={selectOpts(CAMPO_OPCOES)} />
+                          </Form.Item>
+                        </Col>
+                      </Row>
+                    </div>
+                  ),
+                },
+                {
+                  key: 'cromatica',
+                  label: 'Cromática / Estereoscópica / Noturna',
+                  children: (
+                    <div id="secao-cromatica" style={{ scrollMarginTop: 90 }}>
+                      <Row gutter={16}>
+                        <Col xs={24} md={8}>
+                          <Form.Item name="visao_cromatica" label="Visão Cromática">
+                            <Select options={selectOpts(CROMATICA_OPCOES)} />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} md={8}>
+                          <Form.Item name="visao_estereoscopica" label="Visão Estereoscópica">
+                            <Select options={selectOpts(ESTEREOSCOPICA_OPCOES)} />
+                          </Form.Item>
+                        </Col>
+                        <Col xs={24} md={8}>
+                          <Form.Item name="ofuscamento_tempo" label="Ofuscação e Visão Noturna (Tempo)">
+                            <Select allowClear placeholder="—" options={selectOpts(OFUSCAMENTO_OPCOES)} />
+                          </Form.Item>
+                        </Col>
+                      </Row>
+                    </div>
+                  ),
+                },
+                {
+                  key: 'observacoes',
+                  label: 'Observações',
+                  children: (
+                    <div id="secao-observacoes" style={{ scrollMarginTop: 90 }}>
+                      <Form.Item name="observacoes">
+                        <Input.TextArea rows={3} autoSize={{ minRows: 2, maxRows: 6 }} placeholder="Observações do exame" />
+                      </Form.Item>
+                    </div>
+                  ),
+                },
+              ]}
+            />
+          </Form>
+        </Col>
+      </Row>
 
-        <Card title="Observações" style={{ marginBottom: 16 }}>
-          <Form.Item name="observacoes">
-            <Input.TextArea rows={3} placeholder="Observações do exame" />
-          </Form.Item>
-        </Card>
-      </Form>
-
-      <Space wrap>
+      {/* Barra de ações fixa */}
+      <div
+        style={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          background: 'rgba(255,255,255,0.95)',
+          backdropFilter: 'blur(6px)',
+          borderTop: '1px solid #e6e9f0',
+          padding: '10px 24px',
+          zIndex: 20,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          flexWrap: 'wrap',
+        }}
+      >
         <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={salvar}>
           Salvar
         </Button>
@@ -354,8 +447,10 @@ export default function AcuidadeVisualPage() {
             Gerar PDF
           </Button>
         )}
-        <Text type="secondary">Gere o Atestado de Acuidade Visual em PDF.</Text>
-      </Space>
+        <Text type="secondary" style={{ marginLeft: 'auto', fontSize: 12 }}>
+          {isFinalizado ? 'Prontuário finalizado.' : 'Preencha e salve para gerar o PDF.'}
+        </Text>
+      </div>
     </div>
   )
 }

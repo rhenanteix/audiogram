@@ -15,7 +15,7 @@ from app.schemas.prontuario import (
     ProntuarioResponse,
     ProntuarioGerencialResponse,
 )
-from app.pdf.prontuario import gerar_pdf_prontuario
+from app.pdf.prontuario import gerar_pdf_prontuario, gerar_pdf_modelo
 
 router = APIRouter(prefix="/prontuarios", tags=["Prontuários Clínicos"])
 
@@ -56,6 +56,24 @@ def buscar_gerencial(
 ):
     return repo.buscar_prontuarios_gerencial(
         db, current_tenant.id_tenant, ds_tipo, nm_paciente, skip, limit
+    )
+
+
+@router.get("/modelo/{ds_tipo}")
+def gerar_modelo(
+    ds_tipo: str,
+    current_user: User = Depends(get_current_user),
+):
+    from app.schemas.prontuario import TIPOS_PRONTUARIO
+
+    if ds_tipo not in TIPOS_PRONTUARIO:
+        raise HTTPException(status_code=400, detail=f"Tipo de prontuário inválido: {ds_tipo}")
+    pdf_bytes = gerar_pdf_modelo(ds_tipo)
+    nm_arquivo = f"modelo_{ds_tipo.lower()}.pdf"
+    return StreamingResponse(
+        io.BytesIO(pdf_bytes),
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="{nm_arquivo}"'},
     )
 
 
