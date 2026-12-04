@@ -1,4 +1,3 @@
-import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { content } from '../content'
 import Icon, { type IconName } from './Icon'
@@ -6,7 +5,6 @@ import Section from './Section'
 
 export default function Pricing() {
   const { pricing } = content
-  const [annual, setAnnual] = useState(false)
 
   return (
     <Section id={pricing.id} className="section--navy">
@@ -19,11 +17,17 @@ export default function Pricing() {
       <div className="pricing-grid pricing-grid--3">
         {pricing.plans.map((plan) => {
           const isInternal = plan.ctaHref.startsWith('/')
-          const price = annual && 'priceAnnual' in plan ? plan.priceAnnual : plan.price
+          const ctaClass =
+            plan.ctaStyle === 'blue'
+              ? 'btn--blue'
+              : plan.ctaStyle === 'gradient'
+                ? 'btn--primary'
+                : 'btn--ghost'
+          const highlight = 'highlight' in plan && plan.highlight
           return (
             <article
               key={plan.key}
-              className={`plan ${plan.featured ? 'plan--featured' : ''}`}
+              className={`plan ${'featured' in plan && plan.featured ? 'plan--featured' : ''} ${highlight ? 'plan--highlight' : ''}`}
             >
               <div className="plan__head">
                 <div>
@@ -33,34 +37,12 @@ export default function Pricing() {
                 <span className="plan__badge">{plan.badge}</span>
               </div>
 
-              <p className="plan__price">{price}</p>
+              <p className="plan__price">{plan.price}</p>
               <p className="plan__desc">{plan.description}</p>
-
-              {plan.featured && 'priceAnnual' in plan && (
-                <div className="plan__toggle" role="group" aria-label="Periodicidade">
-                  <button
-                    type="button"
-                    className={!annual ? 'is-active' : ''}
-                    onClick={() => setAnnual(false)}
-                  >
-                    Mensal
-                  </button>
-                  <button
-                    type="button"
-                    className={annual ? 'is-active' : ''}
-                    onClick={() => setAnnual(true)}
-                  >
-                    Anual <span className="plan__toggle-off">-17%</span>
-                  </button>
-                </div>
-              )}
 
               <div className="plan__actions">
                 {isInternal ? (
-                  <Link
-                    to={plan.ctaHref}
-                    className={`btn btn--block ${plan.featured ? 'btn--primary' : 'btn--ghost'}`}
-                  >
+                  <Link to={plan.ctaHref} className={`btn btn--block ${ctaClass}`}>
                     {plan.cta}
                   </Link>
                 ) : (
@@ -68,7 +50,7 @@ export default function Pricing() {
                     href={plan.ctaHref}
                     target={plan.ctaHref.startsWith('http') ? '_blank' : undefined}
                     rel={plan.ctaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    className={`btn btn--block ${plan.featured ? 'btn--primary' : 'btn--ghost'}`}
+                    className={`btn btn--block ${ctaClass}`}
                   >
                     {plan.cta}
                   </a>
@@ -86,25 +68,19 @@ export default function Pricing() {
                   ))}
                 </ul>
               </div>
-
-              {('footnote' in plan) && plan.footnote ? (
-                <p className="plan__footnote">{plan.footnote}</p>
-              ) : null}
             </article>
           )
         })}
       </div>
 
-      <div className="pricing-pillars">
-        {pricing.pillars.map((pillar) => (
-          <article key={pillar.title} className="pillar">
-            <span className="pillar__icon">
-              <Icon name={pillar.icon as IconName} size={22} />
-            </span>
-            <h3 className="pillar__title">{pillar.title}</h3>
-            <p className="pillar__text">{pillar.text}</p>
-          </article>
-        ))}
+      <div className="guarantee">
+        <span className="guarantee__icon">
+          <Icon name={pricing.guarantee.icon as IconName} size={26} />
+        </span>
+        <div className="guarantee__body">
+          <h3 className="guarantee__title">{pricing.guarantee.title}</h3>
+          <p className="guarantee__text">{pricing.guarantee.text}</p>
+        </div>
       </div>
 
       {pricing.note && <p className="pricing-note">{pricing.note}</p>}
