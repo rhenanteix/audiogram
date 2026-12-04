@@ -30,4 +30,5 @@ class OnboardingResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     tenant_slug: str
+    email_verification_required: bool = False
     user: UserResponse

@@ -59,6 +59,8 @@ class User(Base):
     dt_ultimo_acesso = Column("dt_ultimo_acesso", DateTime(timezone=True))
     fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
     fl_troca_senha = Column("fl_troca_senha", Integer, default=0, nullable=False)
+    fl_email_verificado = Column("fl_email_verificado", Integer, default=0, nullable=False)
+    ds_email_token = Column("ds_email_token", String(64), nullable=True)
 
     perfil = relationship("Perfil", lazy="joined", foreign_keys=[id_perfil])
     tenant = relationship("Tenant", back_populates="usuarios", lazy="joined")
