@@ -162,11 +162,11 @@ export default function LoginPage() {
   const stepTransition = reduce
     ? {}
     : {
-        initial: { opacity: 0, x: 24 },
-        animate: { opacity: 1, x: 0 },
-        exit: { opacity: 0, x: -24 },
-        transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] as const },
-      }
+      initial: { opacity: 0, x: 24 },
+      animate: { opacity: 1, x: 0 },
+      exit: { opacity: 0, x: -24 },
+      transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] as const },
+    }
 
   return (
     <div className="login-page">
@@ -176,7 +176,6 @@ export default function LoginPage() {
         <div className="login-brand__top">
           <div className="login-brand__logo">
             <img src="/loguinho-trans.png" alt="" className="login-brand__img" aria-hidden="true" />
-            <span>Audiogram</span>
           </div>
         </div>
 
