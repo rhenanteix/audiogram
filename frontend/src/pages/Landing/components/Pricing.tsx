@@ -83,6 +83,12 @@ export default function Pricing() {
         </div>
       </div>
 
+      <div className="upcoming">
+        <span className="section__badge">{pricing.upcoming.badge}</span>
+        <h3 className="upcoming__title">{pricing.upcoming.title}</h3>
+        <p className="upcoming__text">{pricing.upcoming.text}</p>
+      </div>
+
       {pricing.note && <p className="pricing-note">{pricing.note}</p>}
     </Section>
   )

@@ -19,6 +19,7 @@ import {
 } from '@/pages/Prontuarios'
 import EnterprisePanel from '@/ee/EnterprisePanel'
 import { LandingPage } from '@/pages/Landing'
+import { PricingPage } from '@/pages/Pricing'
 
 function ErrorFallback({ error, resetErrorBoundary }: any) {
   return (
@@ -60,6 +61,7 @@ export default function App() {
               <BrowserRouter>
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
+                  <Route path="/pricing" element={<PricingPage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
                   <Route path="/verify-email" element={<VerifyEmailPage />} />

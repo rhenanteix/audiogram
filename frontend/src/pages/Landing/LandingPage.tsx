@@ -4,7 +4,6 @@ import Hero from './components/Hero'
 import HowItWorks from './components/HowItWorks'
 import Features from './components/Features'
 import OpenSource from './components/OpenSource'
-import Pricing from './components/Pricing'
 import FAQ from './components/FAQ'
 import Footer from './components/Footer'
 import './Landing.css'
@@ -43,7 +42,6 @@ export default function LandingPage() {
         <HowItWorks />
         <Features />
         <OpenSource />
-        <Pricing />
         <FAQ />
       </main>
       <Footer />
