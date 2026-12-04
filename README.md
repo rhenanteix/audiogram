@@ -84,6 +84,7 @@ Para criar novos tenants, use o endpoint `POST /api/v1/tenants/` ou insira diret
   ```bash
   cd backend && alembic upgrade head
   ```
+  Alternativa automática: defina `RUN_MIGRATIONS=true` para o backend aplicar `alembic upgrade head` no startup. Há um `render.yaml` de referência (Blueprint) com os env vars já mapeados.
 - **Frontend (Vercel):** configure `VITE_API_URL` apontando para a API pública e, para analytics, `VITE_POSTHOG_KEY` e `VITE_POSTHOG_HOST`. Sem a key do PostHog o bundle sai sem tracking (comportamento esperado).
 - **CI:** o workflow `.github/workflows/ci.yml` roda lint + typecheck + build do frontend e, no backend, aplica as migrações num Postgres efêmero e executa o `pytest`.
 
