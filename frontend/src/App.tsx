@@ -6,6 +6,7 @@ import { ErrorBoundary } from 'react-error-boundary'
 import { AuthProvider, BrandingProvider } from '@/contexts'
 import { ProtectedRoute, AppLayout } from '@/components'
 import { LoginPage } from '@/pages/Login'
+import { RegisterPage } from '@/pages/Register'
 import { HomePage } from '@/pages/Home'
 import { AudiometriaPage } from '@/pages/Audiometria'
 import { ExamesRecentesPage } from '@/pages/ExamesRecentes'
@@ -15,6 +16,7 @@ import {
   AcuidadeVisualPage,
   GeradorProntuariosPage,
 } from '@/pages/Prontuarios'
+import EnterprisePanel from '@/ee/EnterprisePanel'
 import { LandingPage } from '@/pages/Landing'
 
 function ErrorFallback({ error, resetErrorBoundary }: any) {
@@ -54,6 +56,7 @@ export default function App() {
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
                   <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
 
                   <Route
                     element={
@@ -75,6 +78,7 @@ export default function App() {
                     <Route path="/acuidade-visual/novo" element={<AcuidadeVisualPage />} />
                     <Route path="/acuidade-visual/:id" element={<AcuidadeVisualPage />} />
                     <Route path="/gerador-prontuarios" element={<GeradorProntuariosPage />} />
+                    <Route path="/enterprise" element={<EnterprisePanel />} />
                   </Route>
 
                   <Route path="*" element={<Navigate to="/home" replace />} />

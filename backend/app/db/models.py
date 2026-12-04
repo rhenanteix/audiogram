@@ -237,3 +237,17 @@ class Laudo(Base):
     ds_status = Column("ds_status", String(20), default="ATIVO", nullable=False)
 
     exame = relationship("Exame", back_populates="laudos")
+
+
+class AuditLog(Base):
+    """Logs de Auditoria Médica (LGPD) — Enterprise (feature `audit_log`)."""
+    __tablename__ = "audiogram_audit_logs"
+
+    id_audit = Column("id_audit", Integer, primary_key=True)
+    id_tenant = Column("id_tenant", Integer, nullable=True, index=True)
+    id_exame = Column("id_exame", Integer, nullable=True, index=True)
+    id_usuario = Column("id_usuario", Integer, nullable=True)
+    ds_acao = Column("ds_acao", String(40), nullable=False)  # CREATE/UPDATE/FINALIZE/EXPORT
+    ds_detalhes = Column("ds_detalhes", String(1000), nullable=True)
+    ds_ip = Column("ds_ip", String(64), nullable=True)
+    dt_evento = Column("dt_evento", DateTime(timezone=True), server_default=func.now(), nullable=False)

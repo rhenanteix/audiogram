@@ -1,5 +1,5 @@
 # app/api/v1/exames.py
-from fastapi import APIRouter, Depends, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status, Request
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 import io
@@ -16,6 +16,9 @@ from app.schemas.exame import (
     LaudoResponse,
 )
 from app.pdf.audiometria import gerar_pdf_audiometria
+from app.core.licensing import has_feature
+from app.ee.audit import record_audit, client_ip, ACAO_CREATE, ACAO_UPDATE, ACAO_FINALIZE, ACAO_EXPORT
+from app.ee.webhooks import dispatch_webhook, EVENT_EXAM_COMPLETED, EVENT_PDF_GENERATED
 
 router = APIRouter(prefix="/exames", tags=["Exames (Audiometria)"])
 
@@ -74,11 +77,13 @@ def status_por_atendimentos(
 )
 def criar_exame(
     payload: ExameAudiometriaCreate,
+    request: Request,
     current_user: User = Depends(require_escrita()),
     current_tenant: Tenant = Depends(get_current_tenant),
     db: Session = Depends(get_db),
 ):
     exame = repo.criar_exame_audiometria(db, payload, current_user.id_usuario, current_tenant.id_tenant)
+    record_audit(db, ACAO_CREATE, id_tenant=current_tenant.id_tenant, id_exame=exame.id_exame, id_usuario=current_user.id_usuario, ip=client_ip(request), detalhes=f"Audiometria criada (paciente {exame.id_paciente})")
     return exame
 
 
@@ -86,6 +91,7 @@ def criar_exame(
 def atualizar_exame(
     id_exame: int,
     payload: ExameAudiometriaCreate,
+    request: Request,
     current_user: User = Depends(require_escrita()),
     current_tenant: Tenant = Depends(get_current_tenant),
     db: Session = Depends(get_db),
@@ -100,7 +106,9 @@ def atualizar_exame(
             status_code=400,
             detail="Exame finalizado não pode ser alterado.",
         )
-    return repo.atualizar_exame_audiometria(db, exame, payload)
+    atualizado = repo.atualizar_exame_audiometria(db, exame, payload)
+    record_audit(db, ACAO_UPDATE, id_tenant=current_tenant.id_tenant, id_exame=exame.id_exame, id_usuario=current_user.id_usuario, ip=client_ip(request), detalhes="Audiometria atualizada")
+    return atualizado
 
 
 @router.patch("/audiometria/{id_exame}/alterar", response_model=ExameResponse)
@@ -187,6 +195,7 @@ def download_ultimo_laudo(
 @router.post("/{id_exame}/finalizar", response_model=ExameResponse)
 def finalizar_exame(
     id_exame: int,
+    request: Request,
     current_user: User = Depends(require_escrita()),
     current_tenant: Tenant = Depends(get_current_tenant),
     db: Session = Depends(get_db),
@@ -200,12 +209,16 @@ def finalizar_exame(
         raise HTTPException(status_code=400, detail="Exame já está finalizado.")
     if not (exame.nm_paciente and exame.nm_paciente.strip()):
         raise HTTPException(status_code=400, detail="Nome do paciente é obrigatório para finalizar.")
-    return repo.finalizar_exame(db, exame)
+    finalizado = repo.finalizar_exame(db, exame)
+    record_audit(db, ACAO_FINALIZE, id_tenant=current_tenant.id_tenant, id_exame=exame.id_exame, id_usuario=current_user.id_usuario, ip=client_ip(request), detalhes="Audiometria finalizada")
+    dispatch_webhook(EVENT_EXAM_COMPLETED, {"id_exame": exame.id_exame, "id_paciente": exame.id_paciente, "nm_paciente": exame.nm_paciente, "ds_status": exame.ds_status}, ip=client_ip(request))
+    return finalizado
 
 
 @router.post("/{id_exame}/laudo")
 def gerar_laudo(
     id_exame: int,
+    request: Request,
     current_user: User = Depends(require_escrita()),
     current_tenant: Tenant = Depends(get_current_tenant),
     db: Session = Depends(get_db),
@@ -225,12 +238,14 @@ def gerar_laudo(
     if exame.ds_tipo == "AUDIOMETRIA":
         if not exame.resultado_audio:
             raise HTTPException(status_code=400, detail="Exame não possui resultado registrado.")
-        pdf_bytes = gerar_pdf_audiometria(exame, nm_usuario, nr_conselho, ds_especialidade)
+        pdf_bytes = gerar_pdf_audiometria(exame, nm_usuario, nr_conselho, ds_especialidade, white_label=has_feature("white_label"))
         nm_arquivo = f"laudo_audio_{exame.id_exame}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
     else:
         raise HTTPException(status_code=400, detail=f"Tipo de exame não suportado: {exame.ds_tipo}")
 
     repo.salvar_laudo(db, exame.id_exame, current_user.id_usuario, pdf_bytes, nm_arquivo)
+    record_audit(db, ACAO_EXPORT, id_tenant=current_tenant.id_tenant, id_exame=exame.id_exame, id_usuario=current_user.id_usuario, ip=client_ip(request), detalhes=f"Laudo exportado: {nm_arquivo}")
+    dispatch_webhook(EVENT_PDF_GENERATED, {"id_exame": exame.id_exame, "nm_arquivo": nm_arquivo, "nr_tamanho_bytes": len(pdf_bytes)}, ip=client_ip(request))
 
     return StreamingResponse(
         io.BytesIO(pdf_bytes),

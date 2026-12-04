@@ -33,3 +33,13 @@ def decode_token(token: str) -> str | None:
         return payload.get("sub")
     except JWTError:
         return None
+
+
+def decode_token_payload(token: str) -> dict | None:
+    """Decodifica o token e retorna o payload completo (ou None se inválido)."""
+    try:
+        return jwt.decode(
+            token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM]
+        )
+    except JWTError:
+        return None

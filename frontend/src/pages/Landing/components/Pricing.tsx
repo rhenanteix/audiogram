@@ -1,9 +1,10 @@
 import { content } from '../content'
-import Icon from './Icon'
 import Section from './Section'
 
 export default function Pricing() {
-  const { pricing, links } = content
+  const { pricing } = content
+  const { columns, rows, ctas } = pricing
+
   return (
     <Section id={pricing.id}>
       <header className="section__head">
@@ -12,68 +13,85 @@ export default function Pricing() {
         {pricing.subtitle && <p className="section__subtitle">{pricing.subtitle}</p>}
       </header>
 
-      <div className="pricing-grid pricing-grid--3">
-        {pricing.plans.map((plan) => (
-          <article
-            key={plan.name}
-            className={`plan ${plan.featured ? 'plan--featured' : ''}`}
-          >
-            <div className="plan__head">
-              <h3 className="plan__name">{plan.name}</h3>
-              <span className="plan__badge">{plan.badge}</span>
+      {/* Desktop: tabela comparativa */}
+      <div className="compare__table" role="table" aria-label="Comparativo de formatos">
+        <div className="compare__row compare__row--head" role="row">
+          <div className="compare__cell compare__cell--label" role="columnheader" />
+          {columns.map((col) => (
+            <div key={col.key} className="compare__cell compare__cell--head" role="columnheader">
+              <span className="compare__colname">{col.name}</span>
+              <span className="compare__coltag">{col.tag}</span>
+              <span className="plan__badge">{col.badge}</span>
             </div>
-
-            <p className="plan__price">{plan.price}</p>
-            <p className="plan__desc">{plan.description}</p>
-
-            <div className="plan__actions">
-              <a
-                href={plan.ctaHref}
-                target={plan.ctaHref.startsWith('http') ? '_blank' : undefined}
-                rel={plan.ctaHref.startsWith('http') ? 'noopener noreferrer' : undefined}
-                className={`btn ${plan.featured ? 'btn--primary' : 'btn--ghost'} btn--block`}
-              >
-                {plan.cta}
-              </a>
-              {plan.secondaryCta && (
+          ))}
+        </div>
+        {rows.map((row) => (
+          <div key={row.label} className="compare__row" role="row">
+            <div className="compare__cell compare__cell--label" role="rowheader">
+              {row.label}
+            </div>
+            {columns.map((col) => (
+              <div key={col.key} className="compare__cell" role="cell">
+                {row.values[col.key]}
+              </div>
+            ))}
+          </div>
+        ))}
+        <div className="compare__row compare__row--cta" role="row">
+          <div className="compare__cell compare__cell--label" role="rowheader" />
+          {columns.map((col) => {
+            const cta = ctas[col.key]
+            return (
+              <div key={col.key} className="compare__cell" role="cell">
                 <a
-                  href={plan.secondaryHref}
-                  className="btn btn--ghost btn--block"
+                  href={cta.href}
+                  target={cta.href.startsWith('http') ? '_blank' : undefined}
+                  rel={cta.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                  className={`btn btn--block ${col.key === 'clinic' ? 'btn--primary' : 'btn--ghost'}`}
                 >
-                  {plan.secondaryCta}
+                  {cta.label}
                 </a>
-              )}
-            </div>
+              </div>
+            )
+          })}
+        </div>
+      </div>
 
-            <div className="plan__includes">
-              <span className="plan__includes-label">{plan.includesLabel}</span>
-              <ul className="plan__items">
-                {plan.items.map((item) => (
-                  <li key={item}>
-                    <Icon name="check" size={16} />
-                    {item}
+      {/* Mobile: cards comparativos */}
+      <div className="compare__cards">
+        {columns.map((col) => {
+          const cta = ctas[col.key]
+          return (
+            <article key={col.key} className="compare-card">
+              <div className="compare-card__head">
+                <div>
+                  <span className="compare__colname">{col.name}</span>
+                  <span className="compare__coltag">{col.tag}</span>
+                </div>
+                <span className="plan__badge">{col.badge}</span>
+              </div>
+              <ul className="compare-card__list">
+                {rows.map((row) => (
+                  <li key={row.label}>
+                    <span className="compare-card__label">{row.label}</span>
+                    <span className="compare-card__value">{row.values[col.key]}</span>
                   </li>
                 ))}
               </ul>
-            </div>
-
-            <div className="plan__foot">
-              <span className={`plan__avail plan__avail--${plan.availabilityType}`}>
-                {plan.availability}
-              </span>
-              {plan.footnote && <p className="plan__footnote">{plan.footnote}</p>}
-            </div>
-          </article>
-        ))}
+              <a
+                href={cta.href}
+                target={cta.href.startsWith('http') ? '_blank' : undefined}
+                rel={cta.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                className={`btn btn--block ${col.key === 'clinic' ? 'btn--primary' : 'btn--ghost'}`}
+              >
+                {cta.label}
+              </a>
+            </article>
+          )
+        })}
       </div>
 
-      <p className="pricing-note">{pricing.note}</p>
-
-      <div className="section__actions">
-        <a href={links.instagram} target="_blank" rel="noopener noreferrer" className="btn btn--primary btn--lg">
-          {pricing.cta}
-        </a>
-      </div>
+      {pricing.note && <p className="pricing-note">{pricing.note}</p>}
     </Section>
   )
 }
