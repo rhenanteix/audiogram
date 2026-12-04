@@ -1,12 +1,13 @@
 import { useState, useEffect } from 'react'
 import {
   Card, Col, Row, Typography, Input, Divider, Tag, Select,
-  Button, Space, Alert, Spin, App, InputNumber,
+  Button, Space, Alert, Spin, App, InputNumber, DatePicker,
 } from 'antd'
 import {
   SaveOutlined, FilePdfOutlined, CheckCircleOutlined, LoadingOutlined, EditOutlined, CloseOutlined,
 } from '@ant-design/icons'
 import { useSearchParams } from 'react-router-dom'
+import dayjs from 'dayjs'
 import AudiogramChart from './AudiogramChart'
 import ThresholdInput from './ThresholdInput'
 import SpeechAudiometryInput from './SpeechAudiometryInput'
@@ -143,6 +144,7 @@ function dataToPayload(
   ptaRight: number | null,
   ptaLeft: number | null,
   nmPaciente: string,
+  dtNascimento: string | null,
 ): ExameAudiometriaCreate {
   const ac = data.rightEar.airConduction
   const bc = data.rightEar.boneConduction
@@ -151,6 +153,7 @@ function dataToPayload(
   return {
     id_paciente: cdPaciente,
     nm_paciente: nmPaciente,
+    dt_nascimento_paciente: dtNascimento,
     id_atendimento: cdAtendimento,
     od_va_250: ac[250] ?? null, od_va_500: ac[500] ?? null,
     od_va_750: ac[750] ?? null, od_va_1000: ac[1000] ?? null,
@@ -249,6 +252,7 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
     cdAtendimentoProp ?? toPositiveInt(searchParams.get('cdAtendimento')),
   )
   const [nmPaciente, setNmPaciente] = useState('')
+  const [dtNascimento, setDtNascimento] = useState<string | null>(null)
 
   const [data, setData] = useState<AudiometryData>(emptyData())
   const [idExame, setIdExame] = useState<number | null>(null)
@@ -276,6 +280,7 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
     setData(emptyData())
     setDataOriginal(emptyData())
     setNmPaciente('')
+    setDtNascimento(null)
   }
 
   function handlePacienteChange(value: number | null) {
@@ -304,6 +309,7 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
           setIdExame(exame.id_exame)
           setStatus(exame.ds_status)
           setNmPaciente(exame.nm_paciente ?? '')
+          setDtNascimento(exame.dt_nascimento_paciente ?? null)
           if (!cdPaciente && exame.id_paciente) setCdPaciente(exame.id_paciente)
         }
       })
@@ -333,6 +339,7 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
         ptaRight,
         ptaLeft,
         nmPaciente.trim(),
+        dtNascimento,
       )
       let exame
       if (idExame) {
@@ -443,6 +450,17 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
               onChange={(e) => setNmPaciente(e.target.value)}
               status={!hasPatientName ? 'warning' : undefined}
               maxLength={200}
+            />
+          </Col>
+          <Col xs={24} sm={12} md={6}>
+            <Text strong style={{ display: 'block', marginBottom: 6 }}>Data de Nascimento</Text>
+            <DatePicker
+              style={{ width: '100%' }}
+              format="DD/MM/YYYY"
+              placeholder="Nascimento"
+              value={dtNascimento ? dayjs(dtNascimento) : null}
+              onChange={(d) => setDtNascimento(d ? d.format('YYYY-MM-DD') : null)}
+              maxDate={dayjs()}
             />
           </Col>
           <Col xs={24} sm={12} md={6}>

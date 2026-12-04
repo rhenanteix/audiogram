@@ -5,6 +5,7 @@ import api from './client'
 export interface ExameAudiometriaCreate {
   id_paciente: number
   nm_paciente?: string | null
+  dt_nascimento_paciente?: string | null
   id_atendimento?: number | null
   ds_queixa_principal?: string | null
   fl_cae_od_obstruido: number
