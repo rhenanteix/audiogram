@@ -4,7 +4,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 
 from app.schemas.auth import TokenResponse, ChangePasswordRequest
-from app.schemas.user import UserCreate, UserResponse
+from app.schemas.user import UserCreate, UserResponse, UserUpdate
 from app.core.security import verify_password, create_access_token, hash_password
 from app.core.ratelimit import check_rate_limit
 from app.db.repositories.user import get_by_login_and_tenant, create_user, get_by_login
@@ -103,6 +103,22 @@ def get_me(
     current_user: User = Depends(get_current_user),
 ):
     """Retorna os dados do usuário autenticado."""
+    return current_user
+
+
+@router.put("/me", response_model=UserResponse)
+def update_me(
+    payload: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Atualiza o perfil do próprio usuário (especialidade e conselho)."""
+    if payload.nr_conselho is not None:
+        current_user.nr_conselho = payload.nr_conselho.strip() or None
+    if payload.ds_especialidade is not None:
+        current_user.ds_especialidade = payload.ds_especialidade.strip() or None
+    db.commit()
+    db.refresh(current_user)
     return current_user
 
 

@@ -42,6 +42,13 @@ class UserResponse(BaseModel):
     model_config = {"from_attributes": True}
 
 
+class UserUpdate(BaseModel):
+    """Payload para o usuário editar o próprio perfil (especialidade/conselho)."""
+
+    nr_conselho: Optional[str] = None
+    ds_especialidade: Optional[str] = None
+
+
 class ChangePasswordRequest(BaseModel):
     username: str
     current_password: str

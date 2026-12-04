@@ -9,6 +9,10 @@ import {
   IconEye,
   IconBrain,
   IconClipboardList,
+  IconGift,
+  IconBug,
+  IconWhatsapp,
+  IconHardHat,
 } from '../components/Sidebar/SidebarIcons'
 
 export type MenuRole = 'ADMIN' | 'SUPERVISOR' | 'COORDENADOR' | 'OPERADOR' | 'CONSULTA'
@@ -17,10 +21,19 @@ export interface MenuConfigItem {
   key: string
   label: string | ((permissions: Record<MenuRole, boolean>) => string)
   icon?: React.ReactNode
+  /** Rota interna (React Router). */
   path?: string
+  /** Link externo (abre em nova aba). Usado por itens como Suporte. */
+  href?: string
+  /** 'section' renderiza um cabeçalho/separador não clicável. */
+  type?: 'item' | 'section'
   roles?: MenuRole[]
   children?: MenuConfigItem[]
 }
+
+const WHATSAPP_URL =
+  'https://wa.me/5541988950911?text=' +
+  encodeURIComponent('Olá! Preciso de suporte com o Audiogram.')
 
 export const menuTree: MenuConfigItem[] = [
   {
@@ -28,6 +41,12 @@ export const menuTree: MenuConfigItem[] = [
     label: 'Início',
     icon: <IconHome size={22} />,
     path: '/home',
+  },
+  {
+    key: 'secao-sst',
+    type: 'section',
+    label: 'Medicina do Trabalho e Segurança do Trabalho',
+    icon: <IconHardHat size={20} />,
   },
   {
     key: 'grupo-exames',
@@ -116,11 +135,22 @@ export const menuTree: MenuConfigItem[] = [
     path: '/enterprise',
   },
   {
-    key: '/admin',
-    label: 'Painel Administrativo',
-    icon: <IconSettings size={22} />,
-    path: '/admin',
-    roles: ['ADMIN'],
+    key: '/novidades',
+    label: 'Novidades',
+    icon: <IconGift size={22} />,
+    path: '/novidades',
+  },
+  {
+    key: '/feedback',
+    label: 'Sugerir melhoria / Problema',
+    icon: <IconBug size={22} />,
+    path: '/feedback',
+  },
+  {
+    key: 'suporte',
+    label: 'Suporte (WhatsApp)',
+    icon: <IconWhatsapp size={22} />,
+    href: WHATSAPP_URL,
   },
 ]
 
