@@ -214,7 +214,7 @@ export default function AcuidadeVisualPage() {
   const selectOpts = (opts: string[]) => opts.map((v) => ({ value: v, label: v }))
 
   return (
-    <div style={{ paddingBottom: 88 }}>
+    <div style={{ paddingBottom: 24 }}>
       {/* Cabeçalho fixo */}
       <div
         style={{
@@ -416,17 +416,15 @@ export default function AcuidadeVisualPage() {
         </Col>
       </Row>
 
-      {/* Barra de ações fixa */}
+      {/* Barra de ações */}
       <div
         style={{
-          position: 'fixed',
+          position: 'sticky',
           bottom: 0,
-          left: 0,
-          right: 0,
-          background: 'rgba(255,255,255,0.95)',
+          background: 'rgba(255,255,255,0.96)',
           backdropFilter: 'blur(6px)',
           borderTop: '1px solid #e6e9f0',
-          padding: '10px 24px',
+          padding: '10px 4px',
           zIndex: 20,
           display: 'flex',
           alignItems: 'center',
@@ -435,20 +433,16 @@ export default function AcuidadeVisualPage() {
         }}
       >
         <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={salvar}>
-          Salvar
+          Salvar Rascunho
         </Button>
-        {!isFinalizado && idExame && (
-          <Button icon={<CheckOutlined />} onClick={finalizar}>
-            Finalizar
-          </Button>
-        )}
-        {isFinalizado && (
-          <Button icon={<FilePdfOutlined />} onClick={gerarPdf}>
-            Gerar PDF
-          </Button>
-        )}
+        <Button icon={<CheckOutlined />} disabled={isFinalizado || !idExame} onClick={finalizar}>
+          Finalizar Exame
+        </Button>
+        <Button icon={<FilePdfOutlined />} disabled={!isFinalizado} onClick={gerarPdf}>
+          Gerar Laudo
+        </Button>
         <Text type="secondary" style={{ marginLeft: 'auto', fontSize: 12 }}>
-          {isFinalizado ? 'Prontuário finalizado.' : 'Preencha e salve para gerar o PDF.'}
+          {isFinalizado ? 'Prontuário finalizado.' : 'Preencha e salve para gerar o laudo.'}
         </Text>
       </div>
     </div>
