@@ -164,8 +164,20 @@ def _html(exame: "Exame", nm_usuario: str, nr_conselho: str, ds_especialidade: s
         dt_nasc_str = dt_nasc_raw.strftime("%d/%m/%Y") if hasattr(dt_nasc_raw, "strftime") else str(dt_nasc_raw)[:10]
         _ref = dt.date() if isinstance(dt, datetime) else date.today()
         _nasc = dt_nasc_raw.date() if hasattr(dt_nasc_raw, "date") else dt_nasc_raw
-        _idade = _ref.year - _nasc.year - ((_ref.month, _ref.day) < (_nasc.month, _nasc.day))
-        idade_str = f"{_idade} anos"
+        # Idade em anos e meses
+        _meses = (_ref.year - _nasc.year) * 12 + (_ref.month - _nasc.month)
+        if _ref.day < _nasc.day:
+            _meses -= 1
+        if _meses < 0:
+            _meses = 0
+        _anos = _meses // 12
+        _meses_resto = _meses % 12
+        if _anos > 0:
+            idade_str = f"{_anos} {'ano' if _anos == 1 else 'anos'}"
+            if _meses_resto > 0:
+                idade_str += f" e {_meses_resto} {'mês' if _meses_resto == 1 else 'meses'}"
+        else:
+            idade_str = f"{_meses} {'mês' if _meses == 1 else 'meses'}"
     else:
         dt_nasc_str = "—"
         idade_str = "—"
@@ -242,17 +254,17 @@ def _html(exame: "Exame", nm_usuario: str, nr_conselho: str, ds_especialidade: s
 </head>
 <body>
 
-<!-- Cabeçalho institucional FAV / CER IV (Padrão PTS) -->
+<!-- Cabeçalho institucional Audiogram -->
 <div class="inst-header">
   <div class="inst-header-top">
     <div class="inst-header-logo">
-      {f'<img src="data:image/png;base64,{logo_fav}" alt="FAV - CER IV">' if logo_fav else '<span style="font-weight:bold;color:#1e5aa8;">FAV</span>'}
+      {f'<img src="data:image/jpeg;base64,{logo_app}" alt="Audiogram">' if logo_app else '<span style="font-weight:bold;color:#4a59c4;">Audiogram</span>'}
     </div>
     <div class="inst-header-title">
       <h1>Laudo de Audiometria Tonal e Vocal</h1>
     </div>
     <div class="inst-header-logo inst-header-logo-right" style="text-align:right;">
-      {f'<img src="data:image/png;base64,{logo_ceriv}" alt="Menina dos Olhos - CER IV">' if logo_ceriv else '<span style="font-weight:bold;color:#1e5aa8;">CER IV</span>'}
+      <span style="font-weight:bold;color:#4a59c4; font-size:12px;">Audiogram</span>
     </div>
   </div>
   <div class="inst-header-data">
