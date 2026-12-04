@@ -16,6 +16,7 @@ from app.schemas.exame import (
     LaudoResponse,
 )
 from app.pdf.audiometria import gerar_pdf_audiometria
+from app.core.licensing import has_feature
 
 router = APIRouter(prefix="/exames", tags=["Exames (Audiometria)"])
 
@@ -225,7 +226,7 @@ def gerar_laudo(
     if exame.ds_tipo == "AUDIOMETRIA":
         if not exame.resultado_audio:
             raise HTTPException(status_code=400, detail="Exame não possui resultado registrado.")
-        pdf_bytes = gerar_pdf_audiometria(exame, nm_usuario, nr_conselho, ds_especialidade)
+        pdf_bytes = gerar_pdf_audiometria(exame, nm_usuario, nr_conselho, ds_especialidade, white_label=has_feature("white_label"))
         nm_arquivo = f"laudo_audio_{exame.id_exame}_{datetime.now().strftime('%Y%m%d_%H%M%S')}.pdf"
     else:
         raise HTTPException(status_code=400, detail=f"Tipo de exame não suportado: {exame.ds_tipo}")
