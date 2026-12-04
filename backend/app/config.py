@@ -44,6 +44,9 @@ class Settings(BaseSettings):
     DB_MAX_OVERFLOW: int = 20
     DB_POOL_RECYCLE: int = 1800
 
+    # Aplica `alembic upgrade head` no startup (útil no Render/Postgres).
+    RUN_MIGRATIONS: bool = False
+
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"

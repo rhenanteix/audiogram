@@ -1,0 +1,8 @@
+version: 2
+
+secret:
+  # Arquivos de exemplo contêm apenas placeholders — ignorar no scan.
+  ignored-paths:
+    - "backend/.env.example"
+    - "frontend/.env.example"
+    - "render.yaml"
