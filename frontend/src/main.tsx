@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import dayjs from 'dayjs'
 import 'dayjs/locale/pt-br'
 import customParseFormat from 'dayjs/plugin/customParseFormat'
+import './posthog'
 import App from './App'
 import './index.css'
 
