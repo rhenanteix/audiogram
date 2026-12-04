@@ -11,7 +11,7 @@ import { AudiometriaPage } from '@/pages/Audiometria'
 import { ExamesRecentesPage } from '@/pages/ExamesRecentes'
 import {
   ProntuariosListPage,
-  ProntuarioClinicoPage,
+  ProntuarioFormPage,
   AcuidadeVisualPage,
 } from '@/pages/Prontuarios'
 import { LandingPage } from '@/pages/Landing'
@@ -66,10 +66,11 @@ export default function App() {
                     <Route path="/home" element={<HomePage />} />
                     <Route path="/audiometria" element={<AudiometriaPage />} />
                     <Route path="/exames-recentes" element={<ExamesRecentesPage />} />
-                    <Route path="/exames-clinicos" element={<ProntuariosListPage tipo="PRONTUARIO_CLINICO" />} />
-                    <Route path="/exames-clinicos/novo" element={<ProntuarioClinicoPage />} />
-                    <Route path="/exames-clinicos/:id" element={<ProntuarioClinicoPage />} />
-                    <Route path="/acuidade-visual" element={<ProntuariosListPage tipo="ACUIDADE_VISUAL" />} />
+                    <Route path="/exames-clinicos" element={<ProntuariosListPage />} />
+                    <Route path="/exames-clinicos/:slug" element={<ProntuariosListPage />} />
+                    <Route path="/exames-clinicos/:slug/novo" element={<ProntuarioFormPage />} />
+                    <Route path="/exames-clinicos/:slug/:id" element={<ProntuarioFormPage />} />
+                    <Route path="/acuidade-visual" element={<ProntuariosListPage />} />
                     <Route path="/acuidade-visual/novo" element={<AcuidadeVisualPage />} />
                     <Route path="/acuidade-visual/:id" element={<AcuidadeVisualPage />} />
                   </Route>

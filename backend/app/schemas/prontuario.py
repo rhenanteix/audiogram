@@ -7,6 +7,12 @@ from datetime import datetime, date
 # Tipos de prontuário suportados (ds_tipo)
 TIPOS_PRONTUARIO = {
     "PRONTUARIO_CLINICO": "Prontuário Clínico",
+    "ANAMNESE_AUDIOPEDICA": "Anamnese Audiológica",
+    "AVALIACAO_PSICOSSOCIAL": "Avaliação Psicossocial",
+    "PRONTUARIO_MEDICO": "Prontuário Médico",
+    "QUESTIONARIO_MEDICO": "Questionário Médico",
+    "TESTE_ROMBERG": "Teste de Romberg",
+    "PRONTUARIO_CLINICO_COMPLETO": "Prontuário Clínico (Completo)",
     "ACUIDADE_VISUAL": "Atestado de Acuidade Visual",
 }
 
