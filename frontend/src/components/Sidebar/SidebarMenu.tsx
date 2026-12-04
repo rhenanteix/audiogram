@@ -85,15 +85,16 @@ export function SidebarMenu({ items, collapsed, permissions }: SidebarMenuProps)
       >
         <div className="sidebar-collapsed-list">
           {items.map((item, index) => {
-            // Se for folha (ex: Início)
+            // Cabeçalho de seção vira apenas um divisor no modo recolhido.
+            if (item.type === 'section') {
+              return <div key={item.key} className="sidebar-collapsed-divider" role="separator" />
+            }
+
+            // Se for folha (ex: Início, Novidades, Suporte)
             if (!item.children || item.children.length === 0) {
               return (
                 <React.Fragment key={item.key}>
-                  <SidebarItem
-                    item={item}
-                    collapsed={true}
-                    permissions={permissions}
-                  />
+                  <SidebarItem item={item} collapsed={true} permissions={permissions} />
                   {index === 0 && <div className="sidebar-collapsed-divider" role="separator" />}
                 </React.Fragment>
               )
@@ -122,10 +123,20 @@ export function SidebarMenu({ items, collapsed, permissions }: SidebarMenuProps)
   }
 
   // ── MODO EXPANDIDO ──────────────────────────────────────────────────────
-  // Separar itens iniciais (ex: Início), grupos do accordion, e itens finais (ex: Admin)
-  const topItems = items.filter((item) => (!item.children || item.children.length === 0) && item.key === '/home')
+  const topItems = items.filter(
+    (item) =>
+      item.type !== 'section' &&
+      (!item.children || item.children.length === 0) &&
+      item.key === '/home'
+  )
+  const sectionItems = items.filter((item) => item.type === 'section')
   const groupItems = items.filter((item) => item.children && item.children.length > 0)
-  const bottomItems = items.filter((item) => (!item.children || item.children.length === 0) && item.key !== '/home')
+  const bottomItems = items.filter(
+    (item) =>
+      item.type !== 'section' &&
+      (!item.children || item.children.length === 0) &&
+      item.key !== '/home'
+  )
 
   return (
     <nav
@@ -134,22 +145,27 @@ export function SidebarMenu({ items, collapsed, permissions }: SidebarMenuProps)
       className="sidebar-expanded-nav"
       onKeyDown={handleKeyDown}
     >
-      {/* Itens do Topo (ex: Início) */}
       {topItems.length > 0 && (
         <div className="sidebar-section-top">
           {topItems.map((item) => (
-            <SidebarItem
-              key={item.key}
-              item={item}
-              collapsed={false}
-              permissions={permissions}
-            />
+            <SidebarItem key={item.key} item={item} collapsed={false} permissions={permissions} />
           ))}
           <div className="sidebar-divider" role="separator" />
         </div>
       )}
 
-      {/* Grupos Accordion */}
+      {sectionItems.map((item) => {
+        const sectionLabel = typeof item.label === 'function' ? item.label(permissions) : item.label
+        return (
+          <div key={item.key} className="sidebar-section-label" role="presentation">
+            <span className="sidebar-section-label-icon" aria-hidden="true">
+              {item.icon}
+            </span>
+            <span className="sidebar-section-label-text">{sectionLabel}</span>
+          </div>
+        )
+      })}
+
       {groupItems.length > 0 && (
         <Accordion.Root
           type="multiple"
@@ -161,11 +177,7 @@ export function SidebarMenu({ items, collapsed, permissions }: SidebarMenuProps)
             const label = typeof item.label === 'function' ? item.label(permissions) : item.label
 
             return (
-              <Accordion.Item
-                value={item.key}
-                key={item.key}
-                className="sidebar-accordion-item"
-              >
+              <Accordion.Item value={item.key} key={item.key} className="sidebar-accordion-item">
                 <Accordion.Header className="sidebar-accordion-header">
                   <Accordion.Trigger className="sidebar-group-trigger">
                     <span className="sidebar-group-icon" aria-hidden="true">
@@ -197,17 +209,11 @@ export function SidebarMenu({ items, collapsed, permissions }: SidebarMenuProps)
         </Accordion.Root>
       )}
 
-      {/* Itens Finais (ex: Painel Administrativo) */}
       {bottomItems.length > 0 && (
         <div className="sidebar-section-bottom">
           <div className="sidebar-divider" role="separator" />
           {bottomItems.map((item) => (
-            <SidebarItem
-              key={item.key}
-              item={item}
-              collapsed={false}
-              permissions={permissions}
-            />
+            <SidebarItem key={item.key} item={item} collapsed={false} permissions={permissions} />
           ))}
         </div>
       )}

@@ -20,6 +20,8 @@ const GeradorProntuariosPage = lazy(() => import('@/pages/Prontuarios').then((m)
 const EnterprisePanel = lazy(() => import('@/ee/EnterprisePanel'))
 const LandingPage = lazy(() => import('@/pages/Landing').then((m) => ({ default: m.LandingPage })))
 const PricingPage = lazy(() => import('@/pages/Pricing').then((m) => ({ default: m.PricingPage })))
+const NovidadesPage = lazy(() => import('@/pages/Novidades').then((m) => ({ default: m.NovidadesPage })))
+const FeedbackPage = lazy(() => import('@/pages/Feedback').then((m) => ({ default: m.FeedbackPage })))
 
 function RouteFallback() {
   return (
@@ -120,6 +122,8 @@ export default function App() {
                     <Route path="/acuidade-visual/novo" element={<AcuidadeVisualPage />} />
                     <Route path="/acuidade-visual/:id" element={<AcuidadeVisualPage />} />
                     <Route path="/gerador-prontuarios" element={<GeradorProntuariosPage />} />
+                    <Route path="/novidades" element={<NovidadesPage />} />
+                    <Route path="/feedback" element={<FeedbackPage />} />
                     <Route path="/enterprise" element={<EnterprisePanel />} />
                   </Route>
 

@@ -369,3 +369,96 @@ export function IconEye({ size = 22, ...props }: IconProps) {
   )
 }
 
+// Gift / Novidades (melhorias entregues)
+export function IconGift({ size = 22, ...props }: IconProps) {
+  return (
+    <svg
+      stroke="currentColor"
+      fill="none"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width={size}
+      height={size}
+      {...props}
+    >
+      <rect x="3" y="8" width="18" height="4" rx="1" />
+      <path d="M12 8v13" />
+      <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+      <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 4.8 0 0 1 12 8a4.8 4.8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
+    </svg>
+  )
+}
+
+// Bug / Feedback (problemas, dicas, ideias)
+export function IconBug({ size = 22, ...props }: IconProps) {
+  return (
+    <svg
+      stroke="currentColor"
+      fill="none"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width={size}
+      height={size}
+      {...props}
+    >
+      <path d="m8 2 1.88 1.88" />
+      <path d="M14.12 3.88 16 2" />
+      <path d="M9 7.13v-1a3.003 3.003 0 1 1 6 0v1" />
+      <path d="M12 20c-3.3 0-6-2.7-6-6v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3c0 3.3-2.7 6-6 6" />
+      <path d="M12 20v-9" />
+      <path d="M6 13H3" />
+      <path d="M21 13h-3" />
+      <path d="m6.53 9.5-1.06-1.06" />
+      <path d="m18.53 9.5 1.06-1.06" />
+      <path d="M6 18H3" />
+      <path d="M21 18h-3" />
+    </svg>
+  )
+}
+
+// Hard hat / SST (Medicina e Segurança do Trabalho)
+export function IconHardHat({ size = 22, ...props }: IconProps) {
+  return (
+    <svg
+      stroke="currentColor"
+      fill="none"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width={size}
+      height={size}
+      {...props}
+    >
+      <path d="M2 18a1 1 0 0 0 1 1h18a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1H3a1 1 0 0 0-1 1z" />
+      <path d="M4 14V9a8 8 0 0 1 16 0v5" />
+      <path d="M10 14V6" />
+      <path d="M14 14V6" />
+    </svg>
+  )
+}
+
+// WhatsApp / Suporte
+export function IconWhatsapp({ size = 22, ...props }: IconProps) {
+  return (
+    <svg
+      stroke="currentColor"
+      fill="none"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width={size}
+      height={size}
+      {...props}
+    >
+      <path d="M3 21l1.65-4.13A8.5 8.5 0 1 1 8.5 20.35L3 21z" />
+      <path d="M9 9.5c.5 2 2 3.5 4 4l1.5-1.5 2 1c-.5 2-2.5 3-4.5 2.5C9 15 6.5 12.5 6 9.5c-.5-2 .5-4 2.5-4.5l1 2L9 9.5z" />
+    </svg>
+  )
+}
+

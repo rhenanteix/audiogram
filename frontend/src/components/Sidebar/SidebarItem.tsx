@@ -38,22 +38,38 @@ export function SidebarItem({ item, collapsed, permissions, isSubmenu = false }:
   }
 
   if (collapsed) {
+    const collapsedContent = (
+      <span className="sidebar-collapsed-icon" aria-hidden="true">
+        {item.icon}
+      </span>
+    )
+    const collapsedLabel = typeof label === 'string' ? label : undefined
     return (
       <Tooltip.Provider delayDuration={150}>
         <Tooltip.Root>
           <Tooltip.Trigger asChild>
-            <button
-              type="button"
-              className="sidebar-collapsed-btn"
-              onClick={handleClick}
-              data-active={isActive}
-              aria-current={isActive ? 'page' : undefined}
-              aria-label={typeof label === 'string' ? label : undefined}
-            >
-              <span className="sidebar-collapsed-icon" aria-hidden="true">
-                {item.icon}
-              </span>
-            </button>
+            {item.href ? (
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="sidebar-collapsed-btn"
+                aria-label={collapsedLabel}
+              >
+                {collapsedContent}
+              </a>
+            ) : (
+              <button
+                type="button"
+                className="sidebar-collapsed-btn"
+                onClick={handleClick}
+                data-active={isActive}
+                aria-current={isActive ? 'page' : undefined}
+                aria-label={collapsedLabel}
+              >
+                {collapsedContent}
+              </button>
+            )}
           </Tooltip.Trigger>
           <Tooltip.Portal>
             <Tooltip.Content className="SidebarTooltipContent" side="right" sideOffset={12}>
@@ -66,6 +82,28 @@ export function SidebarItem({ item, collapsed, permissions, isSubmenu = false }:
     )
   }
 
+  const inner = (
+    <>
+      <span className="sidebar-item-icon" aria-hidden="true">
+        {item.icon}
+      </span>
+      <span className="sidebar-item-label">{label}</span>
+    </>
+  )
+
+  if (item.href) {
+    return (
+      <a
+        href={item.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className={`sidebar-nav-item ${isSubmenu ? 'sidebar-submenu-item' : 'sidebar-root-item'}`}
+      >
+        {inner}
+      </a>
+    )
+  }
+
   return (
     <button
       type="button"
@@ -74,12 +112,7 @@ export function SidebarItem({ item, collapsed, permissions, isSubmenu = false }:
       data-active={isActive}
       aria-current={isActive ? 'page' : undefined}
     >
-      <span className="sidebar-item-icon" aria-hidden="true">
-        {item.icon}
-      </span>
-      <span className="sidebar-item-label">
-        {label}
-      </span>
+      {inner}
     </button>
   )
 }
