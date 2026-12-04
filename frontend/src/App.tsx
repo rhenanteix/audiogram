@@ -1,5 +1,5 @@
-import { Suspense, lazy } from 'react'
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
+import { Suspense, lazy, useEffect } from 'react'
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import { ConfigProvider, App as AntdApp, Result, Button, Spin } from 'antd'
 import { StyleProvider, legacyLogicalPropertiesTransformer } from '@ant-design/cssinjs'
 import ptBR from 'antd/locale/pt_BR'
@@ -27,6 +27,30 @@ function RouteFallback() {
       <Spin size="large" />
     </div>
   )
+}
+
+function ScrollToHash() {
+  const { pathname, hash } = useLocation()
+  useEffect(() => {
+    if (!hash) {
+      window.scrollTo({ top: 0, behavior: 'auto' })
+      return
+    }
+    const id = decodeURIComponent(hash.slice(1))
+    let tries = 0
+    let timer: ReturnType<typeof setTimeout>
+    const tryScroll = () => {
+      const el = document.getElementById(id)
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else if (tries++ < 20) {
+        timer = setTimeout(tryScroll, 50)
+      }
+    }
+    timer = setTimeout(tryScroll, 0)
+    return () => clearTimeout(timer)
+  }, [pathname, hash])
+  return null
 }
 
 function ErrorFallback({ error, resetErrorBoundary }: any) {
@@ -67,6 +91,7 @@ export default function App() {
           <AuthProvider>
             <BrandingProvider>
 <BrowserRouter>
+              <ScrollToHash />
               <Suspense fallback={<RouteFallback />}>
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
