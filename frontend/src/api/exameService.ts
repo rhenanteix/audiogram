@@ -131,6 +131,11 @@ export async function buscarExamePorAtendimento(
   return data ?? null
 }
 
+export async function buscarExamePorId(idExame: number): Promise<ExameResponse> {
+  const { data } = await api.get<ExameResponse>(`/exames/${idExame}`)
+  return data
+}
+
 export async function criarExameAudiometria(
   payload: ExameAudiometriaCreate,
 ): Promise<ExameResponse> {

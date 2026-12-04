@@ -8,6 +8,7 @@ import { ProtectedRoute, AppLayout } from '@/components'
 import { LoginPage } from '@/pages/Login'
 import { HomePage } from '@/pages/Home'
 import { AudiometriaPage } from '@/pages/Audiometria'
+import { ExamesRecentesPage } from '@/pages/ExamesRecentes'
 import { LandingPage } from '@/pages/Landing'
 
 function ErrorFallback({ error, resetErrorBoundary }: any) {
@@ -59,6 +60,7 @@ export default function App() {
                   >
                     <Route path="/home" element={<HomePage />} />
                     <Route path="/audiometria" element={<AudiometriaPage />} />
+                    <Route path="/exames-recentes" element={<ExamesRecentesPage />} />
                   </Route>
 
                   <Route path="*" element={<Navigate to="/home" replace />} />
