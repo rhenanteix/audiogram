@@ -17,7 +17,6 @@ export default function Header() {
       <div className="container site-header__inner">
         <a href="#top" className="brand" aria-label={`${content.brand.name} — início`}>
           <img src="/loguinho-trans.png" alt="" className="brand__logo" aria-hidden="true" />
-          <span className="brand__name">{content.brand.name}</span>
         </a>
 
         <nav className="site-nav" aria-label="Navegação principal">
