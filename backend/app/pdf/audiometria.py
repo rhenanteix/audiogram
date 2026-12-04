@@ -155,6 +155,7 @@ def _html(exame: "Exame", nm_usuario: str, nr_conselho: str, ds_especialidade: s
     img_b64 = _audiograma_base64(r, exame)
     logo_fav   = _logo_b64("logo-fav.png")
     logo_ceriv = _logo_b64("logo-ceriv.png")
+    logo_app   = _logo_b64("loguinho.jpeg")
     dt = exame.dt_exame
     dt_data_str = dt.strftime("%d/%m/%Y") if isinstance(dt, datetime) else str(dt)[:10]
     dt_hora_str = dt.strftime("%H:%M") if isinstance(dt, datetime) else "—"
@@ -234,6 +235,9 @@ def _html(exame: "Exame", nm_usuario: str, nr_conselho: str, ds_especialidade: s
   .badge-rascunho {{ color: #e67e22; font-weight: bold; }}
   .badge-finalizado {{ color: #27ae60; font-weight: bold; }}
   .queixa-principal {{ margin-bottom: 6px; font-size: 10px; line-height: 1.3; padding: 4px 8px; background: #fff8e6; border: 1px solid #fae3b0; border-radius: 4px; }}
+  .app-footer {{ margin-top: 18px; padding-top: 8px; border-top: 1px solid #e6e9f0; display: flex; align-items: center; justify-content: center; gap: 8px; page-break-inside: avoid; }}
+  .app-footer img {{ height: 22px; object-fit: contain; }}
+  .app-footer-name {{ font-size: 12px; font-weight: bold; color: #4a59c4; letter-spacing: 0.02em; }}
 </style>
 </head>
 <body>
@@ -405,6 +409,11 @@ def _html(exame: "Exame", nm_usuario: str, nr_conselho: str, ds_especialidade: s
   <div><strong>{nm_usuario}</strong></div>
   {f"<div style='font-size:9px; color:#555;'>{nr_conselho}</div>" if nr_conselho else ""}
   {f"<div style='font-size:9px; color:#888;'>{ds_especialidade}</div>" if ds_especialidade else "<div style='font-size:9px; color:#888;'>Responsável pelo exame</div>"}
+</div>
+
+<div class="app-footer">
+  {f'<img src="data:image/jpeg;base64,{logo_app}" alt="Audiogram">' if logo_app else ''}
+  <span class="app-footer-name">Audiogram</span>
 </div>
 
 </body>

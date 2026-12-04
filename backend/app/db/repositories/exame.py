@@ -181,6 +181,7 @@ def atualizar_exame_audiometria(
     exame: Exame,
     payload: ExameAudiometriaCreate,
 ) -> Exame:
+    exame.nm_paciente = payload.nm_paciente
     exame.ds_queixa_principal = payload.ds_queixa_principal
     exame.fl_cae_od_obstruido = payload.fl_cae_od_obstruido
     exame.fl_cae_oe_obstruido = payload.fl_cae_oe_obstruido

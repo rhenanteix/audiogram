@@ -1,5 +1,5 @@
 # app/schemas/exame.py
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from typing import Optional
 from datetime import datetime, date
 
@@ -9,13 +9,20 @@ from datetime import datetime, date
 
 class ExameAudiometriaCreate(BaseModel):
     id_paciente: int
-    nm_paciente: Optional[str] = None
+    nm_paciente: str
     dt_nascimento_paciente: Optional[str] = None
     id_atendimento: Optional[int] = None
     ds_queixa_principal: Optional[str] = None
     fl_cae_od_obstruido: int = 0
     fl_cae_oe_obstruido: int = 0
     ds_observacoes: Optional[str] = None
+
+    @field_validator("nm_paciente")
+    @classmethod
+    def nome_paciente_obrigatorio(cls, v: str) -> str:
+        if not v or not v.strip():
+            raise ValueError("Nome do paciente é obrigatório.")
+        return v.strip()
 
     # Limiares OD — via aérea
     od_va_250: Optional[float] = None

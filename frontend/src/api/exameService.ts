@@ -106,6 +106,8 @@ export interface ExameResponse {
   id_exame: number
   id_tenant: number
   id_paciente: number
+  nm_paciente: string | null
+  dt_nascimento_paciente: string | null
   id_atendimento: number | null
   ds_tipo: string
   ds_status: string
