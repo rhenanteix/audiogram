@@ -16,7 +16,7 @@ export default function Header() {
     <header className={`site-header ${scrolled ? 'site-header--scrolled' : ''}`}>
       <div className="container site-header__inner">
         <a href="#top" className="brand" aria-label={`${content.brand.name} — início`}>
-          <img src="/loguinho.jpeg" alt="" className="brand__logo" aria-hidden="true" />
+          <img src="/loguinho-trans.png" alt="" className="brand__logo" aria-hidden="true" />
           <span className="brand__name">{content.brand.name}</span>
         </a>
 

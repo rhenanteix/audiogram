@@ -19,7 +19,7 @@ export default function Footer() {
     <footer className="site-footer" id="politica-de-privacidade">
       <div className="container site-footer__inner">
         <div className="site-footer__brand">
-          <img src="/loguinho.jpeg" alt="" className="site-footer__logo" aria-hidden="true" />
+          <img src="/loguinho-trans.png" alt="" className="site-footer__logo" aria-hidden="true" />
           <p className="site-footer__tagline">{content.footer.tagline}</p>
         </div>
 

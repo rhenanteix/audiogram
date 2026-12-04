@@ -175,7 +175,7 @@ export default function LoginPage() {
 
         <div className="login-brand__top">
           <div className="login-brand__logo">
-            <img src="/loguinho.jpeg" alt="" className="login-brand__img" aria-hidden="true" />
+            <img src="/loguinho-trans.png" alt="" className="login-brand__img" aria-hidden="true" />
             <span>Audiogram</span>
           </div>
         </div>

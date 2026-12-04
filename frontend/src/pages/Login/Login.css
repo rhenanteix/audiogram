@@ -77,12 +77,10 @@
 }
 
 .login-brand__img {
-  width: 44px;
-  height: 44px;
-  border-radius: 13px;
-  object-fit: cover;
-  background: rgba(255, 255, 255, 0.16);
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  width: auto;
+  height: 46px;
+  object-fit: contain;
+  display: block;
 }
 
 .login-brand__headline {

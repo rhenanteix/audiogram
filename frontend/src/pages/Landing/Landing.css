@@ -1119,20 +1119,17 @@
 
 /* Logo de barras */
 .brand__logo {
-  width: 40px;
-  height: 40px;
-  border-radius: 11px;
-  object-fit: cover;
-  background: rgba(122, 162, 255, 0.12);
-  border: 1px solid var(--line);
+  width: auto;
+  height: 38px;
+  object-fit: contain;
+  display: block;
 }
 
 .site-footer__logo {
-  width: 44px;
-  height: 44px;
-  border-radius: 12px;
-  object-fit: cover;
-  border: 1px solid var(--line);
+  width: auto;
+  height: 42px;
+  object-fit: contain;
+  display: block;
   margin-bottom: 14px;
 }
 
@@ -1334,7 +1331,7 @@
 
 /* Rodapé */
 .landing .site-footer {
-  background: #080c18;
+  background: #0b1120;
   border-top: 1px solid var(--line);
 }
 
