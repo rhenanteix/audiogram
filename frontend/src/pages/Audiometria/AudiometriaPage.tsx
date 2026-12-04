@@ -24,6 +24,7 @@ import {
   type ResultadoAudioResponse,
   type ExameAudiometriaCreate,
 } from '@/api/exameService'
+import posthog, { isPostHogConfigured } from '@/posthog'
 
 const { Title, Text } = Typography
 const { TextArea } = Input
@@ -349,15 +350,24 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
         // Se em modo de edição de exame finalizado, use a função de alteração
         if (editMode && isFinalizado) {
           exame = await alterarExameFinalizadoAudiometria(idExame, payload)
+          if (isPostHogConfigured) {
+            posthog.capture('finalized_exam_updated')
+          }
           setEditMode(false)
           setDataOriginal(data)
           notification.success({ message: 'Exame alterado com sucesso. Status mantido como FINALIZADO.' })
         } else {
           exame = await atualizarExameAudiometria(idExame, payload)
+          if (isPostHogConfigured) {
+            posthog.capture('exam_draft_saved', { action: 'updated' })
+          }
           notification.success({ message: 'Exame salvo como rascunho.' })
         }
       } else {
         exame = await criarExameAudiometria(payload)
+        if (isPostHogConfigured) {
+          posthog.capture('exam_draft_saved', { action: 'created' })
+        }
         setIdExame(exame.id_exame)
         notification.success({ message: 'Exame salvo como rascunho.' })
       }
@@ -382,6 +392,9 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
     setSaving(true)
     try {
       const exame = await finalizarExame(idExame)
+      if (isPostHogConfigured) {
+        posthog.capture('exam_finalized')
+      }
       setStatus(exame.ds_status)
       setEditMode(false)
       setDataOriginal(data)
@@ -418,6 +431,9 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
       a.download = `laudo_audiometria_${idExame}.pdf`
       a.click()
       URL.revokeObjectURL(url)
+      if (isPostHogConfigured) {
+        posthog.capture('exam_report_downloaded')
+      }
       notification.success({ message: 'Laudo gerado e salvo com sucesso.' })
     } catch {
       notification.error({ message: 'Erro ao gerar o laudo PDF.' })
