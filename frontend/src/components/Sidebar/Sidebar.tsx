@@ -3,7 +3,7 @@ import { Layout as AntLayout } from 'antd'
 import * as Tooltip from '@radix-ui/react-tooltip'
 import { useLayoutControls } from '@/contexts'
 import { SidebarMenu } from './SidebarMenu'
-import { IconLogo, IconCollapse, IconExpand } from './SidebarIcons'
+import { IconCollapse, IconExpand } from './SidebarIcons'
 import { menuTree, filterMenuByRoles, MenuRole } from '../../config/menuConfig'
 import './Sidebar.css'
 
@@ -34,18 +34,13 @@ export function Sidebar({ collapsed, permissions, appName, logoUrl }: SidebarPro
       className="sidebar-sider"
     >
       <div className={`sidebar-header ${collapsed ? 'sidebar-header-collapsed' : 'sidebar-header-expanded'}`}>
-        {logoUrl ? (
-          <img
-            src={logoUrl}
-            alt="Logo"
-            className="sidebar-logo-img"
-            aria-hidden="true"
-          />
-        ) : (
-          <div className="sidebar-logo-icon" aria-hidden="true">
-            <IconLogo size={32} />
-          </div>
-        )}
+        <img
+          src={logoUrl || '/loguinho-trans.png'}
+          alt="Logo"
+          className="sidebar-logo-img"
+          aria-hidden="true"
+          style={{ height: 40, maxWidth: '100%', objectFit: 'contain' }}
+        />
         {!collapsed && (
           <div className="sidebar-logo-text">
             <span className="sidebar-logo-title">{displayName}</span>
