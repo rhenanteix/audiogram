@@ -1,6 +1,10 @@
 import axios from 'axios'
 
-const API_URL = import.meta.env.VITE_API_URL || ''
+// Em produção (build estático, ex.: Vercel) não há proxy /api na mesma origem,
+// então usamos o backend Render por padrão. Em dev, VITE_API_URL vazio usa o proxy do Vite.
+const API_URL =
+  import.meta.env.VITE_API_URL ||
+  (import.meta.env.PROD ? 'https://audiogram-9d33.onrender.com' : '')
 const APP_SHORT_NAME = import.meta.env.VITE_APP_SHORT_NAME || 'audiogram'
 
 const api = axios.create({
