@@ -5,6 +5,7 @@ import { useNavigate, Link } from 'react-router-dom'
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react'
 import { useAuth } from '@/contexts'
 import { registerUser } from '@/api/authService'
+import posthog, { isPostHogConfigured, posthogLogger } from '@/posthog'
 import './Login.css'
 
 interface LoginForm {
@@ -62,6 +63,10 @@ export default function LoginPage() {
     setError(null)
     try {
       await doLogin(values.username!, values.password!)
+      if (isPostHogConfigured) {
+        posthog.capture('user_logged_in')
+      }
+      posthogLogger.info('authentication completed', { authentication_action: 'login' })
       navigate('/home')
     } catch (err: unknown) {
       let msg = (err as any)?.response?.data?.detail
@@ -99,6 +104,10 @@ export default function LoginPage() {
       })
 
       await doLogin(values.ds_email!, values.password!)
+      if (isPostHogConfigured) {
+        posthog.capture('user_registered')
+      }
+      posthogLogger.info('authentication completed', { authentication_action: 'registration' })
       navigate('/home')
     } catch (err: unknown) {
       let msg = (err as any)?.response?.data?.detail
@@ -131,6 +140,10 @@ export default function LoginPage() {
       })
 
       await doLogin(form.getFieldValue('username')!, values.confirmPassword!)
+      if (isPostHogConfigured) {
+        posthog.capture('password_changed')
+      }
+      posthogLogger.info('authentication completed', { authentication_action: 'password_changed' })
       navigate('/home')
     } catch (err: unknown) {
       let msg = (err as any)?.response?.data?.detail

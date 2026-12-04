@@ -8,6 +8,7 @@ import {
   gerarLaudoPdf,
   type ExameGerencialItem,
 } from '@/api/exameService'
+import posthog, { isPostHogConfigured } from '@/posthog'
 
 const { Title, Text } = Typography
 
@@ -56,6 +57,9 @@ export default function ExamesRecentesPage() {
     try {
       const blob = await downloadUltimoLaudo(item.id_exame)
       baixarBlob(blob, `laudo_audio_${item.id_exame}.pdf`)
+      if (isPostHogConfigured) {
+        posthog.capture('existing_exam_report_downloaded')
+      }
     } catch {
       notification.warning({ message: 'Nenhum laudo disponível para este exame.' })
     } finally {
@@ -68,6 +72,9 @@ export default function ExamesRecentesPage() {
     try {
       const blob = await gerarLaudoPdf(item.id_exame)
       baixarBlob(blob, `laudo_audio_${item.id_exame}.pdf`)
+      if (isPostHogConfigured) {
+        posthog.capture('exam_report_generated')
+      }
       notification.success({ message: 'Laudo gerado com sucesso.' })
       carregar()
     } catch {
@@ -145,7 +152,12 @@ export default function ExamesRecentesPage() {
             allowClear
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
-            onSearch={(v) => carregar(v)}
+            onSearch={(v) => {
+              if (isPostHogConfigured) {
+                posthog.capture('exam_search_submitted')
+              }
+              carregar(v)
+            }}
             style={{ width: 260 }}
           />
           <Button icon={<ReloadOutlined />} onClick={() => carregar()}>
