@@ -272,27 +272,14 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
   const hasChiefComplaint = !!data.chiefComplaint && data.chiefComplaint.trim() !== ''
   const hasPatientName = !!nmPaciente && nmPaciente.trim() !== ''
 
-  // Reinicia o exame carregado quando o paciente/atendimento muda.
-  function resetExame() {
-    setIdExame(null)
-    setStatus(null)
-    setEditMode(false)
-    setData(emptyData())
-    setDataOriginal(emptyData())
-    setNmPaciente('')
-    setDtNascimento(null)
-  }
-
+  // Atualiza o prontuário/atendimento sem limpar os demais campos.
+  // (O reset a cada alteração apagava nome, nascimento e limiares ao digitar.)
   function handlePacienteChange(value: number | null) {
-    if (value === cdPaciente) return
     setCdPaciente(value)
-    resetExame()
   }
 
   function handleAtendimentoChange(value: number | null) {
-    if (value === cdAtendimento) return
     setCdAtendimento(value)
-    resetExame()
   }
 
   // Carrega exame existente ao abrir
