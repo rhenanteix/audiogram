@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import Header from './components/Header'
 import Hero from './components/Hero'
-import UseCases from './components/UseCases'
 import HowItWorks from './components/HowItWorks'
 import Features from './components/Features'
 import OpenSource from './components/OpenSource'
@@ -41,7 +40,6 @@ export default function LandingPage() {
       <Header />
       <main>
         <Hero />
-        <UseCases />
         <HowItWorks />
         <Features />
         <OpenSource />

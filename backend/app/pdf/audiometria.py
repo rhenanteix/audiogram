@@ -150,7 +150,7 @@ def _fmt(v) -> str:
     return str(int(float(v))) if float(v) == int(float(v)) else f"{float(v):.1f}"
 
 
-def _html(exame: "Exame", nm_usuario: str, nr_conselho: str, ds_especialidade: str = "") -> str:
+def _html(exame: "Exame", nm_usuario: str, nr_conselho: str, ds_especialidade: str = "", white_label: bool = False) -> str:
     r = exame.resultado_audio
     img_b64 = _audiograma_base64(r, exame)
     logo_fav   = _logo_b64("logo-fav.png")
@@ -425,7 +425,8 @@ def _html(exame: "Exame", nm_usuario: str, nr_conselho: str, ds_especialidade: s
 
 <div class="app-footer">
   {f'<img src="data:image/jpeg;base64,{logo_app}" alt="Audiogram">' if logo_app else ''}
-  <span class="app-footer-name">Audiogram</span>
+  {f'<span class="app-footer-name">Audiogram</span>' if not white_label else ''}
+  {f'<span style="font-size:8px; color:#9aa3b2;">Gerado por Audiogram</span>' if not white_label else ''}
 </div>
 
 </body>
@@ -435,7 +436,7 @@ def _html(exame: "Exame", nm_usuario: str, nr_conselho: str, ds_especialidade: s
 
 # ── Entrada pública ───────────────────────────────────────────────────────────
 
-def gerar_pdf_audiometria(exame: "Exame", nm_usuario: str, nr_conselho: str, ds_especialidade: str = "") -> bytes:
+def gerar_pdf_audiometria(exame: "Exame", nm_usuario: str, nr_conselho: str, ds_especialidade: str = "", white_label: bool = False) -> bytes:
     from weasyprint import HTML
-    html = _html(exame, nm_usuario, nr_conselho, ds_especialidade)
+    html = _html(exame, nm_usuario, nr_conselho, ds_especialidade, white_label)
     return HTML(string=html).write_pdf()
