@@ -76,6 +76,15 @@
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
+.login-brand__img {
+  width: 44px;
+  height: 44px;
+  border-radius: 13px;
+  object-fit: cover;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
 .login-brand__headline {
   font-size: clamp(1.9rem, 3.4vw, 2.9rem);
   font-weight: 700;
