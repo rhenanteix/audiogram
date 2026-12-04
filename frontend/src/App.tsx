@@ -13,6 +13,7 @@ import {
   ProntuariosListPage,
   ProntuarioFormPage,
   AcuidadeVisualPage,
+  GeradorProntuariosPage,
 } from '@/pages/Prontuarios'
 import { LandingPage } from '@/pages/Landing'
 
@@ -73,6 +74,7 @@ export default function App() {
                     <Route path="/acuidade-visual" element={<ProntuariosListPage />} />
                     <Route path="/acuidade-visual/novo" element={<AcuidadeVisualPage />} />
                     <Route path="/acuidade-visual/:id" element={<AcuidadeVisualPage />} />
+                    <Route path="/gerador-prontuarios" element={<GeradorProntuariosPage />} />
                   </Route>
 
                   <Route path="*" element={<Navigate to="/home" replace />} />

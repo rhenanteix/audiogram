@@ -4,6 +4,7 @@ import {
   Button,
   Card,
   Col,
+  Collapse,
   DatePicker,
   Form,
   Input,
@@ -15,7 +16,13 @@ import {
   Tag,
   Typography,
 } from 'antd'
-import { SaveOutlined, FilePdfOutlined, CheckOutlined, ArrowLeftOutlined } from '@ant-design/icons'
+import {
+  SaveOutlined,
+  FilePdfOutlined,
+  CheckOutlined,
+  ArrowLeftOutlined,
+  ProfileOutlined,
+} from '@ant-design/icons'
 import { useNavigate, useParams } from 'react-router-dom'
 import dayjs from 'dayjs'
 import {
@@ -66,7 +73,7 @@ function renderField(f: FieldDef) {
         </Radio.Group>
       )
     case 'textarea':
-      return <Input.TextArea rows={3} placeholder={f.placeholder} />
+      return <Input.TextArea rows={3} placeholder={f.placeholder} autoSize={{ minRows: 2, maxRows: 6 }} />
     default:
       return <Input placeholder={f.placeholder} />
   }
@@ -91,9 +98,10 @@ export default function ProntuarioFormPage() {
   const [status, setStatus] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [activeSection, setActiveSection] = useState<string>('identificacao')
   const isFinalizado = status === 'FINALIZADO'
 
-  const basePath = useMemo(() => (slug ? `/exames-clinicos/${slug}` : '/exames-clinicos'), [slug])
+  const listPath = slug ? `/exames-clinicos/${slug}` : '/exames-clinicos'
 
   useEffect(() => {
     if (!id || !tipo) return
@@ -116,6 +124,8 @@ export default function ProntuarioFormPage() {
       .finally(() => setLoading(false))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [id, tipo])
+
+  const sections = useMemo(() => config?.sections ?? [], [config])
 
   if (!config || !tipo) {
     return (
@@ -155,7 +165,7 @@ export default function ProntuarioFormPage() {
       setIdExame(exame.id_exame)
       setStatus(exame.ds_status)
       notification.success({ message: 'Prontuário salvo.' })
-      if (!id) navigate(`${basePath}/${exame.id_exame}`, { replace: true })
+      if (!id) navigate(`${listPath}/${exame.id_exame}`, { replace: true })
     } catch {
       notification.error({ message: 'Erro ao salvar o prontuário.' })
     } finally {
@@ -191,62 +201,162 @@ export default function ProntuarioFormPage() {
     }
   }
 
+  const scrollTo = (key: string) => {
+    setActiveSection(key)
+    document.getElementById(`secao-${key}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const tocItems = [{ key: 'identificacao', label: 'Identificação' }, ...sections.map((s, i) => ({ key: `s${i}`, label: s.title }))]
+
   return (
-    <div>
-      <Space style={{ marginBottom: 12 }} wrap>
-        <Button icon={<ArrowLeftOutlined />} onClick={() => navigate('/exames-clinicos')}>
+    <div style={{ paddingBottom: 88 }}>
+      {/* Cabeçalho fixo */}
+      <div
+        style={{
+          position: 'sticky',
+          top: 0,
+          zIndex: 10,
+          background: 'linear-gradient(135deg, #0a0f1e 0%, #141b33 100%)',
+          borderRadius: 10,
+          padding: '14px 18px',
+          marginBottom: 16,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          flexWrap: 'wrap',
+        }}
+      >
+        <Button
+          type="text"
+          icon={<ArrowLeftOutlined />}
+          onClick={() => navigate(listPath)}
+          style={{ color: '#fff' }}
+        >
           Voltar
         </Button>
-        <Title level={4} style={{ margin: 0 }}>
-          {config.titulo}
-        </Title>
+        <div style={{ flex: 1, minWidth: 200 }}>
+          <Title level={4} style={{ margin: 0, color: '#fff' }}>
+            {config.titulo}
+          </Title>
+          <Text style={{ color: '#7aa2ff', fontSize: 12 }}>
+            {idExame ? `Prontuário #${idExame}` : 'Novo prontuário'}
+          </Text>
+        </div>
         {status && (
-          <Tag color={isFinalizado ? 'green' : 'orange'}>{isFinalizado ? 'Finalizado' : 'Rascunho'}</Tag>
+          <Tag color={isFinalizado ? 'green' : 'orange'} style={{ margin: 0 }}>
+            {isFinalizado ? 'Finalizado' : 'Rascunho'}
+          </Tag>
         )}
-      </Space>
+      </div>
 
-      <Form form={form} layout="vertical" disabled={loading || isFinalizado}>
-        <Card title="Identificação" style={{ marginBottom: 16 }}>
-          <Row gutter={16}>
-            <Col xs={24} sm={12} md={6}>
-              <Form.Item name="id_paciente" label="Prontuário do Paciente" rules={[{ required: true }]}>
-                <InputNumber style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={10}>
-              <Form.Item name="nm_paciente" label="Nome do Paciente" rules={[{ required: true }]}>
-                <Input placeholder="Nome completo" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={8}>
-              <Form.Item name="dt_nascimento" label="Data de Nascimento">
-                <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
-              </Form.Item>
-            </Col>
-            <Col xs={24} sm={12} md={8}>
-              <Form.Item name="id_atendimento" label="Atendimento">
-                <InputNumber style={{ width: '100%' }} />
-              </Form.Item>
-            </Col>
-          </Row>
-        </Card>
+      <Row gutter={16}>
+        {/* TOC lateral (desktop) */}
+        <Col xs={24} lg={6} xl={5}>
+          <Card
+            size="small"
+            style={{ position: 'sticky', top: 90 }}
+            styles={{ body: { padding: 8 } }}
+          >
+            <Space direction="vertical" size={2} style={{ width: '100%' }}>
+              {tocItems.map((it) => (
+                <Button
+                  key={it.key}
+                  type={activeSection === it.key ? 'primary' : 'text'}
+                  size="small"
+                  block
+                  style={{ justifyContent: 'flex-start', textAlign: 'left' }}
+                  onClick={() => scrollTo(it.key)}
+                >
+                  {it.label}
+                </Button>
+              ))}
+            </Space>
+          </Card>
+        </Col>
 
-        {config.sections.map((section) => (
-          <Card key={section.title} title={section.title} style={{ marginBottom: 16 }}>
-            <Row gutter={[16, 0]}>
-              {section.fields.map((f) => (
-                <Col key={f.name} xs={24} sm={12} md={f.span ?? 8}>
-                  <Form.Item name={f.name} label={f.label} rules={f.required ? [{ required: true }] : undefined}>
-                    {renderField(f)}
+        {/* Formulário */}
+        <Col xs={24} lg={18} xl={19}>
+          <Form form={form} layout="vertical" disabled={loading || isFinalizado}>
+            <Card
+              id="secao-identificacao"
+              title={
+                <Space>
+                  <ProfileOutlined />
+                  Identificação
+                </Space>
+              }
+              style={{ marginBottom: 16, scrollMarginTop: 90 }}
+            >
+              <Row gutter={16}>
+                <Col xs={24} sm={12} md={6}>
+                  <Form.Item name="id_paciente" label="Prontuário do Paciente" rules={[{ required: true }]}>
+                    <InputNumber style={{ width: '100%' }} />
                   </Form.Item>
                 </Col>
-              ))}
-            </Row>
-          </Card>
-        ))}
-      </Form>
+                <Col xs={24} sm={12} md={10}>
+                  <Form.Item name="nm_paciente" label="Nome do Paciente" rules={[{ required: true }]}>
+                    <Input placeholder="Nome completo" />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12} md={8}>
+                  <Form.Item name="dt_nascimento" label="Data de Nascimento">
+                    <DatePicker style={{ width: '100%' }} format="DD/MM/YYYY" />
+                  </Form.Item>
+                </Col>
+                <Col xs={24} sm={12} md={8}>
+                  <Form.Item name="id_atendimento" label="Atendimento">
+                    <InputNumber style={{ width: '100%' }} />
+                  </Form.Item>
+                </Col>
+              </Row>
+            </Card>
 
-      <Space wrap>
+            <Collapse
+              accordion
+              items={sections.map((section, i) => ({
+                key: `s${i}`,
+                label: section.title,
+                children: (
+                  <div id={`secao-s${i}`} style={{ scrollMarginTop: 90 }}>
+                    <Row gutter={[16, 0]}>
+                      {section.fields.map((f) => (
+                        <Col key={f.name} xs={24} sm={12} md={f.span ?? 8}>
+                          <Form.Item
+                            name={f.name}
+                            label={f.label}
+                            rules={f.required ? [{ required: true }] : undefined}
+                          >
+                            {renderField(f)}
+                          </Form.Item>
+                        </Col>
+                      ))}
+                    </Row>
+                  </div>
+                ),
+              }))}
+            />
+          </Form>
+        </Col>
+      </Row>
+
+      {/* Barra de ações fixa */}
+      <div
+        style={{
+          position: 'fixed',
+          bottom: 0,
+          left: 0,
+          right: 0,
+          background: 'rgba(255,255,255,0.95)',
+          backdropFilter: 'blur(6px)',
+          borderTop: '1px solid #e6e9f0',
+          padding: '10px 24px',
+          zIndex: 20,
+          display: 'flex',
+          alignItems: 'center',
+          gap: 12,
+          flexWrap: 'wrap',
+        }}
+      >
         <Button type="primary" icon={<SaveOutlined />} loading={saving} onClick={salvar}>
           Salvar
         </Button>
@@ -260,8 +370,10 @@ export default function ProntuarioFormPage() {
             Gerar PDF
           </Button>
         )}
-        <Text type="secondary">Preencha os campos e gere o prontuário em PDF.</Text>
-      </Space>
+        <Text type="secondary" style={{ marginLeft: 'auto', fontSize: 12 }}>
+          {isFinalizado ? 'Prontuário finalizado.' : 'Preencha e salve para gerar o PDF.'}
+        </Text>
+      </div>
     </div>
   )
 }

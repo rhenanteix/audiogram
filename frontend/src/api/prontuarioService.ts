@@ -121,3 +121,10 @@ export async function downloadUltimoLaudoProntuario(idExame: number): Promise<Bl
   })
   return data
 }
+
+export async function gerarModeloProntuario(dsTipo: TipoProntuario): Promise<Blob> {
+  const { data } = await api.get(`/prontuarios/modelo/${dsTipo}`, {
+    responseType: 'blob',
+  })
+  return data
+}

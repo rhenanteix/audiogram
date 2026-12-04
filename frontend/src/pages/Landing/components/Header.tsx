@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { content } from '../content'
 
 export default function Header() {
@@ -32,11 +33,9 @@ export default function Header() {
         </nav>
 
         <div className="site-header__actions">
-          {/* Login desativado por enquanto.
           <Link to="/login" className="btn btn--login">
             Entrar
           </Link>
-          */}
           <a href="#planos" className="btn btn--primary btn--sm">
             {content.nav.cta}
           </a>
