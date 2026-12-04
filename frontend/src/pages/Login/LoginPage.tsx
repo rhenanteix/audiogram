@@ -95,13 +95,28 @@ export default function LoginPage() {
         return
       }
 
-      await registerUser({
-        nm_login: values.ds_email!,
-        nm_usuario: values.nm_usuario!,
-        ds_email: values.ds_email!,
-        ds_senha: values.password!,
-        ds_perfil: 'OPERADOR',
-      })
+      try {
+        await registerUser({
+          nm_login: values.ds_email!,
+          nm_usuario: values.nm_usuario!,
+          ds_email: values.ds_email!,
+          ds_senha: values.password!,
+          ds_perfil: 'OPERADOR',
+        })
+      } catch (regErr: unknown) {
+        let msg = (regErr as any)?.response?.data?.detail
+        if (Array.isArray(msg)) {
+          msg = msg.map((e: any) => e.msg).join(', ')
+        } else if (typeof msg === 'object' && msg !== null) {
+          msg = JSON.stringify(msg)
+        } else if (typeof (regErr as any)?.response?.data === 'string' && (regErr as any).response.data) {
+          msg = (regErr as any).response.data
+        } else if (!(regErr as any)?.response) {
+          msg = 'Não foi possível conectar ao servidor. Tente novamente em instantes.'
+        }
+        setError(msg || 'Erro ao cadastrar usuário.')
+        return
+      }
 
       await doLogin(values.ds_email!, values.password!)
       if (isPostHogConfigured) {
@@ -115,6 +130,8 @@ export default function LoginPage() {
         msg = msg.map((e: any) => e.msg).join(', ')
       } else if (typeof msg === 'object' && msg !== null) {
         msg = JSON.stringify(msg)
+      } else if (!(err as any)?.response) {
+        msg = 'Não foi possível conectar ao servidor. Tente novamente em instantes.'
       }
       setError(msg || 'Erro ao cadastrar usuário.')
     } finally {
