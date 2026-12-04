@@ -15,6 +15,7 @@ import {
   AcuidadeVisualPage,
   GeradorProntuariosPage,
 } from '@/pages/Prontuarios'
+import EnterprisePanel from '@/ee/EnterprisePanel'
 import { LandingPage } from '@/pages/Landing'
 
 function ErrorFallback({ error, resetErrorBoundary }: any) {
@@ -75,6 +76,7 @@ export default function App() {
                     <Route path="/acuidade-visual/novo" element={<AcuidadeVisualPage />} />
                     <Route path="/acuidade-visual/:id" element={<AcuidadeVisualPage />} />
                     <Route path="/gerador-prontuarios" element={<GeradorProntuariosPage />} />
+                    <Route path="/enterprise" element={<EnterprisePanel />} />
                   </Route>
 
                   <Route path="*" element={<Navigate to="/home" replace />} />

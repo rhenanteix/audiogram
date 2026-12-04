@@ -18,6 +18,7 @@ from app.schemas.exame import (
 from app.pdf.audiometria import gerar_pdf_audiometria
 from app.core.licensing import has_feature
 from app.ee.audit import record_audit, client_ip, ACAO_CREATE, ACAO_UPDATE, ACAO_FINALIZE, ACAO_EXPORT
+from app.ee.webhooks import dispatch_webhook, EVENT_EXAM_COMPLETED, EVENT_PDF_GENERATED
 
 router = APIRouter(prefix="/exames", tags=["Exames (Audiometria)"])
 
@@ -210,6 +211,7 @@ def finalizar_exame(
         raise HTTPException(status_code=400, detail="Nome do paciente é obrigatório para finalizar.")
     finalizado = repo.finalizar_exame(db, exame)
     record_audit(db, ACAO_FINALIZE, id_tenant=current_tenant.id_tenant, id_exame=exame.id_exame, id_usuario=current_user.id_usuario, ip=client_ip(request), detalhes="Audiometria finalizada")
+    dispatch_webhook(EVENT_EXAM_COMPLETED, {"id_exame": exame.id_exame, "id_paciente": exame.id_paciente, "nm_paciente": exame.nm_paciente, "ds_status": exame.ds_status}, ip=client_ip(request))
     return finalizado
 
 
@@ -243,6 +245,7 @@ def gerar_laudo(
 
     repo.salvar_laudo(db, exame.id_exame, current_user.id_usuario, pdf_bytes, nm_arquivo)
     record_audit(db, ACAO_EXPORT, id_tenant=current_tenant.id_tenant, id_exame=exame.id_exame, id_usuario=current_user.id_usuario, ip=client_ip(request), detalhes=f"Laudo exportado: {nm_arquivo}")
+    dispatch_webhook(EVENT_PDF_GENERATED, {"id_exame": exame.id_exame, "nm_arquivo": nm_arquivo, "nr_tamanho_bytes": len(pdf_bytes)}, ip=client_ip(request))
 
     return StreamingResponse(
         io.BytesIO(pdf_bytes),
