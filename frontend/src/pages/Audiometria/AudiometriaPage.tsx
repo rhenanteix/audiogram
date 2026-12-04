@@ -142,6 +142,7 @@ function dataToPayload(
   cdAtendimento: number | null,
   ptaRight: number | null,
   ptaLeft: number | null,
+  nmPaciente: string,
 ): ExameAudiometriaCreate {
   const ac = data.rightEar.airConduction
   const bc = data.rightEar.boneConduction
@@ -149,6 +150,7 @@ function dataToPayload(
   const bcL = data.leftEar.boneConduction
   return {
     id_paciente: cdPaciente,
+    nm_paciente: nmPaciente,
     id_atendimento: cdAtendimento,
     od_va_250: ac[250] ?? null, od_va_500: ac[500] ?? null,
     od_va_750: ac[750] ?? null, od_va_1000: ac[1000] ?? null,
@@ -246,6 +248,7 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
   const [cdAtendimento, setCdAtendimento] = useState<number | null>(
     cdAtendimentoProp ?? toPositiveInt(searchParams.get('cdAtendimento')),
   )
+  const [nmPaciente, setNmPaciente] = useState('')
 
   const [data, setData] = useState<AudiometryData>(emptyData())
   const [idExame, setIdExame] = useState<number | null>(null)
@@ -263,6 +266,7 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
   const isFinalizado = status === 'FINALIZADO'
   const isDisabled = isFinalizado && !editMode
   const hasChiefComplaint = !!data.chiefComplaint && data.chiefComplaint.trim() !== ''
+  const hasPatientName = !!nmPaciente && nmPaciente.trim() !== ''
 
   // Reinicia o exame carregado quando o paciente/atendimento muda.
   function resetExame() {
@@ -271,6 +275,7 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
     setEditMode(false)
     setData(emptyData())
     setDataOriginal(emptyData())
+    setNmPaciente('')
   }
 
   function handlePacienteChange(value: number | null) {
@@ -298,6 +303,8 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
           setDataOriginal(dadosCarregados)
           setIdExame(exame.id_exame)
           setStatus(exame.ds_status)
+          setNmPaciente(exame.nm_paciente ?? '')
+          if (!cdPaciente && exame.id_paciente) setCdPaciente(exame.id_paciente)
         }
       })
       .catch(() => {/* sem exame existente */ })
@@ -305,6 +312,10 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
   }, [cdAtendimento])
 
   async function salvar() {
+    if (!hasPatientName) {
+      notification.warning({ message: 'O Nome do Paciente é obrigatório para salvar o exame.' })
+      return
+    }
     if (!data.chiefComplaint || data.chiefComplaint.trim() === '') {
       notification.warning({ message: 'A Queixa Principal é obrigatória para salvar o exame.' })
       return
@@ -315,7 +326,14 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
     }
     setSaving(true)
     try {
-      const payload = dataToPayload(data, cdPaciente, cdAtendimento ?? null, ptaRight, ptaLeft)
+      const payload = dataToPayload(
+        data,
+        cdPaciente,
+        cdAtendimento ?? null,
+        ptaRight,
+        ptaLeft,
+        nmPaciente.trim(),
+      )
       let exame
       if (idExame) {
         // Se em modo de edição de exame finalizado, use a função de alteração
@@ -342,6 +360,10 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
   }
 
   async function finalizar() {
+    if (!hasPatientName) {
+      notification.warning({ message: 'O Nome do Paciente é obrigatório para finalizar o exame.' })
+      return
+    }
     if (!data.chiefComplaint || data.chiefComplaint.trim() === '') {
       notification.warning({ message: 'A Queixa Principal é obrigatória para finalizar o exame.' })
       return
@@ -411,36 +433,48 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
         size="small"
       >
         <Row gutter={[16, 16]} align="middle">
-          <Col xs={24} sm={12} md={8}>
+          <Col xs={24} md={12}>
             <Text strong style={{ display: 'block', marginBottom: 6 }}>
-              <span style={{ color: '#ff4d4f' }}>*</span> Prontuário do Paciente
+              <span style={{ color: '#ff4d4f' }}>*</span> Nome do Paciente
+            </Text>
+            <Input
+              placeholder="Nome completo do paciente"
+              value={nmPaciente}
+              onChange={(e) => setNmPaciente(e.target.value)}
+              status={!hasPatientName ? 'warning' : undefined}
+              maxLength={200}
+            />
+          </Col>
+          <Col xs={24} sm={12} md={6}>
+            <Text strong style={{ display: 'block', marginBottom: 6 }}>
+              <span style={{ color: '#ff4d4f' }}>*</span> Prontuário
             </Text>
             <InputNumber
               style={{ width: '100%' }}
               min={1}
               controls={false}
-              placeholder="Informe o prontuário"
+              placeholder="Prontuário"
               value={cdPaciente ?? undefined}
               onChange={(v) => handlePacienteChange(typeof v === 'number' ? v : null)}
               status={!cdPaciente ? 'warning' : undefined}
             />
           </Col>
-          <Col xs={24} sm={12} md={8}>
+          <Col xs={24} sm={12} md={6}>
             <Text strong style={{ display: 'block', marginBottom: 6 }}>Atendimento (opcional)</Text>
             <InputNumber
               style={{ width: '100%' }}
               min={1}
               controls={false}
-              placeholder="Código do atendimento"
+              placeholder="Atendimento"
               value={cdAtendimento ?? undefined}
               onChange={(v) => handleAtendimentoChange(typeof v === 'number' ? v : null)}
             />
           </Col>
-          <Col xs={24} md={8}>
+          <Col xs={24}>
             <Text type="secondary" style={{ fontSize: 13 }}>
-              {cdPaciente
+              {hasPatientName && cdPaciente
                 ? 'Paciente identificado. Preencha a queixa e os limiares para habilitar Salvar/Finalizar.'
-                : 'Informe o prontuário para habilitar Salvar e Finalizar o exame.'}
+                : 'Informe o nome e o prontuário do paciente para habilitar Salvar e Finalizar o exame.'}
             </Text>
           </Col>
         </Row>
@@ -641,7 +675,7 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
                 type="primary"
                 icon={<SaveOutlined />}
                 loading={saving}
-                disabled={!cdPaciente}
+                disabled={!cdPaciente || !hasPatientName}
                 onClick={salvar}
               >
                 Salvar {editMode ? 'Alterações' : 'Rascunho'}
@@ -651,7 +685,7 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
                   type="default"
                   icon={<CheckCircleOutlined />}
                   loading={saving}
-                  disabled={!cdPaciente || !hasChiefComplaint}
+                  disabled={!cdPaciente || !hasPatientName || !hasChiefComplaint}
                   onClick={finalizar}
                 >
                   Finalizar Exame

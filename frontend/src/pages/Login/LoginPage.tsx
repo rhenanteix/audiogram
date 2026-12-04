@@ -102,16 +102,14 @@ export default function LoginPage() {
       }
 
       await registerUser({
-        nm_login: values.username!,
+        nm_login: values.ds_email!,
         nm_usuario: values.nm_usuario!,
         ds_email: values.ds_email!,
         ds_senha: values.password!,
-        ds_perfil: (values.ds_perfil as any) || 'OPERADOR',
-        nr_conselho: values.nr_conselho,
-        ds_especialidade: values.ds_especialidade,
+        ds_perfil: 'OPERADOR',
       })
 
-      await doLogin(values.username!, values.password!)
+      await doLogin(values.ds_email!, values.password!)
       navigate('/home')
     } catch (err: unknown) {
       let msg = (err as any)?.response?.data?.detail
@@ -363,33 +361,15 @@ export default function LoginPage() {
               )}
 
               {step === 'REGISTER' && (
-                <motion.div key="REGISTER" {...stepTransition} style={{ maxHeight: '60vh', overflowY: 'auto', paddingRight: 4 }}>
-                  <Form.Item name="username" rules={[{ required: true, message: 'Login' }]}>
-                    <Input prefix={<UserOutlined />} placeholder="Login" autoFocus />
-                  </Form.Item>
-                  <Form.Item name="nm_usuario" rules={[{ required: true, message: 'Nome completo' }]}>
-                    <Input placeholder="Nome completo" />
+                <motion.div key="REGISTER" {...stepTransition}>
+                  <Form.Item name="nm_usuario" rules={[{ required: true, message: 'Informe seu nome' }]}>
+                    <Input placeholder="Nome" autoFocus />
                   </Form.Item>
                   <Form.Item
                     name="ds_email"
                     rules={[{ required: true, message: 'E-mail' }, { type: 'email', message: 'E-mail inválido' }]}
                   >
                     <Input placeholder="E-mail" />
-                  </Form.Item>
-                  <Form.Item name="ds_perfil" rules={[{ required: true, message: 'Perfil' }]}>
-                    <select style={{ width: '100%', padding: '9px 11px', borderRadius: 12, border: '1px solid #d9d9d9', fontSize: 15 }}>
-                      <option value="OPERADOR">Operador</option>
-                      <option value="ADMIN">Admin</option>
-                      <option value="SUPERVISOR">Supervisor</option>
-                      <option value="COORDENADOR">Coordenador</option>
-                      <option value="CONSULTA">Somente Consulta</option>
-                    </select>
-                  </Form.Item>
-                  <Form.Item name="nr_conselho">
-                    <Input placeholder="Conselho (ex: CREFONO 12345)" />
-                  </Form.Item>
-                  <Form.Item name="ds_especialidade">
-                    <Input placeholder="Especialidade (ex: Fonoaudiologia)" />
                   </Form.Item>
                   <Form.Item
                     name="password"

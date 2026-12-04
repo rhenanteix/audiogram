@@ -198,6 +198,8 @@ def finalizar_exame(
         raise HTTPException(status_code=403, detail="Exame não pertence a este tenant.")
     if exame.ds_status == "FINALIZADO":
         raise HTTPException(status_code=400, detail="Exame já está finalizado.")
+    if not (exame.nm_paciente and exame.nm_paciente.strip()):
+        raise HTTPException(status_code=400, detail="Nome do paciente é obrigatório para finalizar.")
     return repo.finalizar_exame(db, exame)
 
 
@@ -213,6 +215,8 @@ def gerar_laudo(
         raise HTTPException(status_code=404, detail="Exame não encontrado.")
     if exame.id_tenant != current_tenant.id_tenant:
         raise HTTPException(status_code=403, detail="Exame não pertence a este tenant.")
+    if not (exame.nm_paciente and exame.nm_paciente.strip()):
+        raise HTTPException(status_code=400, detail="Nome do paciente é obrigatório para gerar o laudo.")
 
     nm_usuario = current_user.nm_usuario
     nr_conselho = current_user.nr_conselho or ""
