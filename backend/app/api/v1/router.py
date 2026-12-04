@@ -1,6 +1,6 @@
 # app/api/v1/router.py
 from fastapi import APIRouter
-from app.api.v1 import auth, exames, home, tenants
+from app.api.v1 import auth, exames, home, tenants, prontuarios
 
 api_router = APIRouter()
 
@@ -12,6 +12,9 @@ api_router.include_router(auth.router)
 
 # Módulo 2 — Exames audiológicos (Audiometria)
 api_router.include_router(exames.router)
+
+# Módulo 2b — Prontuários clínicos (Prontuário Clínico, Acuidade Visual)
+api_router.include_router(prontuarios.router)
 
 # Módulo 3 — Tenants / White-label
 api_router.include_router(tenants.router)

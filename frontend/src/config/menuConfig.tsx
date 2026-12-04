@@ -5,6 +5,8 @@ import {
   IconCalendarCheck,
   IconFileSearch,
   IconSettings,
+  IconStethoscope,
+  IconEye,
 } from '../components/Sidebar/SidebarIcons'
 
 export type MenuRole = 'ADMIN' | 'SUPERVISOR' | 'COORDENADOR' | 'OPERADOR' | 'CONSULTA'
@@ -50,6 +52,25 @@ export const menuTree: MenuConfigItem[] = [
     icon: <IconSettings size={22} />,
     path: '/admin',
     roles: ['ADMIN'],
+  },
+  {
+    key: 'grupo-exames-clinicos',
+    label: 'Exames Clínicos',
+    icon: <IconStethoscope size={22} />,
+    children: [
+      {
+        key: '/exames-clinicos',
+        label: 'Prontuário Clínico',
+        icon: <IconFileSearch size={20} />,
+        path: '/exames-clinicos',
+      },
+    ],
+  },
+  {
+    key: '/acuidade-visual',
+    label: 'Acuidade Visual',
+    icon: <IconEye size={22} />,
+    path: '/acuidade-visual',
   },
 ]
 

@@ -325,3 +325,47 @@ export function IconSettings({ size = 22, ...props }: IconProps) {
   )
 }
 
+// Stethoscope / Clinical icon
+export function IconStethoscope({ size = 22, ...props }: IconProps) {
+  return (
+    <svg
+      stroke="currentColor"
+      fill="none"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width={size}
+      height={size}
+      {...props}
+    >
+      <path d="M4.8 2.3A.3.3 0 1 0 5 2.6a.3.3 0 0 0-.2-.3" />
+      <path d="M8 15a4 4 0 0 0 8 0v-3" />
+      <path d="M6 2v6a4 4 0 0 0 8 0V2" />
+      <path d="M6 2H4" />
+      <path d="M14 2h2" />
+      <circle cx="18" cy="12" r="2" />
+    </svg>
+  )
+}
+
+// Eye / Visual acuity icon
+export function IconEye({ size = 22, ...props }: IconProps) {
+  return (
+    <svg
+      stroke="currentColor"
+      fill="none"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      width={size}
+      height={size}
+      {...props}
+    >
+      <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z" />
+      <circle cx="12" cy="12" r="3" />
+    </svg>
+  )
+}
+

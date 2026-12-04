@@ -1,0 +1,100 @@
+import api from './client'
+
+export type TipoProntuario = 'PRONTUARIO_CLINICO' | 'ACUIDADE_VISUAL'
+
+export interface ProntuarioCreate {
+  id_paciente: number
+  nm_paciente: string
+  dt_nascimento_paciente?: string | null
+  id_atendimento?: number | null
+  ds_tipo: TipoProntuario
+  ds_queixa_principal?: string | null
+  ds_observacoes?: string | null
+  ds_dados: Record<string, unknown>
+}
+
+export interface ProntuarioResponse {
+  id_exame: number
+  id_tenant: number
+  id_paciente: number
+  nm_paciente: string | null
+  dt_nascimento_paciente: string | null
+  id_atendimento: number | null
+  id_usuario: number
+  ds_tipo: string
+  ds_status: string
+  ds_queixa_principal: string | null
+  ds_observacoes: string | null
+  ds_dados: Record<string, unknown> | null
+  dt_exame: string
+}
+
+export interface ProntuarioGerencialItem {
+  id_exame: number
+  id_paciente: number
+  nm_paciente: string | null
+  ds_tipo: string
+  ds_status: string
+  dt_exame: string
+  nr_laudos: number
+}
+
+export interface ProntuarioGerencialResponse {
+  total: number
+  items: ProntuarioGerencialItem[]
+}
+
+export async function buscarProntuariosGerencial(
+  dsTipo: TipoProntuario,
+  nmPaciente?: string,
+): Promise<ProntuarioGerencialResponse> {
+  const { data } = await api.get<ProntuarioGerencialResponse>('/prontuarios/gerencial', {
+    params: { ds_tipo: dsTipo, nm_paciente: nmPaciente || undefined, limit: 100 },
+  })
+  return data
+}
+
+export async function buscarProntuarioPorId(idExame: number): Promise<ProntuarioResponse> {
+  const { data } = await api.get<ProntuarioResponse>(`/prontuarios/${idExame}`)
+  return data
+}
+
+export async function criarProntuario(payload: ProntuarioCreate): Promise<ProntuarioResponse> {
+  const { data } = await api.post<ProntuarioResponse>('/prontuarios', payload)
+  return data
+}
+
+export async function atualizarProntuario(
+  idExame: number,
+  payload: ProntuarioCreate,
+): Promise<ProntuarioResponse> {
+  const { data } = await api.put<ProntuarioResponse>(`/prontuarios/${idExame}`, payload)
+  return data
+}
+
+export async function alterarProntuarioFinalizado(
+  idExame: number,
+  payload: ProntuarioCreate,
+): Promise<ProntuarioResponse> {
+  const { data } = await api.patch<ProntuarioResponse>(`/prontuarios/${idExame}/alterar`, payload)
+  return data
+}
+
+export async function finalizarProntuario(idExame: number): Promise<ProntuarioResponse> {
+  const { data } = await api.post<ProntuarioResponse>(`/prontuarios/${idExame}/finalizar`)
+  return data
+}
+
+export async function gerarLaudoProntuario(idExame: number): Promise<Blob> {
+  const { data } = await api.post(`/prontuarios/${idExame}/laudo`, null, {
+    responseType: 'blob',
+  })
+  return data
+}
+
+export async function downloadUltimoLaudoProntuario(idExame: number): Promise<Blob> {
+  const { data } = await api.get(`/prontuarios/${idExame}/ultimo-laudo`, {
+    responseType: 'blob',
+  })
+  return data
+}
