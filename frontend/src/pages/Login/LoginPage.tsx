@@ -29,17 +29,6 @@ const brandPoints = [
 
 const waveHeights = [14, 26, 18, 34, 22, 40, 26, 16, 30, 20, 36, 24, 14, 28, 18, 32]
 
-function BrandMark() {
-  return (
-    <span className="login-brand__mark" aria-hidden="true">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-        <path d="M4 14v-2a8 8 0 0 1 16 0v2" />
-        <path d="M4 14a2 2 0 0 1 2 2v1a2 2 0 0 1-4 0v-1a2 2 0 0 1 2-2zM20 14a2 2 0 0 0-2 2v1a2 2 0 0 0 4 0v-1a2 2 0 0 0-2-2z" />
-      </svg>
-    </span>
-  )
-}
-
 const stepMeta: Record<Step, { badge: string; title: string; subtitle: string }> = {
   LOGIN: {
     badge: 'Bem-vindo de volta',
@@ -186,8 +175,8 @@ export default function LoginPage() {
 
         <div className="login-brand__top">
           <div className="login-brand__logo">
-            <BrandMark />
-            Audiogram
+            <img src="/loguinho.jpeg" alt="" className="login-brand__img" aria-hidden="true" />
+            <span>Audiogram</span>
           </div>
         </div>
 
