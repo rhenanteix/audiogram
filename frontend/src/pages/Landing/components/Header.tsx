@@ -16,10 +16,10 @@ export default function Header() {
   return (
     <header className={`site-header ${scrolled ? 'site-header--scrolled' : ''}`}>
       <div className="container site-header__inner">
-        <a href="#top" className="brand" aria-label={`${content.brand.name} — início`}>
+        <Link to="/" className="brand" aria-label={`${content.brand.name} — início`}>
           <img src="/loguinho-trans.png" alt="" className="brand__logo" aria-hidden="true" />
           <span className="brand__name">{content.brand.name}</span>
-        </a>
+        </Link>
 
         <nav className="site-nav" aria-label="Navegação principal">
           <ul className={`site-nav__list ${open ? 'site-nav__list--open' : ''}`}>
@@ -32,9 +32,9 @@ export default function Header() {
                 </li>
               ) : (
                 <li key={link.href}>
-                  <a href={link.href} onClick={() => setOpen(false)}>
+                  <Link to={`/${link.href}`} onClick={() => setOpen(false)}>
                     {link.label}
-                  </a>
+                  </Link>
                 </li>
               ),
             )}
