@@ -91,6 +91,7 @@ class Exame(Base):
     dt_exame = Column("dt_exame", DateTime(timezone=True), server_default=func.now(), nullable=False)
     ds_status = Column("ds_status", String(20), default="RASCUNHO", nullable=False)
     ds_observacoes = Column("ds_observacoes", String(2000), nullable=True)
+    ds_dados = Column("ds_dados", Text, nullable=True)
 
     resultado_audio = relationship("ResultadoAudio", back_populates="exame", uselist=False)
     laudos = relationship("Laudo", back_populates="exame")
