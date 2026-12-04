@@ -15,6 +15,7 @@ import type { AudiometryData, HearingLossType, HearingLossGrade } from '@/types'
 import { calculatePTA, classifyHearingLoss } from '@/types'
 import {
   buscarExamePorAtendimento,
+  buscarExamePorId,
   criarExameAudiometria,
   atualizarExameAudiometria,
   alterarExameFinalizadoAudiometria,
@@ -243,6 +244,9 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
   const { notification } = App.useApp()
   const [searchParams] = useSearchParams()
 
+  // Exame existente a visualizar/gerenciar (via ?idExame=).
+  const idExameParam = toPositiveInt(searchParams.get('idExame'))
+
   // Identificação do paciente: prioriza props, depois query string, senão vazio.
   // Sem isso os botões de ação ficavam permanentemente desabilitados.
   const [cdPaciente, setCdPaciente] = useState<number | null>(
@@ -255,7 +259,7 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
   const [dtNascimento, setDtNascimento] = useState<string | null>(null)
 
   const [data, setData] = useState<AudiometryData>(emptyData())
-  const [idExame, setIdExame] = useState<number | null>(null)
+  const [idExame, setIdExame] = useState<number | null>(idExameParam)
   const [status, setStatus] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -282,27 +286,39 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
     setCdAtendimento(value)
   }
 
-  // Carrega exame existente ao abrir
+  // Carrega exame existente ao abrir (por idExame ou por atendimento)
   useEffect(() => {
+    const carregar = (exame: Awaited<ReturnType<typeof buscarExamePorId>> | null) => {
+      if (exame?.resultado_audio) {
+        const dadosCarregados = resultadoToData(exame.resultado_audio)
+        dadosCarregados.chiefComplaint = exame.ds_queixa_principal ?? ''
+        setData(dadosCarregados)
+        setDataOriginal(dadosCarregados)
+        setIdExame(exame.id_exame)
+        setStatus(exame.ds_status)
+        setNmPaciente(exame.nm_paciente ?? '')
+        setDtNascimento(exame.dt_nascimento_paciente ?? null)
+        if (exame.id_paciente) setCdPaciente(exame.id_paciente)
+        if (exame.id_atendimento) setCdAtendimento(exame.id_atendimento)
+      }
+    }
+
+    if (idExameParam) {
+      setLoading(true)
+      buscarExamePorId(idExameParam)
+        .then(carregar)
+        .catch(() => notification.warning({ message: 'Exame não encontrado.' }))
+        .finally(() => setLoading(false))
+      return
+    }
+
     if (!cdAtendimento) return
     setLoading(true)
     buscarExamePorAtendimento(cdAtendimento)
-      .then((exame) => {
-        if (exame?.resultado_audio) {
-          const dadosCarregados = resultadoToData(exame.resultado_audio)
-          dadosCarregados.chiefComplaint = exame.ds_queixa_principal ?? ''
-          setData(dadosCarregados)
-          setDataOriginal(dadosCarregados)
-          setIdExame(exame.id_exame)
-          setStatus(exame.ds_status)
-          setNmPaciente(exame.nm_paciente ?? '')
-          setDtNascimento(exame.dt_nascimento_paciente ?? null)
-          if (!cdPaciente && exame.id_paciente) setCdPaciente(exame.id_paciente)
-        }
-      })
+      .then(carregar)
       .catch(() => {/* sem exame existente */ })
       .finally(() => setLoading(false))
-  }, [cdAtendimento])
+  }, [idExameParam, cdAtendimento])
 
   async function salvar() {
     if (!hasPatientName) {

@@ -79,7 +79,7 @@ export default function HomePage() {
             </Card>
           </Col>
           <Col xs={24} sm={12} lg={6}>
-            <Card style={{ cursor: 'pointer', height: '100%' }} onClick={() => window.location.href = '/audiometria?paciente=1'}>
+            <Card style={{ cursor: 'pointer', height: '100%' }} onClick={() => window.location.href = '/exames-recentes'}>
               <Title level={4}>📋 Exames Recentes</Title>
               <Text type="secondary">Visualizar e gerenciar laudos gerados</Text>
             </Card>
