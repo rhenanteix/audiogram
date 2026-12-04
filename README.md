@@ -58,8 +58,14 @@ Principais variáveis:
 | `APP_SHORT_NAME` | audiogram | Identificador curado |
 | `DEFAULT_TENANT_SLUG` | clinica | Slug do tenant padrão |
 | `TENANT_HEADER` | X-Tenant-ID | Header de identificação do tenant |
-| `SECRET_KEY` | dev-secret-key-change-me | Chave JWT |
-| `DATABASE_URL` | sqlite:////app/data/audiogram.db | Banco de dados |
+| `SECRET_KEY` | dev-secret-key-change-me | Chave JWT (defina uma forte em produção) |
+| `DATABASE_URL` | sqlite:////app/data/audiogram.db | Banco de dados (Postgres em produção) |
+| `AUDIOGRAM_LICENSE_KEY` | (vazio) | Licença Enterprise (JWT). Vazio = Community single-tenant |
+| `REQUIRE_EMAIL_VERIFICATION` | false | Exige verificação de e-mail no onboarding |
+| `SMTP_HOST`/`SMTP_PORT`/`SMTP_USER`/`SMTP_PASSWORD`/`SMTP_FROM` | (vazio) | SMTP para envio de e-mails |
+| `APP_BASE_URL` | http://localhost:5173 | URL pública usada nos links de e-mail |
+| `VITE_API_URL` | http://localhost:8000 | URL da API (frontend) |
+| `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` | (vazio) | Analytics PostHog (frontend). Sem key = desativado |
 
 ---
 
@@ -71,6 +77,15 @@ O seed cria automaticamente:
 - Usuário admin (`admin` / `admin`)
 
 Para criar novos tenants, use o endpoint `POST /api/v1/tenants/` ou insira diretamente na tabela `audiogram_tenants`.
+
+### Produção (Render + Vercel)
+
+- **Backend (Render):** configure `DATABASE_URL` (Postgres gerenciado), `SECRET_KEY` forte, `APP_BASE_URL` e `AUDIOGRAM_LICENSE_KEY` (licença Enterprise para multi-tenancy/White Label). Aplique as migrações no primeiro deploy:
+  ```bash
+  cd backend && alembic upgrade head
+  ```
+- **Frontend (Vercel):** configure `VITE_API_URL` apontando para a API pública e, para analytics, `VITE_POSTHOG_KEY` e `VITE_POSTHOG_HOST`. Sem a key do PostHog o bundle sai sem tracking (comportamento esperado).
+- **CI:** o workflow `.github/workflows/ci.yml` roda lint + typecheck + build do frontend e, no backend, aplica as migrações num Postgres efêmero e executa o `pytest`.
 
 ---
 
