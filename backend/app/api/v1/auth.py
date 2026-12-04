@@ -6,6 +6,7 @@ from sqlalchemy.orm import Session
 from app.schemas.auth import TokenResponse, ChangePasswordRequest
 from app.schemas.user import UserCreate, UserResponse
 from app.core.security import verify_password, create_access_token, hash_password
+from app.core.ratelimit import check_rate_limit
 from app.db.repositories.user import get_by_login_and_tenant, create_user, get_by_login
 from app.db.repositories.tenant import get_by_slug
 from app.dependencies import get_db, get_current_user
@@ -13,6 +14,10 @@ from app.db.models import User
 from app.config import settings
 
 router = APIRouter(prefix="/auth", tags=["Autenticação"])
+
+# Rate limit de login por IP (janela de 60s).
+_LOGIN_RATE_LIMIT = 20
+_LOGIN_RATE_WINDOW = 60
 
 
 def _resolve_tenant_id(request: Request, db: Session) -> int:
@@ -32,6 +37,13 @@ def login(
     form: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db),
 ):
+    client_ip = request.client.host if request.client else "unknown"
+    if not check_rate_limit(f"login:{client_ip}", _LOGIN_RATE_LIMIT, _LOGIN_RATE_WINDOW):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Muitas tentativas de login. Tente novamente em instantes.",
+        )
+
     id_tenant = _resolve_tenant_id(request, db)
     usuario = get_by_login_and_tenant(db, form.username, id_tenant)
 
@@ -46,6 +58,12 @@ def login(
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="REQUIRE_PASSWORD_CHANGE",
+        )
+
+    if settings.REQUIRE_EMAIL_VERIFICATION and getattr(usuario, "fl_email_verificado", 1) != 1:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="EMAIL_NOT_VERIFIED",
         )
 
     token = create_access_token({"sub": usuario.nm_login, "tid": str(usuario.id_tenant)})

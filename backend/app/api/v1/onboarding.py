@@ -1,12 +1,15 @@
 # app/api/v1/onboarding.py
 import re
+import secrets
 import unicodedata
 
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
+from app.config import settings
 from app.core.licensing import has_feature, max_tenants
+from app.core.mailer import send_email
 from app.core.ratelimit import check_rate_limit
 from app.core.security import create_access_token, hash_password
 from app.db.models import Perfil, Tenant, User
@@ -95,6 +98,7 @@ def onboarding_register(
     db.flush()  # atribui id_tenant sem commit
 
     perfil = db.query(Perfil).filter(Perfil.ds_perfil == "ADMIN").first()
+    verification_token = secrets.token_urlsafe(32)
     user = User(
         id_tenant=tenant.id_tenant,
         nm_login=email,
@@ -105,6 +109,8 @@ def onboarding_register(
         id_perfil=perfil.id_perfil if perfil else None,
         fl_ativo=1,
         fl_troca_senha=0,
+        fl_email_verificado=0 if settings.REQUIRE_EMAIL_VERIFICATION else 1,
+        ds_email_token=verification_token,
     )
     db.add(user)
 
@@ -120,11 +126,25 @@ def onboarding_register(
     db.refresh(tenant)
     db.refresh(user)
 
+    if settings.REQUIRE_EMAIL_VERIFICATION:
+        verify_link = f"{settings.APP_BASE_URL}/verify-email?token={verification_token}"
+        send_email(
+            email,
+            "Confirme seu e-mail — Audiogram",
+            (
+                f"Olá, {payload.nm_usuario}!\n\n"
+                f"Confirme seu e-mail para ativar a clínica {payload.nm_clinica}:\n"
+                f"{verify_link}\n\n"
+                "Se não foi você, ignore este e-mail."
+            ),
+        )
+
     token = create_access_token({"sub": user.nm_login, "tid": str(user.id_tenant)})
 
     return OnboardingResponse(
         access_token=token,
         tenant_slug=tenant.slug,
+        email_verification_required=settings.REQUIRE_EMAIL_VERIFICATION,
         user=UserResponse(
             id_usuario=user.id_usuario,
             id_tenant=user.id_tenant,
@@ -136,3 +156,18 @@ def onboarding_register(
             fl_ativo=user.fl_ativo,
         ),
     )
+
+
+@router.get("/verify", status_code=status.HTTP_200_OK)
+def verify_email(token: str, db: Session = Depends(get_db)):
+    """Confirma o e-mail do usuário a partir do token enviado por e-mail."""
+    user = db.query(User).filter(User.ds_email_token == token).first()
+    if not user:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Token de verificação inválido ou já utilizado.",
+        )
+    user.fl_email_verificado = 1
+    user.ds_email_token = None
+    db.commit()
+    return {"detail": "E-mail verificado com sucesso."}

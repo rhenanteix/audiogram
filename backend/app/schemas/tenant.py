@@ -1,7 +1,15 @@
 # app/schemas/tenant.py
-from pydantic import BaseModel
+from pydantic import BaseModel, field_validator
 from typing import Optional
 from datetime import datetime
+
+
+def _validate_logo_url(v: Optional[str]) -> Optional[str]:
+    if v in (None, ""):
+        return v
+    if not (v.startswith("http://") or v.startswith("https://")):
+        raise ValueError("ds_logo_url deve ser uma URL http(s) válida")
+    return v
 
 
 class TenantBase(BaseModel):
@@ -19,7 +27,10 @@ class TenantBase(BaseModel):
 
 
 class TenantCreate(TenantBase):
-    pass
+    @field_validator("ds_logo_url")
+    @classmethod
+    def logo_url(cls, v):
+        return _validate_logo_url(v)
 
 
 class TenantUpdate(BaseModel):
@@ -33,6 +44,11 @@ class TenantUpdate(BaseModel):
     ds_cor_primaria: Optional[str] = None
     ds_cor_secundaria: Optional[str] = None
     fl_ativo: Optional[int] = None
+
+    @field_validator("ds_logo_url")
+    @classmethod
+    def logo_url(cls, v):
+        return _validate_logo_url(v)
 
 
 class TenantResponse(TenantBase):
