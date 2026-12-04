@@ -6,6 +6,7 @@ import { ErrorBoundary } from 'react-error-boundary'
 import { AuthProvider, BrandingProvider } from '@/contexts'
 import { ProtectedRoute, AppLayout } from '@/components'
 import { LoginPage } from '@/pages/Login'
+import { RegisterPage } from '@/pages/Register'
 import { HomePage } from '@/pages/Home'
 import { AudiometriaPage } from '@/pages/Audiometria'
 import { ExamesRecentesPage } from '@/pages/ExamesRecentes'
@@ -55,6 +56,7 @@ export default function App() {
                 <Routes>
                   <Route path="/" element={<LandingPage />} />
                   <Route path="/login" element={<LoginPage />} />
+                  <Route path="/register" element={<RegisterPage />} />
 
                   <Route
                     element={
