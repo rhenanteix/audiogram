@@ -7,26 +7,18 @@ import {
   FilePdfOutlined,
   PlusOutlined,
 } from '@ant-design/icons'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import {
   buscarProntuariosGerencial,
   downloadUltimoLaudoProntuario,
   gerarLaudoProntuario,
+  TIPO_POR_SLUG,
   type ProntuarioGerencialItem,
   type TipoProntuario,
 } from '@/api/prontuarioService'
+import { PRONTUARIO_CONFIGS } from './prontuarioConfig'
 
 const { Title, Text } = Typography
-
-const ROTULO: Record<TipoProntuario, string> = {
-  PRONTUARIO_CLINICO: 'Prontuário Clínico',
-  ACUIDADE_VISUAL: 'Acuidade Visual',
-}
-
-const BASE_PATH: Record<TipoProntuario, string> = {
-  PRONTUARIO_CLINICO: '/exames-clinicos',
-  ACUIDADE_VISUAL: '/acuidade-visual',
-}
 
 function statusTag(status: string) {
   return status === 'FINALIZADO' ? (
@@ -45,10 +37,12 @@ function baixarBlob(blob: Blob, nome: string) {
   URL.revokeObjectURL(url)
 }
 
-export default function ProntuariosListPage({ tipo }: { tipo: TipoProntuario }) {
+export default function ProntuariosListPage() {
   const { notification } = App.useApp()
   const navigate = useNavigate()
-  const base = BASE_PATH[tipo]
+  const { slug } = useParams()
+  const tipo = (slug ? TIPO_POR_SLUG[slug] : undefined) as TipoProntuario | undefined
+  const titulo = tipo ? PRONTUARIO_CONFIGS[tipo]?.titulo ?? 'Prontuários' : 'Exames Clínicos'
   const [items, setItems] = useState<ProntuarioGerencialItem[]>([])
   const [total, setTotal] = useState(0)
   const [loading, setLoading] = useState(false)
@@ -70,6 +64,14 @@ export default function ProntuariosListPage({ tipo }: { tipo: TipoProntuario }) 
     carregar('')
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tipo])
+
+  const baseOf = (item: ProntuarioGerencialItem) => {
+    if (item.ds_tipo === 'ACUIDADE_VISUAL') return '/acuidade-visual'
+    const s = Object.entries(TIPO_POR_SLUG).find(([, t]) => t === item.ds_tipo)?.[0]
+    return s ? `/exames-clinicos/${s}` : '/exames-clinicos/prontuario-clinico'
+  }
+
+  const novoPath = tipo === 'ACUIDADE_VISUAL' ? '/acuidade-visual/novo' : slug ? `/exames-clinicos/${slug}/novo` : '/exames-clinicos/prontuario-clinico/novo'
 
   const baixarLaudo = async (item: ProntuarioGerencialItem) => {
     setBusyId(item.id_exame)
@@ -98,6 +100,14 @@ export default function ProntuariosListPage({ tipo }: { tipo: TipoProntuario }) 
   }
 
   const columns = [
+    {
+      title: 'Tipo',
+      dataIndex: 'ds_tipo',
+      key: 'ds_tipo',
+      width: 200,
+      render: (v: string) => PRONTUARIO_CONFIGS[v]?.titulo ?? v,
+      hidden: !!tipo,
+    },
     {
       title: 'Paciente',
       dataIndex: 'nm_paciente',
@@ -129,7 +139,7 @@ export default function ProntuariosListPage({ tipo }: { tipo: TipoProntuario }) 
             size="small"
             type="primary"
             icon={<EyeOutlined />}
-            onClick={() => navigate(`${base}/${r.id_exame}`)}
+            onClick={() => navigate(`${baseOf(r)}/${r.id_exame}`)}
           >
             Visualizar
           </Button>
@@ -165,7 +175,7 @@ export default function ProntuariosListPage({ tipo }: { tipo: TipoProntuario }) 
         <Space style={{ width: '100%', justifyContent: 'space-between' }} wrap>
           <div>
             <Title level={4} style={{ margin: 0 }}>
-              {ROTULO[tipo]}
+              {titulo}
             </Title>
             <Text type="secondary">Prontuários e laudos gerados</Text>
           </div>
@@ -181,7 +191,11 @@ export default function ProntuariosListPage({ tipo }: { tipo: TipoProntuario }) 
             <Button icon={<ReloadOutlined />} onClick={() => carregar()}>
               Atualizar
             </Button>
-            <Button type="primary" icon={<PlusOutlined />} onClick={() => navigate(`${base}/novo`)}>
+            <Button
+              type="primary"
+              icon={<PlusOutlined />}
+              onClick={() => navigate(novoPath)}
+            >
               Novo
             </Button>
           </Space>
@@ -195,7 +209,7 @@ export default function ProntuariosListPage({ tipo }: { tipo: TipoProntuario }) 
         loading={loading}
         pagination={{ pageSize: 10, showSizeChanger: false }}
         locale={{ emptyText: 'Nenhum prontuário encontrado.' }}
-        scroll={{ x: 720 }}
+        scroll={{ x: 820 }}
       />
       <Text type="secondary" style={{ display: 'block', marginTop: 12 }}>
         Total: {total}

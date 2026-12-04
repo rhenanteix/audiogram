@@ -302,18 +302,28 @@ def gerar_pdf_prontuario(
     nr_conselho: str,
     ds_especialidade: str = "",
 ) -> bytes:
-    from weasyprint import HTML
-
-    dados = {}
-    if exame.ds_dados:
-        try:
-            dados = json.loads(exame.ds_dados)
-        except (ValueError, TypeError):
-            dados = {}
-
     if exame.ds_tipo == "ACUIDADE_VISUAL":
+        from weasyprint import HTML
+        dados = {}
+        if exame.ds_dados:
+            try:
+                dados = json.loads(exame.ds_dados)
+            except (ValueError, TypeError):
+                dados = {}
         html = _html_acuidade_visual(exame, dados, nm_usuario, nr_conselho, ds_especialidade)
-    else:
-        html = _html_prontuario_clinico(exame, dados, nm_usuario, nr_conselho, ds_especialidade)
+        return HTML(string=html).write_pdf()
 
-    return HTML(string=html).write_pdf()
+    if exame.ds_tipo == "PRONTUARIO_CLINICO":
+        from weasyprint import HTML
+        dados = {}
+        if exame.ds_dados:
+            try:
+                dados = json.loads(exame.ds_dados)
+            except (ValueError, TypeError):
+                dados = {}
+        html = _html_prontuario_clinico(exame, dados, nm_usuario, nr_conselho, ds_especialidade)
+        return HTML(string=html).write_pdf()
+
+    # Demais prontuários clínicos (config-driven)
+    from app.pdf.prontuarios_clinicos import gerar_pdf_prontuario_clinico
+    return gerar_pdf_prontuario_clinico(exame, nm_usuario, nr_conselho, ds_especialidade)

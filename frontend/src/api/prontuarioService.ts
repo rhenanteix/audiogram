@@ -1,6 +1,29 @@
 import api from './client'
 
-export type TipoProntuario = 'PRONTUARIO_CLINICO' | 'ACUIDADE_VISUAL'
+export type TipoProntuario =
+  | 'PRONTUARIO_CLINICO'
+  | 'ANAMNESE_AUDIOPEDICA'
+  | 'AVALIACAO_PSICOSSOCIAL'
+  | 'PRONTUARIO_MEDICO'
+  | 'QUESTIONARIO_MEDICO'
+  | 'TESTE_ROMBERG'
+  | 'PRONTUARIO_CLINICO_COMPLETO'
+  | 'ACUIDADE_VISUAL'
+
+export const SLUG_POR_TIPO: Record<TipoProntuario, string> = {
+  PRONTUARIO_CLINICO: 'prontuario-clinico',
+  ANAMNESE_AUDIOPEDICA: 'anamnese-audiologica',
+  AVALIACAO_PSICOSSOCIAL: 'avaliacao-psicossocial',
+  PRONTUARIO_MEDICO: 'prontuario-medico',
+  QUESTIONARIO_MEDICO: 'questionario-medico',
+  TESTE_ROMBERG: 'teste-romberg',
+  PRONTUARIO_CLINICO_COMPLETO: 'prontuario-clinico-completo',
+  ACUIDADE_VISUAL: 'acuidade-visual',
+}
+
+export const TIPO_POR_SLUG: Record<string, TipoProntuario> = Object.fromEntries(
+  Object.entries(SLUG_POR_TIPO).map(([tipo, slug]) => [slug, tipo as TipoProntuario]),
+) as Record<string, TipoProntuario>
 
 export interface ProntuarioCreate {
   id_paciente: number
@@ -45,7 +68,7 @@ export interface ProntuarioGerencialResponse {
 }
 
 export async function buscarProntuariosGerencial(
-  dsTipo: TipoProntuario,
+  dsTipo: TipoProntuario | undefined,
   nmPaciente?: string,
 ): Promise<ProntuarioGerencialResponse> {
   const { data } = await api.get<ProntuarioGerencialResponse>('/prontuarios/gerencial', {
