@@ -1535,3 +1535,38 @@
     padding: 22px 20px;
   }
 }
+
+/* ---------- Upcoming products (Medicina/Segurança do Trabalho) ---------- */
+.upcoming {
+  max-width: 1080px;
+  margin: 28px auto 0;
+  padding: 28px 30px;
+  text-align: center;
+  border-radius: var(--radius);
+  background: radial-gradient(500px 260px at 50% -30%, rgba(139, 92, 246, 0.25), transparent 60%),
+    rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(122, 162, 255, 0.18);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.upcoming .section__badge {
+  background: rgba(139, 92, 246, 0.16);
+  border-color: rgba(139, 92, 246, 0.32);
+  color: #c4b0ff;
+}
+
+.upcoming__title {
+  font-size: 1.3rem;
+  font-weight: 800;
+  color: #f8fafc;
+  letter-spacing: -0.02em;
+  margin-bottom: 8px;
+}
+
+.upcoming__text {
+  color: #94a3b8;
+  font-size: 14.5px;
+  max-width: 760px;
+  margin: 0 auto;
+}

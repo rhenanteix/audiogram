@@ -9,6 +9,7 @@ export const content = {
       { label: 'Funcionalidades', href: '#funcionalidades' },
       { label: 'Open Source', href: '#codigo-aberto' },
       { label: 'Como Funciona', href: '#como-funciona' },
+      { label: 'Preços', href: '/pricing' },
       { label: 'FAQ', href: '#faq' },
     ],
     cta: 'Criar Conta Grátis',
@@ -188,6 +189,11 @@ export const content = {
       title: 'Sem bloqueios artificiais. Sem venda casada.',
       text: 'Acreditamos que ferramentas essenciais de saúde devem ser acessíveis. Na versão Open Source você não encontra limites escondidos de pacientes, exames ou profissionais. Nossa receita vem exclusivamente de clínicas que preferem terceirizar a infraestrutura na nuvem ou precisam de personalizações avançadas.',
     },
+    upcoming: {
+      badge: 'Em breve',
+      title: 'Mais produtos para Medicina do Trabalho e Segurança do Trabalho',
+      text: 'O Audiogram é o primeiro de uma família de ferramentas open source para saúde ocupacional. Em breve, novos módulos e produtos para Medicina do Trabalho (SST) e Segurança do Trabalho, com a mesma filosofia: código aberto, sem limites e sem taxa por profissional.',
+    },
     note: 'Sem fidelidade e sem surpresas: comece grátis e evolua quando precisar.',
   },
 
@@ -220,9 +226,9 @@ export const content = {
   footer: {
     tagline: 'Audiometria digital para clínicas, profissionais e desenvolvedores.',
     links: [
-      { label: 'Produto', href: '#produto' },
+      { label: 'Funcionalidades', href: '#funcionalidades' },
       { label: 'Código aberto', href: '#codigo-aberto' },
-      { label: 'Como funciona', href: '#planos' },
+      { label: 'Preços', href: '/pricing' },
       { label: 'FAQ', href: '#faq' },
     ],
     contactLabel: 'Contato',

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { content } from '../content'
 import posthog, { isPostHogConfigured } from '@/posthog'
 
@@ -31,7 +32,11 @@ export default function Footer() {
           <ul>
             {content.footer.links.map((link) => (
               <li key={link.href}>
-                <a href={link.href}>{link.label}</a>
+                {link.href.startsWith('/') ? (
+                  <Link to={link.href}>{link.label}</Link>
+                ) : (
+                  <a href={link.href}>{link.label}</a>
+                )}
               </li>
             ))}
           </ul>

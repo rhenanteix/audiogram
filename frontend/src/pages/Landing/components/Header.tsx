@@ -23,13 +23,21 @@ export default function Header() {
 
         <nav className="site-nav" aria-label="Navegação principal">
           <ul className={`site-nav__list ${open ? 'site-nav__list--open' : ''}`}>
-            {content.nav.links.map((link) => (
-              <li key={link.href}>
-                <a href={link.href} onClick={() => setOpen(false)}>
-                  {link.label}
-                </a>
-              </li>
-            ))}
+            {content.nav.links.map((link) =>
+              link.href.startsWith('/') ? (
+                <li key={link.href}>
+                  <Link to={link.href} onClick={() => setOpen(false)}>
+                    {link.label}
+                  </Link>
+                </li>
+              ) : (
+                <li key={link.href}>
+                  <a href={link.href} onClick={() => setOpen(false)}>
+                    {link.label}
+                  </a>
+                </li>
+              ),
+            )}
           </ul>
         </nav>
 
