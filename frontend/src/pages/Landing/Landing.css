@@ -1289,7 +1289,7 @@
   margin-bottom: 6px;
 }
 
-.plan__name {
+.section--navy .plan__name {
   font-size: 1.3rem;
   font-weight: 800;
   color: #f8fafc;
@@ -1517,7 +1517,7 @@
   color: #0b1120;
 }
 
-.guarantee__title {
+.section--navy .guarantee__title {
   font-size: 1.15rem;
   font-weight: 700;
   color: #f8fafc;
@@ -1556,7 +1556,7 @@
   color: #c4b0ff;
 }
 
-.upcoming__title {
+.section--navy .upcoming__title {
   font-size: 1.3rem;
   font-weight: 800;
   color: #f8fafc;
