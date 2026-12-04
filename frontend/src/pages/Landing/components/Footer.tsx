@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { content } from '../content'
+import posthog, { isPostHogConfigured } from '@/posthog'
 
 export default function Footer() {
   const year = new Date().getFullYear()
@@ -8,6 +9,9 @@ export default function Footer() {
   const copyEmail = async () => {
     try {
       await navigator.clipboard.writeText(content.footer.contactEmail)
+      if (isPostHogConfigured) {
+        posthog.capture('contact_email_copied')
+      }
       setCopied(true)
       setTimeout(() => setCopied(false), 2000)
     } catch {

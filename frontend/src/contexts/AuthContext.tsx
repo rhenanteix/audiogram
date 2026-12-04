@@ -1,6 +1,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { login as loginService, getMe } from '@/api'
+import posthog, { isPostHogConfigured } from '@/posthog'
 import type { User, Perfil } from '@/types'
 
 const TOKEN_KEY = 'access_token'
@@ -53,6 +54,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isSessionExpired, setIsSessionExpired] = useState(false)
 
   const tokenRef = useRef<string | null>(null)
+  const identifiedUserIdRef = useRef<string | null>(null)
   useEffect(() => { tokenRef.current = token }, [token])
 
   const fetchMe = useCallback(async (tkn: string) => {
@@ -60,6 +62,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       sessionStorage.setItem(TOKEN_KEY, tkn)
       const me = await getMe()
       setUsuario(me)
+
+      if (isPostHogConfigured) {
+        const userId = String(me.id_usuario)
+        if (identifiedUserIdRef.current && identifiedUserIdRef.current !== userId) {
+          posthog.reset()
+        }
+        posthog.identify(userId, {
+          email: me.ds_email,
+          name: me.nm_usuario,
+          role: me.ds_perfil,
+        })
+        identifiedUserIdRef.current = userId
+      }
     } catch {
       window.dispatchEvent(new CustomEvent('auth-unauthorized'))
     }
@@ -113,6 +128,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [fetchMe])
 
   const logout = useCallback(() => {
+    if (isPostHogConfigured) {
+      posthog.reset()
+    }
+    identifiedUserIdRef.current = null
+
     sessionStorage.removeItem(TOKEN_KEY)
     sessionStorage.removeItem(TENANT_STORAGE_KEY)
     setToken(null)
