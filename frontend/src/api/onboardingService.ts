@@ -17,3 +17,8 @@ export async function registerOnboarding(payload: OnboardingPayload): Promise<On
   const { data } = await api.post<OnboardingResponse>('/onboarding/register', payload)
   return data
 }
+
+export async function verifyEmail(token: string): Promise<{ detail: string }> {
+  const { data } = await api.get<{ detail: string }>('/onboarding/verify', { params: { token } })
+  return data
+}
