@@ -110,6 +110,12 @@ export const menuTree: MenuConfigItem[] = [
     path: '/gerador-prontuarios',
   },
   {
+    key: '/enterprise',
+    label: 'Enterprise',
+    icon: <IconSettings size={22} />,
+    path: '/enterprise',
+  },
+  {
     key: '/admin',
     label: 'Painel Administrativo',
     icon: <IconSettings size={22} />,
