@@ -40,6 +40,7 @@ interface AuthContextType {
   clearSessionExpired: () => void
   login: (username: string, password: string) => Promise<void>
   logout: () => void
+  refreshUser: () => Promise<void>
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
@@ -145,6 +146,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setTenantSlugState(slug)
   }, [])
 
+  const refreshUser = useCallback(async () => {
+    const tkn = tokenRef.current
+    if (tkn) {
+      await fetchMe(tkn)
+    }
+  }, [fetchMe])
+
   return (
     <AuthContext.Provider
       value={{
@@ -164,6 +172,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         clearSessionExpired: () => setIsSessionExpired(false),
         login,
         logout,
+        refreshUser,
       }}
     >
       {children}

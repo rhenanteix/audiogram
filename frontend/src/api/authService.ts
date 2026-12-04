@@ -17,6 +17,14 @@ export async function getMe(): Promise<User> {
   return data
 }
 
+export async function updateMe(payload: {
+  nr_conselho?: string | null
+  ds_especialidade?: string | null
+}): Promise<User> {
+  const { data } = await api.put<User>('/auth/me', payload)
+  return data
+}
+
 export async function changePassword(payload: {
   username: string
   current_password: string

@@ -1,0 +1,92 @@
+.novidades {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.novidades__head {
+  margin-bottom: 24px;
+}
+
+.novidades__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(91, 110, 230, 0.1);
+  color: #4a59c4;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.novidades__title {
+  margin: 12px 0 6px !important;
+}
+
+.novidades__subtitle {
+  display: block;
+  max-width: 720px;
+  font-size: 15px;
+}
+
+.novidades__timeline {
+  margin-top: 8px;
+}
+
+.novidades__card {
+  box-shadow: 0 6px 24px rgba(15, 23, 42, 0.06);
+  border: 1px solid #eef1f6;
+  border-radius: 12px;
+}
+
+.novidades__card-head {
+  margin-bottom: 12px;
+}
+
+.novidades__date {
+  font-size: 13px;
+}
+
+.novidades__card-title {
+  margin: 8px 0 0 !important;
+}
+
+.novidades__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 14px;
+}
+
+.novidades__item {
+  padding-left: 14px;
+  border-left: 2px solid rgba(91, 110, 230, 0.25);
+}
+
+.novidades__item-title {
+  display: block;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 2px;
+}
+
+.novidades__item-desc {
+  margin: 0 !important;
+  color: #6b7280;
+  font-size: 14px;
+}
+
+.novidades__footer {
+  margin-top: 20px;
+  display: flex;
+  justify-content: flex-start;
+}
+
+@media (max-width: 576px) {
+  .novidades__footer .ant-btn {
+    width: 100%;
+  }
+}

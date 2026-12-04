@@ -19,7 +19,6 @@ interface SidebarProps {
 export function Sidebar({ collapsed, permissions, appName, logoUrl }: SidebarProps) {
   const { toggleSidebar } = useLayoutControls()
   const filteredItems = useMemo(() => filterMenuByRoles(menuTree, permissions), [permissions])
-  const displayName = appName || 'Audiogram'
 
   return (
     <Sider
@@ -36,17 +35,11 @@ export function Sidebar({ collapsed, permissions, appName, logoUrl }: SidebarPro
       <div className={`sidebar-header ${collapsed ? 'sidebar-header-collapsed' : 'sidebar-header-expanded'}`}>
         <img
           src={logoUrl || '/loguinho-trans.png'}
-          alt="Logo"
+          alt={appName || 'Logo'}
           className="sidebar-logo-img"
           aria-hidden="true"
           style={{ height: 40, maxWidth: '100%', objectFit: 'contain' }}
         />
-        {!collapsed && (
-          <div className="sidebar-logo-text">
-            <span className="sidebar-logo-title">{displayName}</span>
-            <span className="sidebar-logo-subtitle">Laudos audiométricos</span>
-          </div>
-        )}
       </div>
 
       <div className="sidebar-nav-container">
