@@ -27,6 +27,9 @@ class Settings(BaseSettings):
     DEFAULT_PRIMARY_COLOR: str = "#667eea"
     DEFAULT_SECONDARY_COLOR: str = "#764ba2"
 
+    # Licenciamento Open-Core (Enterprise). Vazio = Community.
+    AUDIOGRAM_LICENSE_KEY: str = ""
+
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
