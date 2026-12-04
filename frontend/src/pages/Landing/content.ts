@@ -114,78 +114,91 @@ export const content = {
 
   pricing: {
     id: 'planos',
-    badge: 'Escolha seu formato',
-    title: 'Escolha seu formato',
+    badge: 'Open Source (AGPLv3) • Sem taxa por usuário',
+    title: 'Tudo começa open source. Você decide pelo que vale a pena pagar.',
     subtitle:
-      'Três formas de usar o Audiogram — da autonomia total do código aberto à praticidade da nuvem gerenciada.',
-    columns: [
-      { key: 'community', name: 'Community', tag: 'Self-Hosted', badge: 'Open Source' },
-      { key: 'clinic', name: 'Plano Clínica', tag: 'SaaS na Nuvem', badge: 'Nuvem' },
-      { key: 'enterprise', name: 'Enterprise', tag: 'White Label', badge: 'Enterprise' },
+      'A edição Community é gratuita para sempre no seu servidor. Contrate apenas quando precisar de nuvem gerenciada, personalização com a sua marca ou recursos avançados.',
+    plans: [
+      {
+        key: 'community',
+        name: 'Community Edition',
+        tag: 'Self-Hosted',
+        badge: 'Licença AGPLv3',
+        price: 'Grátis para sempre',
+        description:
+          'Rode no seu próprio servidor, no seu banco de dados, com total autonomia.',
+        cta: 'Ver no GitHub',
+        ctaHref: 'https://github.com/rhenanteix/audiogram',
+        includesLabel: 'O que inclui:',
+        items: [
+          'Exames e laudos PDF ilimitados',
+          'Fonoaudiólogos e usuários ilimitados',
+          'Audiometria tonal, vocal e mascaramento',
+          'Suporte da comunidade no GitHub',
+        ],
+        footnote:
+          '1 clínica por instalação (com assinatura discreta "Gerado por Audiogram" no rodapé)',
+        featured: false,
+      },
+      {
+        key: 'clinic',
+        name: 'Clínica Pro',
+        tag: 'Nuvem ou Licença',
+        badge: 'Mais Escolhido',
+        price: 'A partir de R$ 59/mês',
+        priceAnnual: 'A partir de R$ 49/mês',
+        description:
+          'Tudo pronto na nossa nuvem segura ou destravado no seu servidor, com a sua identidade visual.',
+        cta: 'Começar 14 Dias Grátis',
+        ctaHref: '/register',
+        includesLabel: 'Tudo da Community, mais:',
+        items: [
+          'Personalização completa: sua logo e cores no laudo (sem marca do sistema)',
+          'Nuvem gerenciada: hospedagem rápida, SSL e backups diários automáticos',
+          'Envio rápido de laudos por WhatsApp e E-mail',
+          'Sugestão automática de conclusão diagnóstica (IA)',
+          'Suporte humano prioritário',
+        ],
+        featured: true,
+      },
+      {
+        key: 'enterprise',
+        name: 'Enterprise / White Label',
+        tag: 'Multi-clínicas & Healthtechs',
+        badge: 'Enterprise',
+        price: 'Sob consulta',
+        description:
+          'Para redes de clínicas, saúde ocupacional (SST) e empresas que integram o Audiogram ao próprio ecossistema.',
+        cta: 'Solicitar Licença Trial',
+        ctaHref: 'mailto:audiometria@ribeiraconnect.com.br',
+        includesLabel: 'Tudo do Clínica Pro, mais:',
+        items: [
+          'Multi-tenancy ilimitado: gerencie várias clínicas ou unidades',
+          '100% White Label: domínio próprio e remoção total de referências',
+          'Integração via API e Webhooks com prontuários (PEP)',
+          'Logs completos de auditoria médica (compliance LGPD)',
+          'Implantação assistida e SLA dedicado',
+        ],
+        featured: false,
+      },
     ],
-    rows: [
+    pillars: [
       {
-        label: 'Investimento',
-        values: {
-          community: 'Sem custo de licença (você paga apenas seu servidor)',
-          clinic: 'Assinatura mensal (sem custo de setup)',
-          enterprise: 'Sob consulta (licença anual)',
-        },
+        icon: 'users',
+        title: 'Zero taxa por profissional',
+        text: 'Sua equipe cresceu? Adicione quantos fonoaudiólogos e recepcionistas precisar sem pagar a mais por assento.',
       },
       {
-        label: 'Ideal para',
-        values: {
-          community: 'Clínicas com equipe de TI própria',
-          clinic: 'Fonoaudiólogos e clínicas que querem agilidade',
-          enterprise: 'Redes de clínicas e healthtechs',
-        },
+        icon: 'plug',
+        title: 'Sem venda casada',
+        text: 'Não cobramos por módulos de agenda, financeiro ou terapias que você não usa. Foco total em laudos audiométricos.',
       },
       {
-        label: 'Motor de Exames e PDF',
-        values: {
-          community: 'Completo (Tonal, Vocal, Mascaramento)',
-          clinic: 'Completo (Tonal, Vocal, Mascaramento)',
-          enterprise: 'Completo (Tonal, Vocal, Mascaramento)',
-        },
-      },
-      {
-        label: 'Infraestrutura e Backups',
-        values: {
-          community: 'Por sua conta (Docker / SQLite)',
-          clinic: 'Incluso (servidores seguros + backup diário)',
-          enterprise: 'Nuvem dedicada ou servidor próprio',
-        },
-      },
-      {
-        label: 'Quantidade de Clínicas',
-        values: {
-          community: 'Limitado a 1 clínica (single-tenant)',
-          clinic: '1 clínica (ou pacotes adicionais)',
-          enterprise: 'Ilimitado (multi-tenant completo)',
-        },
-      },
-      {
-        label: 'Identidade Visual (Marca)',
-        values: {
-          community: 'Exibe "Gerado por Audiogram" no rodapé',
-          clinic: 'Sua logo e cores (sem marca do sistema)',
-          enterprise: '100% white label + domínio próprio',
-        },
-      },
-      {
-        label: 'Integrações e Extras',
-        values: {
-          community: 'Exportação manual em PDF',
-          clinic: 'Envio rápido e suporte prioritário',
-          enterprise: 'API, webhooks, logs de auditoria médica e SLA',
-        },
+        icon: 'shield',
+        title: 'Sem aprisionamento (No Lock-in)',
+        text: 'Comece grátis no código aberto e ative uma chave de licença quando precisar escalar — sem precisar migrar seus dados.',
       },
     ],
-    ctas: {
-      community: { label: 'Ver no GitHub', href: 'https://github.com/rhenanteix/audiogram' },
-      clinic: { label: 'Começar na Nuvem', href: 'mailto:audiometria@ribeiraconnect.com.br' },
-      enterprise: { label: 'Falar com a equipe', href: 'mailto:audiometria@ribeiraconnect.com.br' },
-    },
     note: 'Sem fidelidade e sem surpresas: comece no formato que faz sentido hoje e migre quando precisar.',
   },
 
