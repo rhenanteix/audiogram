@@ -7,6 +7,7 @@ import { AuthProvider, BrandingProvider } from '@/contexts'
 import { ProtectedRoute, AppLayout } from '@/components'
 import { LoginPage } from '@/pages/Login'
 import { RegisterPage } from '@/pages/Register'
+import { VerifyEmailPage } from '@/pages/VerifyEmail'
 import { HomePage } from '@/pages/Home'
 import { AudiometriaPage } from '@/pages/Audiometria'
 import { ExamesRecentesPage } from '@/pages/ExamesRecentes'
@@ -44,8 +45,12 @@ export default function App() {
         theme={{
           hashed: false,
           token: {
-            colorPrimary: '#667eea',
-            borderRadius: 8,
+            colorPrimary: '#5b6ee6',
+            colorInfo: '#5b6ee6',
+            colorBgLayout: '#f4f6fb',
+            borderRadius: 10,
+            fontFamily:
+              "'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
           },
         }}
       >
@@ -57,6 +62,7 @@ export default function App() {
                   <Route path="/" element={<LandingPage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
+                  <Route path="/verify-email" element={<VerifyEmailPage />} />
 
                   <Route
                     element={

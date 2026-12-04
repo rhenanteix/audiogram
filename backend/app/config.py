@@ -30,6 +30,15 @@ class Settings(BaseSettings):
     # Licenciamento Open-Core (Enterprise). Vazio = Community.
     AUDIOGRAM_LICENSE_KEY: str = ""
 
+    # Verificação de e-mail no onboarding (requer SMTP configurado).
+    REQUIRE_EMAIL_VERIFICATION: bool = False
+    SMTP_HOST: str = ""
+    SMTP_PORT: int = 587
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_FROM: str = ""
+    APP_BASE_URL: str = "http://localhost:5173"
+
     # Pool de conexões (PostgreSQL/Enterprise). Ignorado no SQLite.
     DB_POOL_SIZE: int = 10
     DB_MAX_OVERFLOW: int = 20
@@ -43,6 +52,15 @@ class Settings(BaseSettings):
     def __init__(self, **data):
         super().__init__(**data)
         logger.debug(f"Settings loaded - DB: {self.DATABASE_URL}")
+        if self.APP_ENV == "production":
+            if self.SECRET_KEY == "dev-secret-key-change-me":
+                logger.warning(
+                    "SECRET_KEY padrão em produção! Defina uma chave forte via env SECRET_KEY."
+                )
+            if self.CORS_ORIGINS == ["*"]:
+                logger.warning(
+                    "CORS_ORIGINS aberto (*) em produção. Restrinja aos domínios reais."
+                )
 
 
 @lru_cache()
