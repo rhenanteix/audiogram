@@ -19,6 +19,11 @@ router = APIRouter(prefix="/auth", tags=["Autenticação"])
 _LOGIN_RATE_LIMIT = 20
 _LOGIN_RATE_WINDOW = 60
 
+# Rate limit de auto-registro por IP (janela de 1h, igual ao onboarding).
+# Sem ele, o endpoint aberto vira vetor de criação em massa de contas.
+_REGISTER_RATE_LIMIT = 10
+_REGISTER_RATE_WINDOW = 3600
+
 
 def _resolve_tenant_id(request: Request, db: Session) -> int:
     tenant_slug = request.headers.get(settings.TENANT_HEADER) or settings.DEFAULT_TENANT_SLUG
@@ -128,11 +133,27 @@ def register_user(
     payload: UserCreate,
     db: Session = Depends(get_db),
 ):
-    """Cria conta para usuário local vinculado a um tenant."""
+    """Cria conta para usuário local vinculado a um tenant.
+
+    Segurança: o auto-registro público SEMPRE cria OPERADOR. O perfil
+    enviado pelo cliente é ignorado — antes desta correção, qualquer
+    pessoa podia se registrar como ADMIN enviando ds_perfil=ADMIN.
+    Criar ADMIN/SUPERVISOR/COORDENADOR continua sendo tarefa de um
+    ADMIN autenticado (ou do onboarding, que cria o admin da clínica).
+    """
     from sqlalchemy.exc import IntegrityError
+
+    client_ip = request.client.host if request.client else "unknown"
+    if not check_rate_limit(f"register:{client_ip}", _REGISTER_RATE_LIMIT, _REGISTER_RATE_WINDOW):
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Muitas tentativas de cadastro. Tente novamente mais tarde.",
+        )
 
     id_tenant = _resolve_tenant_id(request, db)
     payload.id_tenant = id_tenant
+    # Nunca confiar no perfil enviado pelo cliente no auto-registro.
+    payload.ds_perfil = "OPERADOR"
 
     if get_by_login(db, payload.nm_login):
         raise HTTPException(
