@@ -9,6 +9,7 @@ import {
   IconEye,
   IconBrain,
   IconClipboardList,
+  IconUsers,
   IconGift,
   IconBug,
   IconWhatsapp,
@@ -47,6 +48,37 @@ export const menuTree: MenuConfigItem[] = [
     type: 'section',
     label: 'Medicina do Trabalho e Segurança do Trabalho',
     icon: <IconHardHat size={20} />,
+  },
+  {
+    key: 'grupo-sst',
+    label: 'ASO e SST',
+    icon: <IconHardHat size={22} />,
+    children: [
+      {
+        key: '/empresas',
+        label: 'Empresas',
+        icon: <IconUsers size={20} />,
+        path: '/empresas',
+      },
+      {
+        key: '/trabalhadores',
+        label: 'Trabalhadores',
+        icon: <IconUsers size={20} />,
+        path: '/trabalhadores',
+      },
+      {
+        key: '/asos',
+        label: 'ASOs',
+        icon: <IconClipboardList size={20} />,
+        path: '/asos',
+      },
+      {
+        key: '/vencimentos',
+        label: 'Vencimentos (PCMSO)',
+        icon: <IconCalendarCheck size={20} />,
+        path: '/vencimentos',
+      },
+    ],
   },
   {
     key: 'grupo-exames',

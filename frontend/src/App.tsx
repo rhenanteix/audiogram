@@ -22,6 +22,11 @@ const LandingPage = lazy(() => import('@/pages/Landing').then((m) => ({ default:
 const PricingPage = lazy(() => import('@/pages/Pricing').then((m) => ({ default: m.PricingPage })))
 const NovidadesPage = lazy(() => import('@/pages/Novidades').then((m) => ({ default: m.NovidadesPage })))
 const FeedbackPage = lazy(() => import('@/pages/Feedback').then((m) => ({ default: m.FeedbackPage })))
+const EmpresasPage = lazy(() => import('@/pages/Empresas').then((m) => ({ default: m.EmpresasPage })))
+const TrabalhadoresPage = lazy(() => import('@/pages/Trabalhadores').then((m) => ({ default: m.TrabalhadoresPage })))
+const AsosPage = lazy(() => import('@/pages/Asos').then((m) => ({ default: m.AsosPage })))
+const AsoFormPage = lazy(() => import('@/pages/Asos').then((m) => ({ default: m.AsoFormPage })))
+const VencimentosPage = lazy(() => import('@/pages/Vencimentos').then((m) => ({ default: m.VencimentosPage })))
 
 function RouteFallback() {
   return (
@@ -124,6 +129,11 @@ export default function App() {
                     <Route path="/gerador-prontuarios" element={<GeradorProntuariosPage />} />
                     <Route path="/novidades" element={<NovidadesPage />} />
                     <Route path="/feedback" element={<FeedbackPage />} />
+                    <Route path="/empresas" element={<EmpresasPage />} />
+                    <Route path="/trabalhadores" element={<TrabalhadoresPage />} />
+                    <Route path="/asos" element={<AsosPage />} />
+                    <Route path="/asos/novo" element={<AsoFormPage />} />
+                    <Route path="/vencimentos" element={<VencimentosPage />} />
                     <Route path="/enterprise" element={<EnterprisePanel />} />
                   </Route>
 

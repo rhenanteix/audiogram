@@ -15,6 +15,7 @@ import {
 import { useNavigate } from 'react-router-dom'
 import { useAuth } from '@/contexts'
 import { getHomeStats } from '@/api/homeService'
+import { buscarResumoVencimentos, type VencimentoResumo } from '@/api/vencimentoService'
 import './Home.css'
 
 const { Title, Text } = Typography
@@ -34,6 +35,7 @@ export default function HomePage() {
   const { usuario } = useAuth()
   const navigate = useNavigate()
   const [stats, setStats] = useState<Stats | null>(null)
+  const [resumoVencimentos, setResumoVencimentos] = useState<VencimentoResumo | null>(null)
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
@@ -41,6 +43,9 @@ export default function HomePage() {
       .then((data) => setStats(data))
       .catch(() => setStats(null))
       .finally(() => setLoading(false))
+    buscarResumoVencimentos()
+      .then(setResumoVencimentos)
+      .catch(() => setResumoVencimentos(null))
   }, [])
 
   const totalExames = stats?.resumo_mes.exames_realizados ?? 0
@@ -130,6 +135,41 @@ export default function HomePage() {
           </Card>
         </Col>
       </Row>
+
+      {resumoVencimentos !== null && (
+        <Row gutter={[16, 16]} style={{ marginBottom: 16 }}>
+          <Col span={24}>
+            <Card bordered={false}>
+              <div
+                style={{
+                  display: 'flex',
+                  gap: 16,
+                  alignItems: 'center',
+                  flexWrap: 'wrap',
+                }}
+              >
+                <span className="stat-card__icon stat-card__icon--amber">
+                  <ClockCircleOutlined />
+                </span>
+                <div style={{ flex: 1, minWidth: 200 }}>
+                  <strong>Periódicos vencendo (PCMSO)</strong>
+                  <div>
+                    <Text type="secondary">
+                      {resumoVencimentos.vencidos} vencido(s) ·{' '}
+                      {resumoVencimentos.vencendo_30} vencendo em 30 dias ·{' '}
+                      {resumoVencimentos.vencendo_90} vencendo em 90 dias ·{' '}
+                      {resumoVencimentos.sem_aso} sem ASO
+                    </Text>
+                  </div>
+                </div>
+                <Button onClick={() => navigate('/vencimentos')}>
+                  Ver vencimentos <ArrowRightOutlined />
+                </Button>
+              </div>
+            </Card>
+          </Col>
+        </Row>
+      )}
 
       <Row gutter={[16, 16]} className="home-lower">
         <Col xs={24} lg={16}>

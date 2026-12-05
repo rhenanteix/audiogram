@@ -135,6 +135,14 @@ export default function ExamesRecentesPage() {
               </Button>
             )
           )}
+          {r.ds_status === 'FINALIZADO' && (
+            <Button
+              size="small"
+              onClick={() => navigate(`/asos/novo?exame=${r.id_exame}`)}
+            >
+              Gerar ASO
+            </Button>
+          )}
         </Space>
       ),
     },
