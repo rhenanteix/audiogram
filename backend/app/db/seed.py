@@ -80,6 +80,10 @@ def init_db(engine_=None, session=None) -> None:
                 ds_perfil="ADMIN",
                 id_perfil=perfis_map.get("ADMIN"),
                 fl_ativo=1,
+                # Senha padrão admin/admin: exige troca no 1º login
+                # (o login devolve 403 REQUIRE_PASSWORD_CHANGE e o
+                # frontend abre o fluxo de troca de senha).
+                fl_troca_senha=1,
                 nr_conselho="CREFONO 12345",
                 ds_especialidade="Fonoaudiologia",
             )
