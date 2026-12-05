@@ -25,6 +25,9 @@ class Tenant(Base):
 
     usuarios = relationship("User", back_populates="tenant", lazy="joined")
     exames = relationship("Exame", back_populates="tenant")
+    empresas = relationship("Empresa", back_populates="tenant")
+    trabalhadores = relationship("Trabalhador", back_populates="tenant")
+    asos = relationship("ASO", back_populates="tenant")
 
     def __repr__(self):
         return f"<Tenant slug={self.slug} nome={self.nm_fantasia or self.nm_razao_social}>"
@@ -253,3 +256,106 @@ class AuditLog(Base):
     ds_detalhes = Column("ds_detalhes", String(1000), nullable=True)
     ds_ip = Column("ds_ip", String(64), nullable=True)
     dt_evento = Column("dt_evento", DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+
+# ── SST: Medicina do Trabalho (Fases 1–2) ────────────────────────────────────
+
+
+class Empresa(Base):
+    """Empresa cliente da clínica (quem emprega os trabalhadores).
+
+    Pertence a um tenant (a clínica). O trabalhador pertence à empresa, nunca
+    diretamente à clínica — decisão de LGPD (ver ROADMAP-SST.md).
+    """
+    __tablename__ = "audiogram_empresas"
+
+    id_empresa = Column("id_empresa", Integer, primary_key=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    nm_razao_social = Column("nm_razao_social", String(200), nullable=False)
+    nm_fantasia = Column("nm_fantasia", String(200), nullable=True)
+    ds_cnpj = Column("ds_cnpj", String(20), nullable=True)
+    ds_cnae = Column("ds_cnae", String(20), nullable=True)
+    nr_grau_risco = Column("nr_grau_risco", Integer, default=2, nullable=False)
+    ds_email = Column("ds_email", String(200), nullable=True)
+    ds_telefone = Column("ds_telefone", String(30), nullable=True)
+    ds_endereco = Column("ds_endereco", String(300), nullable=True)
+    fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    tenant = relationship("Tenant", back_populates="empresas")
+    trabalhadores = relationship("Trabalhador", back_populates="empresa")
+    asos = relationship("ASO", back_populates="empresa")
+
+    def __repr__(self):
+        return f"<Empresa id={self.id_empresa} nome={self.nm_fantasia or self.nm_razao_social}>"
+
+
+class Trabalhador(Base):
+    """Trabalhador vinculado a uma empresa cliente da clínica."""
+    __tablename__ = "audiogram_trabalhadores"
+
+    id_trabalhador = Column("id_trabalhador", Integer, primary_key=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_empresa = Column("id_empresa", Integer, ForeignKey("audiogram_empresas.id_empresa"), nullable=False, index=True)
+    nm_trabalhador = Column("nm_trabalhador", String(200), nullable=False)
+    ds_cpf = Column("ds_cpf", String(14), nullable=False)
+    dt_nascimento = Column("dt_nascimento", Date, nullable=True)
+    ds_funcao = Column("ds_funcao", String(100), nullable=True)
+    ds_setor = Column("ds_setor", String(100), nullable=True)
+    dt_admissao = Column("dt_admissao", Date, nullable=True)
+    fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    tenant = relationship("Tenant", back_populates="trabalhadores")
+    empresa = relationship("Empresa", back_populates="trabalhadores")
+    asos = relationship("ASO", back_populates="trabalhador")
+
+    def __repr__(self):
+        return f"<Trabalhador id={self.id_trabalhador} nome={self.nm_trabalhador}>"
+
+
+class ASO(Base):
+    """Atestado de Saúde Ocupacional (NR-7 / PCMSO).
+
+    Ciclo igual ao do exame: RASCUNHO → FINALIZADO → PDF. A validade
+    (dt_validade) é a data do próximo periódico, calculada em
+    app/core/prazos_aso.py — prazos-padrão da NR-7, a validar com médico do
+    trabalho antes de produção. O demissional não tem validade (None).
+    ds_exames_ids guarda, em JSON, os ids de Exame vinculados ao ASO.
+    """
+    __tablename__ = "audiogram_asos"
+
+    id_aso = Column("id_aso", Integer, primary_key=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_trabalhador = Column("id_trabalhador", Integer, ForeignKey("audiogram_trabalhadores.id_trabalhador"), nullable=False, index=True)
+    id_empresa = Column("id_empresa", Integer, ForeignKey("audiogram_empresas.id_empresa"), nullable=False, index=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False, index=True)
+    ds_tipo = Column("ds_tipo", String(20), nullable=False)  # ADMISSIONAL/PERIODICO/DEMISSIONAL/MUDANCA_FUNCAO/RETORNO_TRABALHO
+    ds_resultado = Column("ds_resultado", String(25), nullable=True)  # APTO/APTO_COM_RESTRICOES/INAPTO
+    ds_riscos = Column("ds_riscos", Text, nullable=True)
+    ds_exames_ids = Column("ds_exames_ids", Text, nullable=True)  # JSON: [id_exame, ...]
+    ds_restricoes = Column("ds_restricoes", Text, nullable=True)
+    ds_observacoes = Column("ds_observacoes", Text, nullable=True)
+    dt_aso = Column("dt_aso", Date, nullable=False)
+    dt_validade = Column("dt_validade", Date, nullable=True)
+    ds_status = Column("ds_status", String(20), default="RASCUNHO", nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    dt_finalizacao = Column("dt_finalizacao", DateTime(timezone=True), nullable=True)
+
+    tenant = relationship("Tenant", back_populates="asos")
+    trabalhador = relationship("Trabalhador", back_populates="asos")
+    empresa = relationship("Empresa", back_populates="asos")
+    usuario = relationship("User")
+
+    @property
+    def nm_trabalhador(self) -> str | None:
+        return self.trabalhador.nm_trabalhador if self.trabalhador else None
+
+    @property
+    def nm_empresa(self) -> str | None:
+        if not self.empresa:
+            return None
+        return self.empresa.nm_fantasia or self.empresa.nm_razao_social
+
+    def __repr__(self):
+        return f"<ASO id={self.id_aso} tipo={self.ds_tipo} status={self.ds_status}>"

@@ -1,6 +1,7 @@
 # app/api/v1/router.py
 from fastapi import APIRouter
 from app.api.v1 import auth, exames, home, tenants, prontuarios, system, onboarding
+from app.api.v1 import empresas, trabalhadores, asos, vencimentos
 
 api_router = APIRouter()
 
@@ -24,3 +25,11 @@ api_router.include_router(system.router)
 
 # Módulo 3 — Tenants / White-label
 api_router.include_router(tenants.router)
+
+# Módulo 4 — SST: Empresas, Trabalhadores e ASO (Fase 1)
+api_router.include_router(empresas.router)
+api_router.include_router(trabalhadores.router)
+api_router.include_router(asos.router)
+
+# Módulo 5 — SST: Vencimentos do periódico & PCMSO (Fase 2)
+api_router.include_router(vencimentos.router)
