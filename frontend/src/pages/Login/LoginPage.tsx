@@ -143,7 +143,7 @@ export default function LoginPage() {
     setLoading(true)
     setError(null)
     try {
-      if (values.password !== values.confirmPassword) {
+      if (values.confirmPassword !== values.confirmPassword2) {
         setError('As senhas não coincidem.')
         return
       }
