@@ -9,13 +9,6 @@ from app.db.seed import init_db
 
 logger = logging.getLogger(__name__)
 
-try:
-    init_db()
-except Exception:
-    # Banco não disponível no momento da importação (ex.: FS somente leitura
-    # fora do Docker). O init será feito na primeira requisição ou nos testes.
-    pass
-
 app = FastAPI(
     title="Audiogram — White-label Audiometry",
     description="API for generating and managing audiometry reports (white-label, multi-tenant).",
@@ -36,18 +29,32 @@ app.include_router(api_router, prefix="/api/v1")
 
 
 @app.on_event("startup")
-def _apply_migrations_on_startup() -> None:
-    """Aplica `alembic upgrade head` quando RUN_MIGRATIONS=true (Render/Postgres)."""
-    if not settings.RUN_MIGRATIONS:
-        return
-    try:
-        from alembic import command
-        from alembic.config import Config
+def _startup_migrations_and_seed() -> None:
+    """Aplica migrações (se RUN_MIGRATIONS) e roda seed do tenant/admin."""
+    # 1. Migrações
+    if settings.RUN_MIGRATIONS:
+        try:
+            from alembic import command
+            from alembic.config import Config
 
-        command.upgrade(Config("alembic.ini"), "head")
-        logger.info("Migrations aplicadas no startup (alembic upgrade head).")
-    except Exception as exc:  # noqa: BLE001 — não derruba o app por falha de migração
-        logger.warning("Falha ao aplicar migrations no startup: %s", exc)
+            command.upgrade(Config("alembic.ini"), "head")
+            logger.info("Migrations aplicadas no startup (alembic upgrade head).")
+        except Exception as exc:  # noqa: BLE001
+            logger.warning("Falha ao aplicar migrations no startup: %s", exc)
+
+    # 2. Seed (tenant padrão + admin) — roda sempre, usa SessionLocal do app
+    try:
+        from app.db.session import SessionLocal
+        from sqlalchemy import create_engine
+        from app.db.session import Base
+
+        # Usa o engine do app para garantir que a mesma conexão/DATABASE_URL seja usada
+        engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
+        Base.metadata.create_all(bind=engine)  # idempotente
+        init_db(engine_=engine)
+        logger.info("Seed (tenant + admin) verificado/aplicado no startup.")
+    except Exception as exc:  # noqa: BLE001
+        logger.warning("Falha ao rodar seed no startup: %s", exc)
 
 
 @app.get("/", tags=["Health"])
