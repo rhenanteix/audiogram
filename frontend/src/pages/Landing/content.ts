@@ -12,7 +12,6 @@ export const content = {
       { label: 'Preços', href: '/pricing' },
       { label: 'FAQ', href: '#faq' },
     ],
-    cta: 'Criar Conta Grátis',
   },
 
   links: {
@@ -25,14 +24,14 @@ export const content = {
   },
 
   hero: {
-    badge: 'Open Source (AGPLv3) • Nuvem & Self-Hosted',
+    badge: 'Open Source (AGPLv3) • Self-Hosted',
     headline: 'Laudos audiométricos precisos, prontos em segundos.',
     subtitle:
-      'A plataforma completa para fonoaudiólogos e clínicas ocupacionais. Rode na nossa nuvem com a sua marca ou instale gratuitamente no seu servidor.',
-    primaryCta: 'Começar Teste Grátis',
-    primaryHref: '/register',
-    secondaryCta: 'Código Aberto',
-    secondaryHref: 'https://github.com/rhenanteix/audiogram',
+      'A plataforma completa para fonoaudiólogos e clínicas ocupacionais. Instale gratuitamente no seu servidor — código 100% aberto (AGPLv3).',
+    primaryCta: 'Ver no GitHub',
+    primaryHref: 'https://github.com/rhenanteix/audiogram',
+    secondaryCta: 'Documentação',
+    secondaryHref: 'https://github.com/rhenanteix/audiogram#readme',
   },
 
   trust: {
