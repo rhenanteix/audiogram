@@ -2,7 +2,6 @@
 import logging
 
 from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
 from app.api.v1.router import api_router
 from app.config import settings
 from app.db.seed import init_db
@@ -27,17 +26,24 @@ if isinstance(_raw_origins, str):
     except Exception:
         _raw_origins = [_raw_origins]
 
-_ALLOWED_ORIGINS = set(_raw_origins + [
+# Normaliza origens (remove trailing slash)
+def _norm(origin: str) -> str:
+    return origin.rstrip("/")
+
+_ALLOWED_ORIGINS = {_norm(o) for o in _raw_origins + [
     "https://audiometria.ribeiraconnect.com.br",
     "https://audiometria-ribeiraconnect.vercel.app",
     "https://audiometria-ribeiraconnect-git-main.vercel.app",
-])
+]}
 _VERCEL_RE = _re.compile(r"^https://audiometria-ribeiraconnect(-[a-z0-9]+)?\.vercel\.app$")
 
 def _is_allowed_origin(origin: str) -> bool:
-    if origin in _ALLOWED_ORIGINS:
+    if not origin:
+        return False
+    norm = _norm(origin)
+    if norm in _ALLOWED_ORIGINS:
         return True
-    return bool(_VERCEL_RE.match(origin))
+    return bool(_VERCEL_RE.match(norm))
 
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
@@ -48,6 +54,7 @@ class _CORSMiddleware(BaseHTTPMiddleware):
         # Preflight
         if request.method == "OPTIONS":
             if origin and _is_allowed_origin(origin):
+                logger.debug("CORS preflight OK: %s", origin)
                 return Response(
                     status_code=200,
                     headers={
@@ -55,8 +62,10 @@ class _CORSMiddleware(BaseHTTPMiddleware):
                         "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
                         "Access-Control-Allow-Headers": "Authorization,Content-Type,X-Tenant-ID",
                         "Access-Control-Max-Age": "86400",
+                        "Vary": "Origin",
                     },
                 )
+            logger.warning("CORS preflight BLOCKED: %s", origin)
             return Response(status_code=400)
         # Request normal
         response = await call_next(request)
@@ -65,6 +74,7 @@ class _CORSMiddleware(BaseHTTPMiddleware):
             response.headers["Vary"] = "Origin"
         return response
 
+# Middleware ANTES do router
 app.add_middleware(_CORSMiddleware)
 
 app.include_router(api_router, prefix="/api/v1")
@@ -90,9 +100,8 @@ def _startup_migrations_and_seed() -> None:
         from sqlalchemy import create_engine
         from app.db.session import Base
 
-        # Usa o engine do app para garantir que a mesma conexão/DATABASE_URL seja usada
         engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
-        Base.metadata.create_all(bind=engine)  # idempotente
+        Base.metadata.create_all(bind=engine)
         init_db(engine_=engine)
         logger.info("Seed (tenant + admin) verificado/aplicado no startup.")
     except Exception as exc:  # noqa: BLE001
@@ -103,4 +112,3 @@ def _startup_migrations_and_seed() -> None:
 def health_check():
     """Checks whether the API is up and running."""
     return {"status": "ok", "version": "1.0.0"}
-
