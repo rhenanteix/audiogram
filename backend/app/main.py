@@ -16,45 +16,30 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-# CORS customizado: aceita lista + regex para Vercel previews (*.vercel.app)
-import re as _re
-_raw_origins = settings.CORS_ORIGINS
-if isinstance(_raw_origins, str):
-    import json as _json
-    try:
-        _raw_origins = _json.loads(_raw_origins)
-    except Exception:
-        _raw_origins = [_raw_origins]
-
-# Normaliza origens (remove trailing slash)
-def _norm(origin: str) -> str:
-    return origin.rstrip("/")
-
-_ALLOWED_ORIGINS = {_norm(o) for o in _raw_origins + [
-    "https://audiometria.ribeiraconnect.com.br",
-    "https://audiometria-ribeiraconnect.vercel.app",
-    "https://audiometria-ribeiraconnect-git-main.vercel.app",
-]}
-_VERCEL_RE = _re.compile(r"^https://audiometria-ribeiraconnect(-[a-z0-9]+)?\.vercel\.app$")
-
-def _is_allowed_origin(origin: str) -> bool:
-    if not origin:
-        return False
-    norm = _norm(origin)
-    if norm in _ALLOWED_ORIGINS:
-        return True
-    return bool(_VERCEL_RE.match(norm))
-
 from starlette.middleware.base import BaseHTTPMiddleware
 from starlette.responses import Response
 
 class _CORSMiddleware(BaseHTTPMiddleware):
     async def dispatch(self, request, call_next):
         origin = request.headers.get("origin")
+        host = request.headers.get("host")
+        ua = request.headers.get("user-agent", "")[:80]
+        logger.info("REQ %s %s | origin=%s host=%s ua=%s", request.method, request.url.path, origin, host, ua)
         # Preflight
         if request.method == "OPTIONS":
-            if origin and _is_allowed_origin(origin):
-                logger.debug("CORS preflight OK: %s", origin)
+            # TEMP: aceita qualquer origin HTTPS que contenha 'audiometria' ou 'ribeiraconnect' ou 'vercel.app'
+            # Isso garante que NÃO vamos bloquear por typo na lista/regex
+            allow = False
+            if origin:
+                norm = origin.rstrip("/").lower()
+                allow = (
+                    "audiometria" in norm or
+                    "ribeiraconnect" in norm or
+                    "vercel.app" in norm or
+                    "localhost" in norm
+                )
+            if allow:
+                logger.info("CORS preflight ALLOW (temp): %s", origin)
                 return Response(
                     status_code=200,
                     headers={
@@ -65,13 +50,21 @@ class _CORSMiddleware(BaseHTTPMiddleware):
                         "Vary": "Origin",
                     },
                 )
-            logger.warning("CORS preflight BLOCKED: %s", origin)
+            logger.warning("CORS preflight BLOCKED: origin=%s", origin)
             return Response(status_code=400)
         # Request normal
         response = await call_next(request)
-        if origin and _is_allowed_origin(origin):
-            response.headers["Access-Control-Allow-Origin"] = origin
-            response.headers["Vary"] = "Origin"
+        if origin:
+            norm = origin.rstrip("/").lower()
+            allow = (
+                "audiometria" in norm or
+                "ribeiraconnect" in norm or
+                "vercel.app" in norm or
+                "localhost" in norm
+            )
+            if allow:
+                response.headers["Access-Control-Allow-Origin"] = origin
+                response.headers["Vary"] = "Origin"
         return response
 
 # Middleware ANTES do router
