@@ -17,13 +17,55 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=settings.CORS_ORIGINS,
-    allow_credentials=False,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
+# CORS customizado: aceita lista + regex para Vercel previews (*.vercel.app)
+import re as _re
+_raw_origins = settings.CORS_ORIGINS
+if isinstance(_raw_origins, str):
+    import json as _json
+    try:
+        _raw_origins = _json.loads(_raw_origins)
+    except Exception:
+        _raw_origins = [_raw_origins]
+
+_ALLOWED_ORIGINS = set(_raw_origins + [
+    "https://audiometria.ribeiraconnect.com.br",
+    "https://audiometria-ribeiraconnect.vercel.app",
+    "https://audiometria-ribeiraconnect-git-main.vercel.app",
+])
+_VERCEL_RE = _re.compile(r"^https://audiometria-ribeiraconnect(-[a-z0-9]+)?\.vercel\.app$")
+
+def _is_allowed_origin(origin: str) -> bool:
+    if origin in _ALLOWED_ORIGINS:
+        return True
+    return bool(_VERCEL_RE.match(origin))
+
+from starlette.middleware.base import BaseHTTPMiddleware
+from starlette.responses import Response
+
+class _CORSMiddleware(BaseHTTPMiddleware):
+    async def dispatch(self, request, call_next):
+        origin = request.headers.get("origin")
+        # Preflight
+        if request.method == "OPTIONS":
+            if origin and _is_allowed_origin(origin):
+                return Response(
+                    status_code=200,
+                    headers={
+                        "Access-Control-Allow-Origin": origin,
+                        "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
+                        "Access-Control-Allow-Headers": "Authorization,Content-Type,X-Tenant-ID",
+                        "Access-Control-Max-Age": "86400",
+                    },
+                )
+            return Response(status_code=400)
+        # Request normal
+        response = await call_next(request)
+        if origin and _is_allowed_origin(origin):
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Vary"] = "Origin"
+        return response
+
+app.add_middleware(_CORSMiddleware)
 
 app.include_router(api_router, prefix="/api/v1")
 
