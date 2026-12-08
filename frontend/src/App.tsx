@@ -15,8 +15,6 @@ const AudiometriaPage = lazy(() => import('@/pages/Audiometria').then((m) => ({ 
 const ExamesRecentesPage = lazy(() => import('@/pages/ExamesRecentes').then((m) => ({ default: m.ExamesRecentesPage })))
 const ProntuariosListPage = lazy(() => import('@/pages/Prontuarios').then((m) => ({ default: m.ProntuariosListPage })))
 const ProntuarioFormPage = lazy(() => import('@/pages/Prontuarios').then((m) => ({ default: m.ProntuarioFormPage })))
-const AcuidadeVisualPage = lazy(() => import('@/pages/Prontuarios').then((m) => ({ default: m.AcuidadeVisualPage })))
-const GeradorProntuariosPage = lazy(() => import('@/pages/Prontuarios').then((m) => ({ default: m.GeradorProntuariosPage })))
 const EnterprisePanel = lazy(() => import('@/ee/EnterprisePanel'))
 const LandingPage = lazy(() => import('@/pages/Landing').then((m) => ({ default: m.LandingPage })))
 const PricingPage = lazy(() => import('@/pages/Pricing').then((m) => ({ default: m.PricingPage })))
@@ -118,10 +116,6 @@ export default function App() {
                     <Route path="/exames-clinicos/:slug" element={<ProntuariosListPage />} />
                     <Route path="/exames-clinicos/:slug/novo" element={<ProntuarioFormPage />} />
                     <Route path="/exames-clinicos/:slug/:id" element={<ProntuarioFormPage />} />
-                    <Route path="/acuidade-visual" element={<ProntuariosListPage />} />
-                    <Route path="/acuidade-visual/novo" element={<AcuidadeVisualPage />} />
-                    <Route path="/acuidade-visual/:id" element={<AcuidadeVisualPage />} />
-                    <Route path="/gerador-prontuarios" element={<GeradorProntuariosPage />} />
                     <Route path="/novidades" element={<NovidadesPage />} />
                     <Route path="/feedback" element={<FeedbackPage />} />
                     <Route path="/enterprise" element={<EnterprisePanel />} />
