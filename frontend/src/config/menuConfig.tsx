@@ -39,6 +39,12 @@ export const menuTree: MenuConfigItem[] = [
     path: '/home',
   },
   {
+    key: '/pacientes',
+    label: 'Pacientes',
+    icon: <IconCalendarCheck size={22} />,
+    path: '/pacientes',
+  },
+  {
     key: 'secao-sst',
     type: 'section',
     label: 'Medicina do Trabalho e Segurança do Trabalho',
@@ -49,12 +55,6 @@ export const menuTree: MenuConfigItem[] = [
     label: 'Exames audiométricos',
     icon: <IconEar size={22} />,
     children: [
-      {
-        key: '/pacientes',
-        label: 'Pacientes Agendados',
-        icon: <IconCalendarCheck size={20} />,
-        path: '/pacientes',
-      },
       {
         key: '/consulta',
         label: 'Consulta de Exames',
