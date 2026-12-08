@@ -42,12 +42,6 @@ export default function Header() {
         </nav>
 
         <div className="site-header__actions">
-          <Link to="/login" className="btn btn--login">
-            Entrar
-          </Link>
-          <Link to="/register" className="btn btn--primary btn--sm">
-            {content.nav.cta}
-          </Link>
           <button
             type="button"
             className="nav-toggle"
