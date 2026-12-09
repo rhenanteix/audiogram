@@ -5,9 +5,10 @@ from sqlalchemy.orm import Session
 from datetime import datetime
 from typing import Optional, List
 import io
+import logging
 
 from app.dependencies import get_db, get_current_user, require_escrita, get_current_tenant
-from app.db.models import User, Tenant, Paciente
+from app.db.models import User, Tenant, Paciente, Exame, Laudo
 from app.db.repositories import paciente as repo
 from app.schemas.paciente import (
     PacienteCreate,
@@ -35,6 +36,8 @@ from app.schemas.paciente import (
 from app.pdf.audiometria import gerar_pdf_audiometria
 from app.core.licensing import has_feature
 from app.ee.audit import record_audit, client_ip, ACAO_CREATE, ACAO_UPDATE, ACAO_EXPORT
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/pacientes", tags=["Pacientes"])
 
@@ -138,7 +141,7 @@ def arquivar_paciente(
 @router.get("/{id_paciente}/timeline", response_model=TimelineCompletaResponse)
 def buscar_timeline(
     id_paciente: int,
-    tipos: Optional[List[str]] = Query(None, description="Filtrar por tipos: EXAME,QUEIXA,RETORNO,ENCAMINHAMENTO,PLANO"),
+    tipos: Optional[List[str]] = Query(None, description="Filtrar por tipos: EXAME,QUEIXA,RETORNO,ENCAMINHAMENTO,PLANO,TRIAGEM,IMITANCIOMETRIA"),
     skip: int = Query(0, ge=0),
     limit: int = Query(100, ge=1, le=500),
     current_user: User = Depends(get_current_user),
@@ -151,8 +154,13 @@ def buscar_timeline(
     if paciente.id_tenant != current_tenant.id_tenant:
         raise HTTPException(status_code=403, detail="Paciente não pertence a este tenant.")
 
-    # Montar timeline composta (exames, laudos, queixas, retornos, encaminhamentos, planos)
-    timeline_items = repo.montar_timeline_completa(db, id_paciente, current_tenant.id_tenant)
+    # Montar timeline composta (exames, laudos, queixas, retornos, encaminhamentos, planos, triagens, imitanciometrias)
+    try:
+        timeline_items = repo.montar_timeline_completa(db, id_paciente, current_tenant.id_tenant)
+    except Exception as e:
+        logger.warning("Erro ao montar timeline completa (tabelas novas podem não existir): %s", e)
+        # Fallback: retorna apenas itens básicos (exames, queixas, retornos, encaminhamentos, planos)
+        timeline_items = _montar_timeline_basica(db, id_paciente, current_tenant.id_tenant)
 
     # Filtrar por tipos se especificado
     if tipos:
@@ -163,6 +171,79 @@ def buscar_timeline(
     items = timeline_items[skip:skip + limit]
 
     return {"items": items}
+
+
+def _montar_timeline_basica(db: Session, id_paciente: int, id_tenant: int) -> List[dict]:
+    """Timeline básica sem triagens e imitanciometrias (para compatibilidade com DB antigo)."""
+    timeline = []
+
+    # Exames
+    exames = db.query(Exame).filter(
+        Exame.id_paciente == id_paciente,
+        Exame.id_tenant == id_tenant,
+    ).order_by(Exame.dt_exame.desc()).all()
+    for e in exames:
+        nr_laudos = db.query(Laudo).filter(Laudo.id_exame == e.id_exame, Laudo.ds_status == "ATIVO").count()
+        timeline.append({
+            "tipo": "EXAME",
+            "id_referencia": e.id_exame,
+            "dt_evento": e.dt_exame,
+            "ds_resumo": f"Exame: {e.ds_tipo} - {e.ds_status}",
+            "ds_detalhes": f"Paciente: {e.nm_paciente}. Status: {e.ds_status}. Laudos: {nr_laudos}",
+            "id_usuario": e.id_usuario,
+        })
+
+    # Queixas
+    queixas = repo.buscar_queixas_por_paciente(db, id_paciente, id_tenant)
+    for q in queixas:
+        timeline.append({
+            "tipo": "QUEIXA",
+            "id_referencia": q.id_queixa,
+            "dt_evento": q.dt_queixa,
+            "ds_resumo": f"Queixa: {q.ds_queixa[:100]}",
+            "ds_detalhes": q.ds_queixa,
+            "id_usuario": q.id_usuario,
+        })
+
+    # Retornos
+    retornos = repo.buscar_retornos_por_paciente(db, id_paciente, id_tenant)
+    for r in retornos:
+        timeline.append({
+            "tipo": "RETORNO",
+            "id_referencia": r.id_retorno,
+            "dt_evento": r.dt_retorno,
+            "ds_resumo": f"Retorno: {r.ds_retorno[:100]}",
+            "ds_detalhes": r.ds_retorno,
+            "id_usuario": r.id_usuario,
+        })
+
+    # Encaminhamentos
+    encaminhamentos = repo.buscar_encaminhamentos_por_paciente(db, id_paciente, id_tenant)
+    for e in encaminhamentos:
+        timeline.append({
+            "tipo": "ENCAMINHAMENTO",
+            "id_referencia": e.id_encaminhamento,
+            "dt_evento": e.dt_encaminhamento,
+            "ds_resumo": f"Encaminhamento: {e.ds_destino} ({e.ds_status})",
+            "ds_detalhes": e.ds_motivo,
+            "id_usuario": e.id_usuario,
+        })
+
+    # Planos
+    planos = repo.buscar_planos_por_paciente(db, id_paciente, id_tenant)
+    for p in planos:
+        timeline.append({
+            "tipo": "PLANO",
+            "id_referencia": p.id_plano,
+            "dt_evento": p.dt_plano,
+            "ds_resumo": f"Plano: {p.ds_plano[:100]} ({p.ds_status})",
+            "ds_detalhes": p.ds_plano,
+            "id_usuario": p.id_usuario,
+        })
+
+    # Ordenar por data desc
+    timeline.sort(key=lambda x: x["dt_evento"], reverse=True)
+    return timeline
 
 
 # ── Comparação Longitudinal ─────────────────────────────────────────────────────

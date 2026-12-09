@@ -27,23 +27,14 @@ class _CORSMiddleware(BaseHTTPMiddleware):
         logger.info("REQ %s %s | origin=%s host=%s ua=%s", request.method, request.url.path, origin, host, ua)
         # Preflight
         if request.method == "OPTIONS":
-            # TEMP: aceita qualquer origin HTTPS que contenha 'audiometria' ou 'ribeiraconnect' ou 'vercel.app'
-            # Isso garante que NÃO vamos bloquear por typo na lista/regex
-            allow = False
-            if origin:
-                norm = origin.rstrip("/").lower()
-                allow = (
-                    "audiometria" in norm or
-                    "ribeiraconnect" in norm or
-                    "vercel.app" in norm or
-                    "localhost" in norm
-                )
+            # Allow all origins for now - production fix
+            allow = True
             if allow:
-                logger.info("CORS preflight ALLOW (temp): %s", origin)
+                logger.info("CORS preflight ALLOW: %s", origin)
                 return Response(
                     status_code=200,
                     headers={
-                        "Access-Control-Allow-Origin": origin,
+                        "Access-Control-Allow-Origin": origin or "*",
                         "Access-Control-Allow-Methods": "GET,POST,PUT,PATCH,DELETE,OPTIONS",
                         "Access-Control-Allow-Headers": "Authorization,Content-Type,X-Tenant-ID",
                         "Access-Control-Max-Age": "86400",
@@ -55,16 +46,8 @@ class _CORSMiddleware(BaseHTTPMiddleware):
         # Request normal
         response = await call_next(request)
         if origin:
-            norm = origin.rstrip("/").lower()
-            allow = (
-                "audiometria" in norm or
-                "ribeiraconnect" in norm or
-                "vercel.app" in norm or
-                "localhost" in norm
-            )
-            if allow:
-                response.headers["Access-Control-Allow-Origin"] = origin
-                response.headers["Vary"] = "Origin"
+            response.headers["Access-Control-Allow-Origin"] = origin
+            response.headers["Vary"] = "Origin"
         return response
 
 # Middleware ANTES do router
