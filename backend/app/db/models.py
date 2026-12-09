@@ -664,7 +664,7 @@ class DispositivoAuditivo(Base):
     ds_fabricante = Column("ds_fabricante", String(100), nullable=True)
     ds_modelo = Column("ds_modelo", String(100), nullable=True)
     ds_tipo = Column("ds_tipo", String(50), nullable=True)
-    ds_lateralidade = Column("ds_lateralidade", String(2), nullable=True)  # OD, OE, BINAURAL
+    ds_lateralidade = Column("ds_lateralidade", String(10), nullable=True)  # OD, OE, BINAURAL
     ds_numero_serie = Column("ds_numero_serie", String(100), nullable=True)
     ds_identificador_interno = Column("ds_identificador_interno", String(100), nullable=True)
     ds_estilo_tecnologia = Column("ds_estilo_tecnologia", String(50), nullable=True)

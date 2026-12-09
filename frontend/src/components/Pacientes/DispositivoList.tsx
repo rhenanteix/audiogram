@@ -95,7 +95,15 @@ export default function DispositivoList({ idPaciente, onRefresh }: DispositivoLi
       setEditingItem(null)
       await onRefresh()
     } catch (error: any) {
-      message.error(error.response?.data?.detail || 'Erro ao salvar')
+      const detail = error.response?.data?.detail || 'Erro ao salvar dispositivo'
+      // Extrair mensagem amigavel do erro do PostgreSQL
+      let msg = detail
+      if (typeof detail === 'string' && detail.includes('value too long')) {
+        msg = 'Um dos campos excede o tamanho permitido. Verifique os dados informados.'
+      } else if (typeof detail === 'string' && detail.includes('violates foreign key')) {
+        msg = 'Referência inválida: exame ou encaminhamento selecionado não existe.'
+      }
+      message.error(msg)
     }
   }
 
