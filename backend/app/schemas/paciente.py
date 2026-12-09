@@ -288,10 +288,10 @@ class TimelineEventoResponse(BaseModel):
 class TimelineItem(BaseModel):
     tipo: TipoEventoTimeline
     id_referencia: int
-    dt_evento: datetime
+    dt_evento: Optional[datetime] = None
     ds_resumo: str
     ds_detalhes: Optional[str] = None
-    id_usuario: int
+    id_usuario: Optional[int] = None
 
 
 class TimelineCompletaResponse(BaseModel):
