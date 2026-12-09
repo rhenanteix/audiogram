@@ -85,6 +85,9 @@ export interface RetornoCreate {
 
 // ── Encaminhamento ───────────────────────────────────────────────────────────
 
+export type PrioridadeEncaminhamento = 'BAIXA' | 'NORMAL' | 'ALTA' | 'URGENTE';
+export type TipoOrigemEncaminhamento = 'TRIAGEM' | 'IMITANCIOMETRIA' | 'EXAME' | 'QUEIXA' | 'RETORNO' | 'PLANO';
+
 export interface EncaminhamentoResponse {
   id_encaminhamento: number
   id_tenant: number
@@ -94,20 +97,42 @@ export interface EncaminhamentoResponse {
   ds_destino: string
   ds_motivo: string | null
   ds_status: string
+  ds_prioridade: string
+  dt_resolucao: string | null
+  ds_tipo_origem: string | null
+  id_origem: number | null
   fl_ativo: number
   dt_criacao: string
   dt_atualizacao: string
+  historico?: HistoricoEncaminhamentoResponse[]
+}
+
+export interface HistoricoEncaminhamentoResponse {
+  id_historico: number
+  id_encaminhamento: number
+  id_tenant: number
+  id_usuario: number
+  dt_mudanca: string
+  ds_status_anterior: string | null
+  ds_status_novo: string
+  ds_observacao: string | null
 }
 
 export interface EncaminhamentoCreate {
   ds_destino: string
   ds_motivo?: string | null
+  ds_prioridade?: PrioridadeEncaminhamento
+  ds_tipo_origem?: TipoOrigemEncaminhamento
+  id_origem?: number | null
 }
 
 export interface EncaminhamentoUpdate {
   ds_destino?: string
   ds_motivo?: string | null
-  ds_status?: 'PENDENTE' | 'REALIZADO' | 'CANCELADO'
+  ds_status?: 'PENDENTE' | 'AGENDADO' | 'REALIZADO' | 'CANCELADO' | 'RECUSADO'
+  ds_prioridade?: PrioridadeEncaminhamento
+  ds_tipo_origem?: TipoOrigemEncaminhamento
+  id_origem?: number | null
 }
 
 // ── PlanoAcompanhamento ──────────────────────────────────────────────────────
@@ -146,6 +171,8 @@ export type TipoEventoTimeline =
   | 'RETORNO'
   | 'ENCAMINHAMENTO'
   | 'PLANO'
+  | 'TRIAGEM'
+  | 'IMITANCIOMETRIA'
 
 export interface TimelineItem {
   tipo: TipoEventoTimeline
@@ -162,20 +189,52 @@ export interface TimelineCompletaResponse {
 
 // ── Comparação ───────────────────────────────────────────────────────────────
 
-export interface ExameComparacao {
-  id_exame: number
-  id_paciente: number
-  nm_paciente: string | null
-  dt_exame: string
-  ds_tipo: string
-  ds_status: string
-  id_usuario: number
-  resultado_audio: any | null
+export type TipoItemComparacao = 'EXAME' | 'TRIAGEM' | 'IMITANCIOMETRIA';
+
+export interface ItemComparacaoBase {
+  id_referencia: number;
+  tipo: TipoItemComparacao;
+  dt_evento: string;
+  ds_tipo: string;
+  ds_status: string;
+  ds_resumo: string | null;
 }
 
-export interface ComparacaoExamesResponse {
-  exames: ExameComparacao[]
-  avisos: string[]
+export interface ExameComparacao extends ItemComparacaoBase {
+  tipo: 'EXAME';
+  id_exame: number;
+  id_paciente: number;
+  nm_paciente: string | null;
+  id_usuario: number;
+  resultado_audio: any | null;
+}
+
+export interface TriagemComparacao extends ItemComparacaoBase {
+  tipo: 'TRIAGEM';
+  id_triagem: number;
+  id_paciente: number;
+  nm_paciente: string | null;
+  id_usuario: number;
+  ds_tipo_triagem: string | null;
+  ds_resultado_global: string | null;
+  resultado_json: any | null;
+}
+
+export interface ImitanciometriaComparacao extends ItemComparacaoBase {
+  tipo: 'IMITANCIOMETRIA';
+  id_imitanciometria: number;
+  id_paciente: number;
+  nm_paciente: string | null;
+  id_usuario: number;
+  ds_tipo_imitanciometria: string | null;
+  resultado_json: any | null;
+}
+
+export type ItemComparacao = ExameComparacao | TriagemComparacao | ImitanciometriaComparacao;
+
+export interface ComparacaoResponse {
+  items: ItemComparacao[];
+  avisos: string[];
 }
 
 // ── Histórico ────────────────────────────────────────────────────────────────
@@ -239,9 +298,12 @@ export async function buscarTimeline(
 }
 
 // Comparação
-export async function compararExames(idPaciente: number, idExames: number[]): Promise<ComparacaoExamesResponse> {
-  const { data } = await api.get<ComparacaoExamesResponse>(`/pacientes/${idPaciente}/comparacao`, {
-    params: { id_exames: idExames },
+export async function compararItens(
+  idPaciente: number,
+  params: { id_exames?: number[]; id_triagens?: number[]; id_imitanciometrias?: number[] }
+): Promise<ComparacaoResponse> {
+  const { data } = await api.get<ComparacaoResponse>(`/pacientes/${idPaciente}/comparacao`, {
+    params,
   })
   return data
 }
@@ -310,6 +372,11 @@ export async function atualizarEncaminhamento(idEncaminhamento: number, payload:
 
 export async function arquivarEncaminhamento(idEncaminhamento: number): Promise<void> {
   await api.delete(`/pacientes/encaminhamentos/${idEncaminhamento}`)
+}
+
+export async function obterHistoricoEncaminhamento(idEncaminhamento: number): Promise<HistoricoEncaminhamentoResponse[]> {
+  const { data } = await api.get<HistoricoEncaminhamentoResponse[]>(`/pacientes/encaminhamentos/${idEncaminhamento}/historico`)
+  return data
 }
 
 // Planos

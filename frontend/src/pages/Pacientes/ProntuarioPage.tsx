@@ -5,7 +5,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import {
   buscarPacientePorId,
   buscarTimeline,
-  compararExames,
+  compararItens,
   exportarHistorico,
   listarQueixas,
   criarQueixa,
@@ -25,13 +25,17 @@ import {
   arquivarPlano,
   type PacienteResponse,
   type TimelineItem,
-  type ExameComparacao,
+  type ItemComparacao,
   type QueixaResponse,
   type RetornoResponse,
   type EncaminhamentoResponse,
   type PlanoAcompanhamentoResponse,
   type TipoEventoTimeline,
 } from '@/api/pacienteService'
+import triagemService from '@/api/triagemService'
+import imitanciometriaService from '@/api/imitanciometriaService'
+import TriagemList from '@/components/Pacientes/TriagemList'
+import ImitanciometriaList from '@/components/Pacientes/ImitanciometriaList'
 import posthog, { isPostHogConfigured } from '@/posthog'
 
 const { Title, Text, Paragraph } = Typography
@@ -43,6 +47,8 @@ const TIPO_LABELS: Record<TipoEventoTimeline, string> = {
   RETORNO: 'Retorno',
   ENCAMINHAMENTO: 'Encaminhamento',
   PLANO: 'Plano',
+  TRIAGEM: 'Triagem',
+  IMITANCIOMETRIA: 'Imitanciometria',
 }
 
 const TIPO_ICONS: Record<TipoEventoTimeline, React.ReactNode> = {
@@ -52,6 +58,8 @@ const TIPO_ICONS: Record<TipoEventoTimeline, React.ReactNode> = {
   RETORNO: <UserOutlined style={{ color: '#52c41a' }} />,
   ENCAMINHAMENTO: <SendOutlined style={{ color: '#eb2f96' }} />,
   PLANO: <CalendarOutlined style={{ color: '#13c2c2' }} />,
+  TRIAGEM: <CheckOutlined style={{ color: '#52c41a' }} />,
+  IMITANCIOMETRIA: <CheckOutlined style={{ color: '#1890ff' }} />,
 }
 
 const TIPO_TAG_COLORS: Record<TipoEventoTimeline, string> = {
@@ -61,6 +69,8 @@ const TIPO_TAG_COLORS: Record<TipoEventoTimeline, string> = {
   RETORNO: 'green',
   ENCAMINHAMENTO: 'magenta',
   PLANO: 'cyan',
+  TRIAGEM: 'green',
+  IMITANCIOMETRIA: 'blue',
 }
 
 function formatDateTime(dateStr: string) {
@@ -80,9 +90,11 @@ export default function ProntuarioPage() {
   const [loading, setLoading] = useState(true)
   const [activeTab, setActiveTab] = useState<string>('timeline')
   const [comparacaoLoading, setComparacaoLoading] = useState(false)
-  const [comparacaoExames, setComparacaoExames] = useState<ExameComparacao[]>([])
+  const [comparacaoItems, setComparacaoItems] = useState<ItemComparacao[]>([])
   const [comparacaoAvisos, setComparacaoAvisos] = useState<string[]>([])
   const [selectedExames, setSelectedExames] = useState<number[]>([])
+  const [selectedTriagens, setSelectedTriagens] = useState<number[]>([])
+  const [selectedImitanciometrias, setSelectedImitanciometrias] = useState<number[]>([])
 
   // Modais
   const [queixaModalVisible, setQueixaModalVisible] = useState(false)
@@ -127,22 +139,27 @@ export default function ProntuarioPage() {
   if (!id_paciente) return null
 
   const handleCompare = async () => {
-    if (selectedExames.length < 2) {
-      message.warning('Selecione pelo menos 2 exames para comparar.')
+    const totalSelected = selectedExames.length + selectedTriagens.length + selectedImitanciometrias.length
+    if (totalSelected < 2) {
+      message.warning('Selecione pelo menos 2 itens para comparar.')
       return
     }
-    if (selectedExames.length > 5) {
-      message.warning('Máximo de 5 exames para comparação.')
+    if (totalSelected > 10) {
+      message.warning('Máximo de 10 itens para comparação.')
       return
     }
     setComparacaoLoading(true)
     try {
-      const res = await compararExames(parseInt(id_paciente), selectedExames)
-      setComparacaoExames(res.exames)
+      const res = await compararItens(parseInt(id_paciente!), {
+        id_exames: selectedExames.length > 0 ? selectedExames : undefined,
+        id_triagens: selectedTriagens.length > 0 ? selectedTriagens : undefined,
+        id_imitanciometrias: selectedImitanciometrias.length > 0 ? selectedImitanciometrias : undefined,
+      })
+      setComparacaoItems(res.items)
       setComparacaoAvisos(res.avisos)
       setActiveTab('comparacao')
     } catch {
-      notification.error({ message: 'Erro ao comparar exames.' })
+      notification.error({ message: 'Erro ao comparar itens.' })
     } finally {
       setComparacaoLoading(false)
     }
@@ -456,19 +473,27 @@ export default function ProntuarioPage() {
     const examesDoPaciente = timeline
       .filter((t) => t.tipo === 'EXAME')
       .map((t) => ({ id: t.id_referencia, label: t.ds_resumo || `Exame ${t.id_referencia}`, dt: t.dt_evento }))
+    const triagensDoPaciente = timeline
+      .filter((t) => t.tipo === 'TRIAGEM')
+      .map((t) => ({ id: t.id_referencia, label: t.ds_resumo || `Triagem ${t.id_referencia}`, dt: t.dt_evento }))
+    const imitanciometriasDoPaciente = timeline
+      .filter((t) => t.tipo === 'IMITANCIOMETRIA')
+      .map((t) => ({ id: t.id_referencia, label: t.ds_resumo || `Imitanciometria ${t.id_referencia}`, dt: t.dt_evento }))
+
+    const totalSelected = selectedExames.length + selectedTriagens.length + selectedImitanciometrias.length
 
     return (
       <div style={{ marginTop: 16 }}>
         <Space style={{ width: '100%', justifyContent: 'space-between', marginBottom: 16, flexWrap: 'wrap' }}>
-          <Title level={4} style={{ margin: 0 }}>Selecionar exames para comparar</Title>
+          <Title level={4} style={{ margin: 0 }}>Selecionar itens para comparar</Title>
           <Button
             type="primary"
             icon={<EyeOutlined />}
             onClick={handleCompare}
             loading={comparacaoLoading}
-            disabled={selectedExames.length < 2 || selectedExames.length > 5}
+            disabled={totalSelected < 2 || totalSelected > 10}
           >
-            Comparar ({selectedExames.length}/5)
+            Comparar ({totalSelected}/10)
           </Button>
         </Space>
 
@@ -506,27 +531,81 @@ export default function ProntuarioPage() {
           </Space>
         </div>
 
-        {comparacaoExames.length > 0 && (
+        {triagensDoPaciente.length > 0 && (
+          <div style={{ marginBottom: 24 }}>
+            <p style={{ marginBottom: 8, fontWeight: 500 }}>Triagens auditivas disponíveis:</p>
+            <Space wrap size={8}>
+              {triagensDoPaciente.map((tr) => (
+                <Tag
+                  key={tr.id}
+                  color="green"
+                  style={{ cursor: 'pointer', border: selectedTriagens.includes(tr.id) ? '2px solid #52c41a' : undefined }}
+                  onClick={() =>
+                    setSelectedTriagens(checked => checked.includes(tr.id) ? checked.filter(id => id !== tr.id) : [...checked, tr.id])
+                  }
+                >
+                  <Space>
+                    {tr.label} ({formatDateTime(tr.dt)})
+                    {selectedTriagens.includes(tr.id) && <CheckOutlined style={{ color: '#52c41a' }} />}
+                  </Space>
+                </Tag>
+              ))}
+            </Space>
+          </div>
+        )}
+
+        {imitanciometriasDoPaciente.length > 0 && (
+          <div style={{ marginBottom: 24 }}>
+            <p style={{ marginBottom: 8, fontWeight: 500 }}>Imitanciometrias disponíveis:</p>
+            <Space wrap size={8}>
+              {imitanciometriasDoPaciente.map((im) => (
+                <Tag
+                  key={im.id}
+                  color="cyan"
+                  style={{ cursor: 'pointer', border: selectedImitanciometrias.includes(im.id) ? '2px solid #13c2c2' : undefined }}
+                  onClick={() =>
+                    setSelectedImitanciometrias(checked => checked.includes(im.id) ? checked.filter(id => id !== im.id) : [...checked, im.id])
+                  }
+                >
+                  <Space>
+                    {im.label} ({formatDateTime(im.dt)})
+                    {selectedImitanciometrias.includes(im.id) && <CheckOutlined style={{ color: '#13c2c2' }} />}
+                  </Space>
+                </Tag>
+              ))}
+            </Space>
+          </div>
+        )}
+
+        {comparacaoItems.length > 0 && (
           <Divider style={{ marginBottom: 16 }} orientation="left">Resultado da Comparação</Divider>
         )}
 
-        {comparacaoExames.map((exame) => (
-          <Card key={exame.id_exame} style={{ marginBottom: 16 }}>
+        {comparacaoItems.map((item) => (
+          <Card key={`${item.tipo}-${item.id_referencia}`} style={{ marginBottom: 16 }}>
             <Title level={5} style={{ marginBottom: 12 }}>
-              {exame.ds_tipo} - {formatDateTime(exame.dt_exame)}
+              {item.ds_tipo} - {formatDateTime(item.dt_evento)}
             </Title>
-            {exame.resultado_audio ? (
+            {item.tipo === 'EXAME' && item.resultado_audio ? (
               <div style={{ background: '#f5f5f5', padding: 16, borderRadius: 8, fontFamily: 'monospace', fontSize: 12 }}>
-                <pre>{JSON.stringify(exame.resultado_audio, null, 2)}</pre>
+                <pre>{JSON.stringify(item.resultado_audio, null, 2)}</pre>
+              </div>
+            ) : item.tipo === 'TRIAGEM' && item.resultado_json ? (
+              <div style={{ background: '#f5f5f5', padding: 16, borderRadius: 8, fontFamily: 'monospace', fontSize: 12 }}>
+                <pre>{JSON.stringify(item.resultado_json, null, 2)}</pre>
+              </div>
+            ) : item.tipo === 'IMITANCIOMETRIA' && item.resultado_json ? (
+              <div style={{ background: '#f5f5f5', padding: 16, borderRadius: 8, fontFamily: 'monospace', fontSize: 12 }}>
+                <pre>{JSON.stringify(item.resultado_json, null, 2)}</pre>
               </div>
             ) : (
-              <Text type="secondary">Sem resultado de áudio disponível.</Text>
+              <Text type="secondary">Sem resultado detalhado disponível.</Text>
             )}
           </Card>
         ))}
 
-        {comparacaoExames.length === 0 && selectedExames.length === 0 && (
-          <Empty description="Selecione exames acima e clique em Comparar" />
+        {comparacaoItems.length === 0 && selectedExames.length === 0 && selectedTriagens.length === 0 && selectedImitanciometrias.length === 0 && (
+          <Empty description="Selecione itens acima e clique em Comparar" />
         )}
       </div>
     )
@@ -859,6 +938,12 @@ export default function ProntuarioPage() {
         </Tabs.TabPane>
         <Tabs.TabPane tab="Comparação de Exames" key="comparacao">
           {renderComparacaoTab()}
+        </Tabs.TabPane>
+        <Tabs.TabPane tab="Triagem Auditiva" key="triagem">
+          <TriagemList idPaciente={parseInt(id_paciente!)} onRefresh={loadData} triagemService={triagemService} />
+        </Tabs.TabPane>
+        <Tabs.TabPane tab="Imitanciometria" key="imitanciometria">
+          <ImitanciometriaList idPaciente={parseInt(id_paciente!)} onRefresh={loadData} imitanciometriaService={imitanciometriaService} />
         </Tabs.TabPane>
         <Tabs.TabPane tab="Queixas" key="queixas">
           {renderQueixasTab()}

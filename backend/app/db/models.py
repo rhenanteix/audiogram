@@ -13,6 +13,8 @@ class TipoEventoTimeline(str, enum.Enum):
     RETORNO = "RETORNO"
     ENCAMINHAMENTO = "ENCAMINHAMENTO"
     PLANO = "PLANO"
+    TRIAGEM = "TRIAGEM"
+    IMITANCIOMETRIA = "IMITANCIOMETRIA"
 
 
 class Tenant(Base):
@@ -292,6 +294,8 @@ class Paciente(Base):
     retornos = relationship("Retorno", back_populates="paciente")
     encaminhamentos = relationship("Encaminhamento", back_populates="paciente")
     planos = relationship("PlanoAcompanhamento", back_populates="paciente")
+    triagens = relationship("TriagemAuditiva", back_populates="paciente")
+    imitanciometrias = relationship("Imitanciometria", back_populates="paciente")
     timeline_eventos = relationship("TimelineEvento", back_populates="paciente")
 
     def __repr__(self):
@@ -357,18 +361,24 @@ class Encaminhamento(Base):
     dt_encaminhamento = Column("dt_encaminhamento", DateTime(timezone=True), server_default=func.now(), nullable=False)
     ds_destino = Column("ds_destino", String(200), nullable=False)  # Para onde/para quem
     ds_motivo = Column("ds_motivo", Text, nullable=True)
-    ds_status = Column("ds_status", String(20), default="PENDENTE", nullable=False)  # PENDENTE, REALIZADO, CANCELADO
+    ds_status = Column("ds_status", String(20), default="PENDENTE", nullable=False)  # PENDENTE, AGENDADO, REALIZADO, CANCELADO, RECUSADO
+    ds_prioridade = Column("ds_prioridade", String(20), default="NORMAL", nullable=False)  # BAIXA, NORMAL, ALTA, URGENTE
     fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
     dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
     dt_atualizacao = Column("dt_atualizacao", DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    dt_resolucao = Column("dt_resolucao", DateTime(timezone=True), nullable=True)
+    # Origem do encaminhamento (validação de mesmo paciente/tenant)
+    ds_tipo_origem = Column("ds_tipo_origem", String(30), nullable=True)  # TRIAGEM, IMITANCIOMETRIA, EXAME, QUEIXA, RETORNO, PLANO
+    id_origem = Column("id_origem", Integer, nullable=True)  # ID do registro de origem
 
     # Relacionamentos
     tenant = relationship("Tenant")
     paciente = relationship("Paciente", back_populates="encaminhamentos")
     usuario = relationship("User")
+    historico = relationship("HistoricoEncaminhamento", back_populates="encaminhamento", cascade="all, delete-orphan")
 
     def __repr__(self):
-        return f"<Encaminhamento id={self.id_encaminhamento} paciente={self.id_paciente}>"
+        return f"<Encaminhamento id={self.id_encaminhamento} paciente={self.id_paciente} status={self.ds_status}>"
 
 
 class PlanoAcompanhamento(Base):
@@ -394,6 +404,171 @@ class PlanoAcompanhamento(Base):
 
     def __repr__(self):
         return f"<PlanoAcompanhamento id={self.id_plano} paciente={self.id_paciente}>"
+
+
+class TipoTriagem(str, enum.Enum):
+    EMISSOES_OTOACUSTICAS = "EMISSOES_OTOACUSTICAS"
+    REFLEXO_COCLEO_PALPEBRAL = "REFLEXO_COCLEO_PALPEBRAL"
+    COMPORTAMENTO_AUDITIVO_INFANTIL = "COMPORTAMENTO_AUDITIVO_INFANTIL"
+    REPETICAO_PALAVRAS = "REPETICAO_PALAVRAS"
+    TRIAGEM_CLINICA_MANUAL = "TRIAGEM_CLINICA_MANUAL"
+    OUTRO = "OUTRO"
+
+
+class StatusTriagem(str, enum.Enum):
+    RASCUNHO = "RASCUNHO"
+    FINALIZADA = "FINALIZADA"
+    CORRIGIDA = "CORRIGIDA"
+    ARQUIVADA = "ARQUIVADA"
+
+
+class TriagemAuditiva(Base):
+    """Triagem auditiva do paciente."""
+    __tablename__ = "audiogram_triagens_auditivas"
+
+    id_triagem = Column("id_triagem", Integer, primary_key=True, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_paciente = Column("id_paciente", Integer, ForeignKey("audiogram_pacientes.id_paciente"), nullable=False, index=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False)
+    dt_triagem = Column("dt_triagem", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    ds_tipo = Column("ds_tipo", SQLEnum(TipoTriagem), nullable=False)  # tipo de triagem
+    ds_motivo = Column("ds_motivo", String(500), nullable=True)  # motivo/contexto
+    ds_procedimento = Column("ds_procedimento", String(200), nullable=True)  # método/procedimento utilizado
+    id_equipamento = Column("id_equipamento", Integer, nullable=True)  # equipamento utilizado
+    ds_resultado = Column("ds_resultado", Text, nullable=True)  # resultados registrados
+    ds_resultado_global = Column("ds_resultado_global", String(100), nullable=True)  # resultado global escolhido pelo profissional
+    ds_observacoes = Column("ds_observacoes", Text, nullable=True)
+    ds_status = Column("ds_status", SQLEnum(StatusTriagem), default=StatusTriagem.RASCUNHO, nullable=False)
+    fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    dt_atualizacao = Column("dt_atualizacao", DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Referências opcionais
+    id_exame_relacionado = Column("id_exame_relacionado", Integer, ForeignKey("audiogram_exames.id_exame"), nullable=True)
+    id_encaminhamento_gerado = Column("id_encaminhamento_gerado", Integer, ForeignKey("audiogram_encaminhamentos.id_encaminhamento"), nullable=True)
+    # Correção
+    id_triagem_original = Column("id_triagem_original", Integer, ForeignKey("audiogram_triagens_auditivas.id_triagem"), nullable=True)
+    ds_motivo_correcao = Column("ds_motivo_correcao", Text, nullable=True)
+
+    # Relacionamentos
+    tenant = relationship("Tenant")
+    paciente = relationship("Paciente", back_populates="triagens")
+    usuario = relationship("User")
+    exame_relacionado = relationship("Exame", foreign_keys=[id_exame_relacionado])
+    encaminhamento_gerado = relationship("Encaminhamento", foreign_keys=[id_encaminhamento_gerado])
+    triagem_original = relationship("TriagemAuditiva", remote_side=[id_triagem], foreign_keys=[id_triagem_original])
+
+    def __repr__(self):
+        return f"<TriagemAuditiva id={self.id_triagem} paciente={self.id_paciente} tipo={self.ds_tipo} status={self.ds_status}>"
+
+
+class TipoImitanciometria(str, enum.Enum):
+    TIMPANOMETRIA = "TIMPANOMETRIA"
+    REFLEXOS_ACUSTICOS = "REFLEXOS_ACUSTICOS"
+
+
+class EstadoMedida(str, enum.Enum):
+    REALIZADO = "REALIZADO"
+    NAO_REALIZADO = "NAO_REALIZADO"
+    IMPEDIDO = "IMPEDIDO"
+    INCOMPATIVEL = "INCOMPATIVEL"
+    NAO_MENSURAVEL = "NAO_MENSURAVEL"
+    AUSENTE = "AUSENTE"
+
+
+class Lateralidade(str, enum.Enum):
+    OD = "OD"
+    OE = "OE"
+
+
+class Imitanciometria(Base):
+    """Imitanciometria (Timpanometria e Reflexos Acústicos) do paciente."""
+    __tablename__ = "audiogram_imitanciometrias"
+
+    id_imitanciometria = Column("id_imitanciometria", Integer, primary_key=True, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_paciente = Column("id_paciente", Integer, ForeignKey("audiogram_pacientes.id_paciente"), nullable=False, index=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False)
+    dt_imitanciometria = Column("dt_imitanciometria", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    id_equipamento = Column("id_equipamento", Integer, nullable=True)
+    ds_calibracao = Column("ds_calibracao", String(200), nullable=True)  # identificação/observação de calibração
+    ds_tipo = Column("ds_tipo", SQLEnum(TipoImitanciometria), default=TipoImitanciometria.TIMPANOMETRIA, nullable=False)
+    ds_condicao_meato_od = Column("ds_condicao_meato_od", String(100), nullable=True)
+    ds_condicao_meato_oe = Column("ds_condicao_meato_oe", String(100), nullable=True)
+    ds_observacoes = Column("ds_observacoes", Text, nullable=True)
+    ds_status = Column("ds_status", String(20), default="RASCUNHO", nullable=False)  # RASCUNHO, FINALIZADA, CORRIGIDA, ARQUIVADA
+    fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    dt_atualizacao = Column("dt_atualizacao", DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+    # Referências opcionais
+    id_triagem_relacionada = Column("id_triagem_relacionada", Integer, ForeignKey("audiogram_triagens_auditivas.id_triagem"), nullable=True)
+    id_exame_relacionado = Column("id_exame_relacionado", Integer, ForeignKey("audiogram_exames.id_exame"), nullable=True)
+    # Correção
+    id_imitanciometria_original = Column("id_imitanciometria_original", Integer, ForeignKey("audiogram_imitanciometrias.id_imitanciometria"), nullable=True)
+    ds_motivo_correcao = Column("ds_motivo_correcao", Text, nullable=True)
+
+    # Relacionamentos
+    tenant = relationship("Tenant")
+    paciente = relationship("Paciente", back_populates="imitanciometrias")
+    usuario = relationship("User")
+    triagem_relacionada = relationship("TriagemAuditiva", foreign_keys=[id_triagem_relacionada])
+    exame_relacionado = relationship("Exame", foreign_keys=[id_exame_relacionado])
+    imitanciometria_original = relationship("Imitanciometria", remote_side=[id_imitanciometria], foreign_keys=[id_imitanciometria_original])
+    medidas = relationship("ImitanciometriaMedida", back_populates="imitanciometria", cascade="all, delete-orphan")
+
+    def __repr__(self):
+        return f"<Imitanciometria id={self.id_imitanciometria} paciente={self.id_paciente} tipo={self.ds_tipo} status={self.ds_status}>"
+
+
+class ImitanciometriaMedida(Base):
+    """Medida individual de imitanciometria (por lateralidade, frequência, tipo)."""
+    __tablename__ = "audiogram_imitanciometria_medidas"
+
+    id_medida = Column("id_medida", Integer, primary_key=True, index=True)
+    id_imitanciometria = Column("id_imitanciometria", Integer, ForeignKey("audiogram_imitanciometrias.id_imitanciometria"), nullable=False, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    ds_tipo_avaliacao = Column("ds_tipo_avaliacao", SQLEnum(TipoImitanciometria), nullable=False)  # TIMPANOMETRIA ou REFLEXOS_ACUSTICOS
+    ds_lateralidade = Column("ds_lateralidade", SQLEnum(Lateralidade), nullable=False)  # OD ou OE
+    # Timpanometria
+    nr_pressao_pico = Column("nr_pressao_pico", Numeric(6, 1), nullable=True)  # daPa
+    nr_compliance = Column("nr_compliance", Numeric(6, 2), nullable=True)  # ml ou mmho
+    nr_volume_equivalente = Column("nr_volume_equivalente", Numeric(6, 2), nullable=True)  # ml
+    nr_gradiente = Column("nr_gradiente", Numeric(6, 1), nullable=True)  # daPa
+    ds_classificacao_curva = Column("ds_classificacao_curva", String(50), nullable=True)  # A, As, Ad, B, C - registrada pelo profissional
+    # Reflexos Acústicos
+    nr_frequencia = Column("nr_frequencia", Integer, nullable=True)  # Hz (500, 1000, 2000, 4000)
+    nr_nivel_db = Column("nr_nivel_db", Integer, nullable=True)  # dB HL
+    ds_tipo_reflexo = Column("ds_tipo_reflexo", String(20), nullable=True)  # IPSILATERAL ou CONTRALATERAL
+    ds_estado = Column("ds_estado", SQLEnum(EstadoMedida), default=EstadoMedida.NAO_REALIZADO, nullable=False)
+    ds_observacoes = Column("ds_observacoes", Text, nullable=True)
+
+    # Relacionamentos
+    imitanciometria = relationship("Imitanciometria", back_populates="medidas")
+    tenant = relationship("Tenant")
+
+    def __repr__(self):
+        return f"<ImitanciometriaMedida id={self.id_medida} imit={self.id_imitanciometria} lateralidade={self.ds_lateralidade} tipo={self.ds_tipo_avaliacao}>"
+
+
+class HistoricoEncaminhamento(Base):
+    """Histórico de mudanças de status do encaminhamento."""
+    __tablename__ = "audiogram_encaminhamento_historico"
+
+    id_historico = Column("id_historico", Integer, primary_key=True, index=True)
+    id_encaminhamento = Column("id_encaminhamento", Integer, ForeignKey("audiogram_encaminhamentos.id_encaminhamento"), nullable=False, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False)
+    dt_mudanca = Column("dt_mudanca", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    ds_status_anterior = Column("ds_status_anterior", String(20), nullable=True)
+    ds_status_novo = Column("ds_status_novo", String(20), nullable=False)
+    ds_observacao = Column("ds_observacao", Text, nullable=True)
+
+    # Relacionamentos
+    encaminhamento = relationship("Encaminhamento")
+    tenant = relationship("Tenant")
+    usuario = relationship("User")
+
+    def __repr__(self):
+        return f"<HistoricoEncaminhamento id={self.id_historico} encaminhamento={self.id_encaminhamento} {self.ds_status_anterior}->{self.ds_status_novo}>"
 
 
 class TimelineEvento(Base):

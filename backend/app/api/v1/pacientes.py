@@ -21,14 +21,16 @@ from app.schemas.paciente import (
     EncaminhamentoCreate,
     EncaminhamentoUpdate,
     EncaminhamentoResponse,
+    HistoricoEncaminhamentoResponse,
     PlanoAcompanhamentoCreate,
     PlanoAcompanhamentoUpdate,
     PlanoAcompanhamentoResponse,
     TimelineEventoResponse,
     TimelineCompletaResponse,
-    ComparacaoExamesResponse,
+    ComparacaoResponse,
     HistoricoPacienteResponse,
-    ExameComparacao,
+    PrioridadeEncaminhamento,
+    TipoOrigemEncaminhamento,
 )
 from app.pdf.audiometria import gerar_pdf_audiometria
 from app.core.licensing import has_feature
@@ -163,12 +165,14 @@ def buscar_timeline(
     return {"items": items}
 
 
-# ── Comparação de Exames ──────────────────────────────────────────────────────
+# ── Comparação Longitudinal ─────────────────────────────────────────────────────
 
-@router.get("/{id_paciente}/comparacao", response_model=ComparacaoExamesResponse)
-def comparar_exames(
+@router.get("/{id_paciente}/comparacao", response_model=ComparacaoResponse)
+def comparar_itens(
     id_paciente: int,
-    id_exames: List[int] = Query(..., description="IDs dos exames a comparar (mínimo 2, máximo 5)"),
+    id_exames: Optional[List[int]] = Query(None, description="IDs dos exames a comparar"),
+    id_triagens: Optional[List[int]] = Query(None, description="IDs das triagens a comparar"),
+    id_imitanciometrias: Optional[List[int]] = Query(None, description="IDs das imitanciometrias a comparar"),
     current_user: User = Depends(get_current_user),
     current_tenant: Tenant = Depends(get_current_tenant),
     db: Session = Depends(get_db),
@@ -179,43 +183,122 @@ def comparar_exames(
     if paciente.id_tenant != current_tenant.id_tenant:
         raise HTTPException(status_code=403, detail="Paciente não pertence a este tenant.")
 
-    if len(id_exames) < 2:
-        raise HTTPException(status_code=400, detail="Informe pelo menos 2 exames para comparação.")
-    if len(id_exames) > 5:
-        raise HTTPException(status_code=400, detail="Máximo de 5 exames para comparação.")
+    # Coletar todos os IDs
+    todos_ids = (id_exames or []) + (id_triagens or []) + (id_imitanciometrias or [])
+    if len(todos_ids) < 2:
+        raise HTTPException(status_code=400, detail="Informe pelo menos 2 itens para comparação.")
+    if len(todos_ids) > 10:
+        raise HTTPException(status_code=400, detail="Máximo de 10 itens para comparação.")
 
-    exames = []
-    for id_exame in id_exames:
-        from app.db.repositories.exame import get_exame_por_id
-        exame = get_exame_por_id(db, id_exame)
-        if not exame:
-            raise HTTPException(status_code=404, detail=f"Exame {id_exame} não encontrado.")
-        if exame.id_paciente != id_paciente:
-            raise HTTPException(status_code=400, detail=f"Exame {id_exame} não pertence a este paciente.")
-        if exame.id_tenant != current_tenant.id_tenant:
-            raise HTTPException(status_code=403, detail=f"Exame {id_exame} não pertence a este tenant.")
-        exames.append(exame)
-
-    # Verificar compatibilidade para comparação
-    avisos = _verificar_compatibilidade_exames(exames)
-
-    return {"exames": exames, "avisos": avisos}
-
-
-def _verificar_compatibilidade_exames(exames: List) -> List[str]:
+    items = []
     avisos = []
-    if len(exames) < 2:
+
+    # Buscar exames
+    if id_exames:
+        from app.db.repositories.exame import get_exame_por_id
+        for id_exame in id_exames:
+            exame = get_exame_por_id(db, id_exame)
+            if not exame:
+                raise HTTPException(status_code=404, detail=f"Exame {id_exame} não encontrado.")
+            if exame.id_paciente != id_paciente:
+                raise HTTPException(status_code=400, detail=f"Exame {id_exame} não pertence a este paciente.")
+            if exame.id_tenant != current_tenant.id_tenant:
+                raise HTTPException(status_code=403, detail=f"Exame {id_exame} não pertence a este tenant.")
+            items.append({
+                "id_referencia": exame.id_exame,
+                "tipo": "EXAME",
+                "dt_evento": exame.dt_exame,
+                "ds_tipo": exame.ds_tipo,
+                "ds_status": exame.ds_status,
+                "ds_resumo": f"Exame: {exame.ds_tipo} - {exame.ds_status}",
+                "id_exame": exame.id_exame,
+                "id_paciente": exame.id_paciente,
+                "nm_paciente": paciente.nm_paciente,
+                "id_usuario": exame.id_usuario,
+                "resultado_audio": exame.resultado_audio,
+            })
+
+    # Buscar triagens
+    if id_triagens:
+        from app.db.models import TriagemAuditiva
+        for id_triagem in id_triagens:
+            triagem = db.query(TriagemAuditiva).filter(TriagemAuditiva.id_triagem == id_triagem).first()
+            if not triagem:
+                raise HTTPException(status_code=404, detail=f"Triagem {id_triagem} não encontrada.")
+            if triagem.id_paciente != id_paciente:
+                raise HTTPException(status_code=400, detail=f"Triagem {id_triagem} não pertence a este paciente.")
+            if triagem.id_tenant != current_tenant.id_tenant:
+                raise HTTPException(status_code=403, detail=f"Triagem {id_triagem} não pertence a este tenant.")
+            items.append({
+                "id_referencia": triagem.id_triagem,
+                "tipo": "TRIAGEM",
+                "dt_evento": triagem.dt_triagem,
+                "ds_tipo": triagem.ds_tipo.value if hasattr(triagem.ds_tipo, 'value') else str(triagem.ds_tipo),
+                "ds_status": triagem.ds_status.value if hasattr(triagem.ds_status, 'value') else str(triagem.ds_status),
+                "ds_resumo": f"Triagem: {triagem.ds_tipo.value if hasattr(triagem.ds_tipo, 'value') else str(triagem.ds_tipo)} - {triagem.ds_resultado_global or triagem.ds_status.value if hasattr(triagem.ds_status, 'value') else str(triagem.ds_status)}",
+                "id_triagem": triagem.id_triagem,
+                "id_paciente": triagem.id_paciente,
+                "nm_paciente": paciente.nm_paciente,
+                "id_usuario": triagem.id_usuario,
+                "ds_tipo_triagem": triagem.ds_tipo.value if hasattr(triagem.ds_tipo, 'value') else str(triagem.ds_tipo),
+                "ds_resultado_global": triagem.ds_resultado_global,
+                "resultado_json": triagem.resultado_json,
+            })
+
+    # Buscar imitanciometrias
+    if id_imitanciometrias:
+        from app.db.models import Imitanciometria
+        for id_imit in id_imitanciometrias:
+            imit = db.query(Imitanciometria).filter(Imitanciometria.id_imitanciometria == id_imit).first()
+            if not imit:
+                raise HTTPException(status_code=404, detail=f"Imitanciometria {id_imit} não encontrada.")
+            if imit.id_paciente != id_paciente:
+                raise HTTPException(status_code=400, detail=f"Imitanciometria {id_imit} não pertence a este paciente.")
+            if imit.id_tenant != current_tenant.id_tenant:
+                raise HTTPException(status_code=403, detail=f"Imitanciometria {id_imit} não pertence a este tenant.")
+            items.append({
+                "id_referencia": imit.id_imitanciometria,
+                "tipo": "IMITANCIOMETRIA",
+                "dt_evento": imit.dt_imitanciometria,
+                "ds_tipo": imit.ds_tipo.value if hasattr(imit.ds_tipo, 'value') else str(imit.ds_tipo),
+                "ds_status": imit.ds_status,
+                "ds_resumo": f"Imitanciometria: {imit.ds_tipo.value if hasattr(imit.ds_tipo, 'value') else str(imit.ds_tipo)} - {imit.ds_status}",
+                "id_imitanciometria": imit.id_imitanciometria,
+                "id_paciente": imit.id_paciente,
+                "nm_paciente": paciente.nm_paciente,
+                "id_usuario": imit.id_usuario,
+                "ds_tipo_imitanciometria": imit.ds_tipo.value if hasattr(imit.ds_tipo, 'value') else str(imit.ds_tipo),
+                "resultado_json": None,
+            })
+
+    # Ordenar por data
+    items.sort(key=lambda x: x["dt_evento"])
+
+    # Verificar compatibilidade
+    avisos.extend(_verificar_compatibilidade_itens(items))
+
+    return {"items": items, "avisos": avisos}
+
+
+def _verificar_compatibilidade_itens(items: List[dict]) -> List[str]:
+    avisos = []
+    if len(items) < 2:
         return avisos
 
     # Verificar se são do mesmo tipo
-    tipos = set(e.ds_tipo for e in exames)
+    tipos = set(item["ds_tipo"] for item in items)
     if len(tipos) > 1:
-        avisos.append(f"Exames de tipos diferentes: {', '.join(tipos)}. Comparação pode não ser direta.")
+        avisos.append(f"Itens de tipos diferentes: {', '.join(tipos)}. Comparação pode não ser direta.")
 
     # Verificar se têm resultados
-    sem_resultado = [e.id_exame for e in exames if not e.resultado_audio]
+    sem_resultado = []
+    for item in items:
+        if item["tipo"] == "EXAME" and not item.get("resultado_audio"):
+            sem_resultado.append(item["id_referencia"])
+        elif item["tipo"] == "TRIAGEM" and not item.get("resultado_json"):
+            sem_resultado.append(item["id_referencia"])
     if sem_resultado:
-        avisos.append(f"Exames sem resultado de áudio: {', '.join(map(str, sem_resultado))}")
+        avisos.append(f"Itens sem resultado detalhado: {', '.join(map(str, sem_resultado))}")
 
     return avisos
 
@@ -408,7 +491,13 @@ def criar_encaminhamento(
     if paciente.id_tenant != current_tenant.id_tenant:
         raise HTTPException(status_code=403, detail="Paciente não pertence a este tenant.")
 
-    encaminhamento = repo.criar_encaminhamento(db, id_paciente, current_user.id_usuario, current_tenant.id_tenant, payload.ds_destino, payload.ds_motivo)
+    encaminhamento = repo.criar_encaminhamento(
+        db, id_paciente, current_user.id_usuario, current_tenant.id_tenant,
+        payload.ds_destino, payload.ds_motivo,
+        payload.ds_prioridade.value if payload.ds_prioridade else "NORMAL",
+        payload.ds_tipo_origem.value if payload.ds_tipo_origem else None,
+        payload.id_origem
+    )
     return encaminhamento
 
 
@@ -440,7 +529,16 @@ def atualizar_encaminhamento(
         raise HTTPException(status_code=404, detail="Encaminhamento não encontrado.")
     if encaminhamento.id_tenant != current_tenant.id_tenant:
         raise HTTPException(status_code=403, detail="Encaminhamento não pertence a este tenant.")
-    return repo.atualizar_encaminhamento(db, encaminhamento, payload.ds_destino, payload.ds_motivo, payload.ds_status.value if payload.ds_status else None)
+    return repo.atualizar_encaminhamento(
+        db, encaminhamento,
+        payload.ds_destino,
+        payload.ds_motivo,
+        payload.ds_status.value if payload.ds_status else None,
+        payload.ds_prioridade.value if payload.ds_prioridade else None,
+        payload.ds_tipo_origem.value if payload.ds_tipo_origem else None,
+        payload.id_origem,
+        current_user.id_usuario
+    )
 
 
 @router.delete("/encaminhamentos/{id_encaminhamento}", status_code=status.HTTP_204_NO_CONTENT)
@@ -456,6 +554,29 @@ def arquivar_encaminhamento(
     if encaminhamento.id_tenant != current_tenant.id_tenant:
         raise HTTPException(status_code=403, detail="Encaminhamento não pertence a este tenant.")
     repo.arquivar_encaminhamento(db, encaminhamento)
+
+
+@router.get("/encaminhamentos/{id_encaminhamento}/historico", response_model=List[HistoricoEncaminhamentoResponse])
+def obter_historico_encaminhamento(
+    id_encaminhamento: int,
+    current_user: User = Depends(get_current_user),
+    current_tenant: Tenant = Depends(get_current_tenant),
+    db: Session = Depends(get_db),
+):
+    """Obtém o histórico de mudanças de status de um encaminhamento."""
+    encaminhamento = repo.get_encaminhamento_por_id(db, id_encaminhamento)
+    if not encaminhamento:
+        raise HTTPException(status_code=404, detail="Encaminhamento não encontrado.")
+    if encaminhamento.id_tenant != current_tenant.id_tenant:
+        raise HTTPException(status_code=403, detail="Encaminhamento não pertence a este tenant.")
+    
+    from app.db.models import HistoricoEncaminhamento
+    historico = db.query(HistoricoEncaminhamento).filter(
+        HistoricoEncaminhamento.id_encaminhamento == id_encaminhamento,
+        HistoricoEncaminhamento.id_tenant == current_tenant.id_tenant,
+    ).order_by(HistoricoEncaminhamento.dt_mudanca.desc()).all()
+    
+    return historico
 
 
 # ── Planos de Acompanhamento ──────────────────────────────────────────────────

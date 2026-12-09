@@ -4,7 +4,7 @@ from typing import Optional, List
 from sqlalchemy.orm import Session
 from sqlalchemy import func, or_
 
-from app.db.models import Paciente, Queixa, Retorno, Encaminhamento, PlanoAcompanhamento, TimelineEvento, TipoEventoTimeline, Exame, Laudo, User
+from app.db.models import Paciente, Queixa, Retorno, Encaminhamento, PlanoAcompanhamento, TimelineEvento, TipoEventoTimeline, Exame, Laudo, User, HistoricoEncaminhamento, TriagemAuditiva, Imitanciometria
 
 
 # ── Helpers ────────────────────────────────────────────────────────────────────
@@ -54,15 +54,19 @@ def buscar_pacientes(
     items = []
     for p in pacientes:
         # Contar exames do paciente
-        nr_exames = db.query(Exame).filter(Exame.id_paciente == p.id_paciente, Exame.fl_ativo == 1).count()
+        nr_exames = db.query(Exame).filter(Exame.id_paciente == p.id_paciente, Exame.ds_status != "ARQUIVADO").count()
         items.append({
             "id_paciente": p.id_paciente,
+            "id_tenant": p.id_tenant,
             "nm_paciente": p.nm_paciente,
             "dt_nascimento": p.dt_nascimento,
             "ds_sexo": p.ds_sexo,
             "ds_documento": p.ds_documento,
             "ds_email": p.ds_email,
             "ds_telefone": p.ds_telefone,
+            "ds_endereco": p.ds_endereco,
+            "ds_observacoes": p.ds_observacoes,
+            "fl_ativo": p.fl_ativo,
             "nr_exames": nr_exames,
             "dt_criacao": p.dt_criacao,
         })
@@ -269,6 +273,9 @@ def criar_encaminhamento(
     id_tenant: int,
     ds_destino: str,
     ds_motivo: Optional[str] = None,
+    ds_prioridade: str = "NORMAL",
+    ds_tipo_origem: Optional[str] = None,
+    id_origem: Optional[int] = None,
 ) -> Encaminhamento:
     encaminhamento = Encaminhamento(
         id_tenant=id_tenant,
@@ -277,10 +284,24 @@ def criar_encaminhamento(
         ds_destino=ds_destino.strip(),
         ds_motivo=ds_motivo.strip() if ds_motivo else None,
         ds_status="PENDENTE",
+        ds_prioridade=ds_prioridade,
+        ds_tipo_origem=ds_tipo_origem,
+        id_origem=id_origem,
         fl_ativo=1,
     )
     db.add(encaminhamento)
     db.flush()
+
+    # Criar entrada no histórico
+    historico = HistoricoEncaminhamento(
+        id_encaminhamento=encaminhamento.id_encaminhamento,
+        id_tenant=id_tenant,
+        id_usuario=id_usuario,
+        ds_status_anterior=None,
+        ds_status_novo="PENDENTE",
+        ds_observacao="Encaminhamento criado",
+    )
+    db.add(historico)
 
     _criar_timeline_evento(db, id_paciente, id_usuario, id_tenant, TipoEventoTimeline.ENCAMINHAMENTO, encaminhamento.id_encaminhamento,
                            f"Encaminhamento para: {ds_destino}")
@@ -296,13 +317,38 @@ def atualizar_encaminhamento(
     ds_destino: Optional[str] = None,
     ds_motivo: Optional[str] = None,
     ds_status: Optional[str] = None,
+    ds_prioridade: Optional[str] = None,
+    ds_tipo_origem: Optional[str] = None,
+    id_origem: Optional[int] = None,
+    id_usuario: Optional[int] = None,
 ) -> Encaminhamento:
+    # Registrar mudança de status no histórico
+    if ds_status is not None and ds_status != encaminhamento.ds_status:
+        historico = HistoricoEncaminhamento(
+            id_encaminhamento=encaminhamento.id_encaminhamento,
+            id_tenant=encaminhamento.id_tenant,
+            id_usuario=id_usuario or encaminhamento.id_usuario,
+            ds_status_anterior=encaminhamento.ds_status,
+            ds_status_novo=ds_status,
+            ds_observacao=f"Status alterado de {encaminhamento.ds_status} para {ds_status}",
+        )
+        db.add(historico)
+        # Se status for REALIZADO ou CANCELADO, definir dt_resolucao
+        if ds_status in ("REALIZADO", "CANCELADO", "RECUSADO"):
+            encaminhamento.dt_resolucao = datetime.utcnow()
+
     if ds_destino is not None:
         encaminhamento.ds_destino = ds_destino.strip()
     if ds_motivo is not None:
         encaminhamento.ds_motivo = ds_motivo.strip()
     if ds_status is not None:
         encaminhamento.ds_status = ds_status
+    if ds_prioridade is not None:
+        encaminhamento.ds_prioridade = ds_prioridade
+    if ds_tipo_origem is not None:
+        encaminhamento.ds_tipo_origem = ds_tipo_origem
+    if id_origem is not None:
+        encaminhamento.id_origem = id_origem
     encaminhamento.dt_atualizacao = datetime.utcnow()
     db.commit()
     db.refresh(encaminhamento)
@@ -431,7 +477,7 @@ def _criar_timeline_evento(
 # ── Helpers para Timeline composta ───────────────────────────────────────────
 
 def montar_timeline_completa(db: Session, id_paciente: int, id_tenant: int) -> List[dict]:
-    """Monta a timeline completa combinando exames, laudos, queixas, retornos, encaminhamentos e planos."""
+    """Monta a timeline completa combinando exames, laudos, queixas, retornos, encaminhamentos, planos, triagens e imitanciometrias."""
     timeline = []
 
     # Exames
@@ -496,6 +542,38 @@ def montar_timeline_completa(db: Session, id_paciente: int, id_tenant: int) -> L
             "ds_resumo": f"Plano: {p.ds_plano[:100]} ({p.ds_status})",
             "ds_detalhes": p.ds_plano,
             "id_usuario": p.id_usuario,
+        })
+
+    # Triagens Auditivas
+    triagens = db.query(TriagemAuditiva).filter(
+        TriagemAuditiva.id_paciente == id_paciente,
+        TriagemAuditiva.id_tenant == id_tenant,
+        TriagemAuditiva.fl_ativo == 1,
+    ).order_by(TriagemAuditiva.dt_triagem.desc()).all()
+    for t in triagens:
+        timeline.append({
+            "tipo": "TRIAGEM",
+            "id_referencia": t.id_triagem,
+            "dt_evento": t.dt_triagem,
+            "ds_resumo": f"Triagem: {t.ds_tipo.value} - {t.ds_resultado_global or t.ds_status.value}",
+            "ds_detalhes": f"Tipo: {t.ds_tipo.value}. Resultado: {t.ds_resultado_global or 'N/A'}. Observações: {t.ds_observacoes or 'N/A'}",
+            "id_usuario": t.id_usuario,
+        })
+
+    # Imitanciometrias
+    imitanciometrias = db.query(Imitanciometria).filter(
+        Imitanciometria.id_paciente == id_paciente,
+        Imitanciometria.id_tenant == id_tenant,
+        Imitanciometria.fl_ativo == 1,
+    ).order_by(Imitanciometria.dt_imitanciometria.desc()).all()
+    for i in imitanciometrias:
+        timeline.append({
+            "tipo": "IMITANCIOMETRIA",
+            "id_referencia": i.id_imitanciometria,
+            "dt_evento": i.dt_imitanciometria,
+            "ds_resumo": f"Imitanciometria: {i.ds_tipo.value} - {i.ds_status}",
+            "ds_detalhes": f"Tipo: {i.ds_tipo.value}. Cond. Meato OD: {i.ds_condicao_meato_od or 'N/A'}. Cond. Meato OE: {i.ds_condicao_meato_oe or 'N/A'}. Observações: {i.ds_observacoes or 'N/A'}",
+            "id_usuario": i.id_usuario,
         })
 
     # Ordenar por data desc
