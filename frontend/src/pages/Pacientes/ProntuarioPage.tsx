@@ -147,10 +147,11 @@ export default function ProntuarioPage() {
 
   const handleEditarPaciente = () => {
     if (!paciente) return
+    const dtNascimento = paciente.dt_nascimento ? new Date(paciente.dt_nascimento) : undefined
     editarPacienteForm.setFieldsValue({
-      nm_paciente: paciente.nm_paciente,
+      nm_paciente: paciente.nm_paciente || '',
       ds_sexo: paciente.ds_sexo || '',
-      dt_nascimento: paciente.dt_nascimento ? new Date(paciente.dt_nascimento) : null,
+      dt_nascimento: dtNascimento,
       ds_documento: paciente.ds_documento || '',
       ds_email: paciente.ds_email || '',
       ds_telefone: paciente.ds_telefone || '',
@@ -988,7 +989,21 @@ export default function ProntuarioPage() {
         width={600}
         destroyOnClose
       >
-        <Form form={editarPacienteForm} layout="vertical" onFinish={handleSalvarPaciente}>
+        <Form
+          form={editarPacienteForm}
+          layout="vertical"
+          onFinish={handleSalvarPaciente}
+          initialValues={{
+            nm_paciente: '',
+            ds_sexo: '',
+            dt_nascimento: undefined,
+            ds_documento: '',
+            ds_email: '',
+            ds_telefone: '',
+            ds_endereco: '',
+            ds_observacoes: '',
+          }}
+        >
           <Form.Item name="nm_paciente" label="Nome do Paciente *" rules={[{ required: true, message: 'Informe o nome' }]}>
             <Input placeholder="Nome completo" />
           </Form.Item>
