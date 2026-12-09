@@ -11,8 +11,16 @@ from app.schemas.imitanciometria import (
 )
 from app.db.repositories.imitanciometria import ImitanciometriaRepository
 from app.ee.audit import record_audit
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/imitanciometrias", tags=["Imitanciometria"])
+
+
+def _handle_db_error(exc: Exception, operacao: str) -> HTTPException:
+    logger.error("Erro ao %s imitanciometria: %s", operacao, exc, exc_info=True)
+    return HTTPException(status_code=500, detail=f"Erro ao {operacao} imitanciometria: {str(exc)}")
 
 
 @router.post("", response_model=ImitanciometriaResponse, status_code=status.HTTP_201_CREATED)
@@ -24,20 +32,24 @@ def criar_imitanciometria(
     current_tenant: Tenant = Depends(get_current_tenant),
 ):
     """Cria uma nova imitanciometria para o paciente."""
-    repo = ImitanciometriaRepository(db)
-    imit = repo.create(
-        id_tenant=current_tenant.id_tenant,
-        id_paciente=id_paciente,
-        id_usuario=current_user.id_usuario,
-        data=data,
-    )
-    db.commit()
-    db.refresh(imit)
-    
-    # Auditoria
-    record_audit(db, "CREATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Imitanciometria criada (paciente {id_paciente})")
-    
-    return imit
+    try:
+        repo = ImitanciometriaRepository(db)
+        imit = repo.create(
+            id_tenant=current_tenant.id_tenant,
+            id_paciente=id_paciente,
+            id_usuario=current_user.id_usuario,
+            data=data,
+        )
+        db.commit()
+        db.refresh(imit)
+        
+        # Auditoria
+        record_audit(db, "CREATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Imitanciometria criada (paciente {id_paciente})")
+        
+        return imit
+    except Exception as exc:
+        db.rollback()
+        raise _handle_db_error(exc, "criar")
 
 
 @router.get("/paciente/{id_paciente}", response_model=List[ImitanciometriaListResponse])
@@ -78,19 +90,24 @@ def atualizar_imitanciometria(
     current_tenant: Tenant = Depends(get_current_tenant),
 ):
     """Atualiza uma imitanciometria existente."""
-    repo = ImitanciometriaRepository(db)
-    imit = repo.get_by_id(current_tenant.id_tenant, id_imitanciometria)
-    if not imit:
-        raise HTTPException(status_code=404, detail="Imitanciometria não encontrada")
-    
-    imit = repo.update(imit, data)
-    db.commit()
-    db.refresh(imit)
-    
-    record_audit(db, "UPDATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Imitanciometria atualizada (paciente {imit.id_paciente})")
-    
-    return imit
-
+    try:
+        repo = ImitanciometriaRepository(db)
+        imit = repo.get_by_id(current_tenant.id_tenant, id_imitanciometria)
+        if not imit:
+            raise HTTPException(status_code=404, detail="Imitanciometria não encontrada")
+        
+        imit = repo.update(imit, data)
+        db.commit()
+        db.refresh(imit)
+        
+        record_audit(db, "UPDATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Imitanciometria atualizada (paciente {imit.id_paciente})")
+        
+        return imit
+    except HTTPException:
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise _handle_db_error(exc, "atualizar")
 
 @router.post("/{id_imitanciometria}/corrigir", response_model=ImitanciometriaResponse)
 def corrigir_imitanciometria(
@@ -101,18 +118,24 @@ def corrigir_imitanciometria(
     current_tenant: Tenant = Depends(get_current_tenant),
 ):
     """Cria uma nova versão da imitanciometria como correção (mantém histórico)."""
-    repo = ImitanciometriaRepository(db)
-    imit_original = repo.get_by_id_with_medidas(current_tenant.id_tenant, id_imitanciometria)
-    if not imit_original:
-        raise HTTPException(status_code=404, detail="Imitanciometria original não encontrada")
-    
-    imit = repo.corrigir(imit_original, current_user.id_usuario, data)
-    db.commit()
-    db.refresh(imit)
-    
-    record_audit(db, "CORRECAO", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Correção de imitanciometria {id_imitanciometria} (paciente {imit.id_paciente}): {data.ds_motivo_correcao}")
-    
-    return imit
+    try:
+        repo = ImitanciometriaRepository(db)
+        imit_original = repo.get_by_id_with_medidas(current_tenant.id_tenant, id_imitanciometria)
+        if not imit_original:
+            raise HTTPException(status_code=404, detail="Imitanciometria original não encontrada")
+        
+        imit = repo.corrigir(imit_original, current_user.id_usuario, data)
+        db.commit()
+        db.refresh(imit)
+        
+        record_audit(db, "CORRECAO", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Correção de imitanciometria {id_imitanciometria} (paciente {imit.id_paciente}): {data.ds_motivo_correcao}")
+        
+        return imit
+    except HTTPException:
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise _handle_db_error(exc, "corrigir")
 
 
 @router.delete("/{id_imitanciometria}", status_code=status.HTTP_204_NO_CONTENT)
@@ -123,12 +146,18 @@ def arquivar_imitanciometria(
     current_tenant: Tenant = Depends(get_current_tenant),
 ):
     """Arquiva (inativa) uma imitanciometria."""
-    repo = ImitanciometriaRepository(db)
-    imit = repo.get_by_id(current_tenant.id_tenant, id_imitanciometria)
-    if not imit:
-        raise HTTPException(status_code=404, detail="Imitanciometria não encontrada")
-    
-    repo.delete(imit)
-    db.commit()
-    
-    record_audit(db, "DELETE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Imitanciometria arquivada {id_imitanciometria} (paciente {imit.id_paciente})")
+    try:
+        repo = ImitanciometriaRepository(db)
+        imit = repo.get_by_id(current_tenant.id_tenant, id_imitanciometria)
+        if not imit:
+            raise HTTPException(status_code=404, detail="Imitanciometria não encontrada")
+        
+        repo.delete(imit)
+        db.commit()
+        
+        record_audit(db, "DELETE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Imitanciometria arquivada {id_imitanciometria} (paciente {imit.id_paciente})")
+    except HTTPException:
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise _handle_db_error(exc, "arquivar")

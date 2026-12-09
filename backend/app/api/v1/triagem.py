@@ -10,8 +10,16 @@ from app.schemas.triagem import (
 )
 from app.db.repositories.triagem import TriagemRepository
 from app.ee.audit import record_audit
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/triagens", tags=["Triagens Auditivas"])
+
+
+def _handle_db_error(exc: Exception, operacao: str) -> HTTPException:
+    logger.error("Erro ao %s triagem: %s", operacao, exc, exc_info=True)
+    return HTTPException(status_code=500, detail=f"Erro ao {operacao} triagem: {str(exc)}")
 
 
 @router.post("", response_model=TriagemResponse, status_code=status.HTTP_201_CREATED)
@@ -23,20 +31,24 @@ def criar_triagem(
     current_tenant: Tenant = Depends(get_current_tenant),
 ):
     """Cria uma nova triagem auditiva para o paciente."""
-    repo = TriagemRepository(db)
-    triagem = repo.create(
-        id_tenant=current_tenant.id_tenant,
-        id_paciente=id_paciente,
-        id_usuario=current_user.id_usuario,
-        data=data,
-    )
-    db.commit()
-    db.refresh(triagem)
-    
-    # Auditoria
-    record_audit(db, "CREATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Triagem criada (paciente {id_paciente})")
-    
-    return triagem
+    try:
+        repo = TriagemRepository(db)
+        triagem = repo.create(
+            id_tenant=current_tenant.id_tenant,
+            id_paciente=id_paciente,
+            id_usuario=current_user.id_usuario,
+            data=data,
+        )
+        db.commit()
+        db.refresh(triagem)
+        
+        # Auditoria
+        record_audit(db, "CREATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Triagem criada (paciente {id_paciente})")
+        
+        return triagem
+    except Exception as exc:
+        db.rollback()
+        raise _handle_db_error(exc, "criar")
 
 
 @router.get("/paciente/{id_paciente}", response_model=List[TriagemListResponse])
@@ -77,18 +89,24 @@ def atualizar_triagem(
     current_tenant: Tenant = Depends(get_current_tenant),
 ):
     """Atualiza uma triagem existente."""
-    repo = TriagemRepository(db)
-    triagem = repo.get_by_id(current_tenant.id_tenant, id_triagem)
-    if not triagem:
-        raise HTTPException(status_code=404, detail="Triagem não encontrada")
-    
-    triagem = repo.update(triagem, data)
-    db.commit()
-    db.refresh(triagem)
-    
-    record_audit(db, "UPDATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Triagem atualizada (paciente {triagem.id_paciente})")
-    
-    return triagem
+    try:
+        repo = TriagemRepository(db)
+        triagem = repo.get_by_id(current_tenant.id_tenant, id_triagem)
+        if not triagem:
+            raise HTTPException(status_code=404, detail="Triagem não encontrada")
+        
+        triagem = repo.update(triagem, data)
+        db.commit()
+        db.refresh(triagem)
+        
+        record_audit(db, "UPDATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Triagem atualizada (paciente {triagem.id_paciente})")
+        
+        return triagem
+    except HTTPException:
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise _handle_db_error(exc, "atualizar")
 
 
 @router.post("/{id_triagem}/corrigir", response_model=TriagemResponse)
@@ -100,18 +118,24 @@ def corrigir_triagem(
     current_tenant: Tenant = Depends(get_current_tenant),
 ):
     """Cria uma nova versão da triagem como correção (mantém histórico)."""
-    repo = TriagemRepository(db)
-    triagem_original = repo.get_by_id(current_tenant.id_tenant, id_triagem)
-    if not triagem_original:
-        raise HTTPException(status_code=404, detail="Triagem original não encontrada")
-    
-    triagem = repo.corrigir(triagem_original, current_user.id_usuario, data)
-    db.commit()
-    db.refresh(triagem)
-    
-    record_audit(db, "CORRECAO", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Correção de triagem {id_triagem} (paciente {triagem.id_paciente}): {data.ds_motivo_correcao}")
-    
-    return triagem
+    try:
+        repo = TriagemRepository(db)
+        triagem_original = repo.get_by_id(current_tenant.id_tenant, id_triagem)
+        if not triagem_original:
+            raise HTTPException(status_code=404, detail="Triagem original não encontrada")
+        
+        triagem = repo.corrigir(triagem_original, current_user.id_usuario, data)
+        db.commit()
+        db.refresh(triagem)
+        
+        record_audit(db, "CORRECAO", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Correção de triagem {id_triagem} (paciente {triagem.id_paciente}): {data.ds_motivo_correcao}")
+        
+        return triagem
+    except HTTPException:
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise _handle_db_error(exc, "corrigir")
 
 
 @router.delete("/{id_triagem}", status_code=status.HTTP_204_NO_CONTENT)
@@ -122,12 +146,18 @@ def arquivar_triagem(
     current_tenant: Tenant = Depends(get_current_tenant),
 ):
     """Arquiva (inativa) uma triagem."""
-    repo = TriagemRepository(db)
-    triagem = repo.get_by_id(current_tenant.id_tenant, id_triagem)
-    if not triagem:
-        raise HTTPException(status_code=404, detail="Triagem não encontrada")
-    
-    repo.delete(triagem)
-    db.commit()
-    
-    record_audit(db, "DELETE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Triagem arquivada {id_triagem} (paciente {triagem.id_paciente})")
+    try:
+        repo = TriagemRepository(db)
+        triagem = repo.get_by_id(current_tenant.id_tenant, id_triagem)
+        if not triagem:
+            raise HTTPException(status_code=404, detail="Triagem não encontrada")
+        
+        repo.delete(triagem)
+        db.commit()
+        
+        record_audit(db, "DELETE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Triagem arquivada {id_triagem} (paciente {triagem.id_paciente})")
+    except HTTPException:
+        raise
+    except Exception as exc:
+        db.rollback()
+        raise _handle_db_error(exc, "arquivar")
