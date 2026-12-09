@@ -82,13 +82,28 @@ def _startup_migrations_and_seed() -> None:
     # 2. Seed (tenant padrão + admin) — roda sempre, usa SessionLocal do app
     try:
         from app.db.session import SessionLocal
-        from sqlalchemy import create_engine
+        from sqlalchemy import create_engine, text
         from app.db.session import Base
 
         engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
         Base.metadata.create_all(bind=engine)
         init_db(engine_=engine)
         logger.info("Seed (tenant + admin) verificado/aplicado no startup.")
+
+        # 3. Garantir que ds_lateralidade seja VARCHAR(10) no PostgreSQL
+        # (corrige caso a migracao Alembic nao tenha aplicado a alteracao)
+        with engine.connect() as conn:
+            if conn.dialect.name == 'postgresql':
+                try:
+                    conn.execute(text(
+                        "ALTER TABLE audiogram_dispositivos_auditivos "
+                        "ALTER COLUMN ds_lateralidade TYPE VARCHAR(10)"
+                    ))
+                    conn.commit()
+                    logger.info("Coluna ds_lateralidade ajustada para VARCHAR(10).")
+                except Exception as exc:
+                    # Ignora se ja for VARCHAR(10) ou se a tabela nao existir ainda
+                    logger.warning("Nao foi possível ajustar ds_lateralidade: %s", exc)
     except Exception as exc:  # noqa: BLE001
         if settings.APP_ENV == "production":
             logger.error("FALHA CRÍTICA: não foi possível aplicar seed. Encerrando.")
