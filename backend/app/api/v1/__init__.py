@@ -1,0 +1,1 @@
+from app.api.v1 import auth, exames, home, tenants, prontuarios, system, onboarding, pacientes, triagem, imitanciometria

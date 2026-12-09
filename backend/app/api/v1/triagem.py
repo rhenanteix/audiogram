@@ -1,0 +1,137 @@
+"""API routes para Triagem Auditiva."""
+from typing import List, Optional
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy.orm import Session
+
+from app.dependencies import get_db, get_current_user, get_current_tenant, require_escrita
+from app.db.models import User, Tenant
+from app.schemas.triagem import (
+    TriagemCreate, TriagemUpdate, TriagemCorrecao, TriagemResponse, TriagemListResponse
+)
+from app.db.repositories.triagem import TriagemRepository
+from app.ee.audit import record_audit
+
+router = APIRouter(prefix="/triagens", tags=["Triagens Auditivas"])
+
+
+@router.post("", response_model=TriagemResponse, status_code=status.HTTP_201_CREATED)
+def criar_triagem(
+    data: TriagemCreate,
+    id_paciente: int = Query(..., description="ID do paciente"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_escrita()),
+    current_tenant: Tenant = Depends(get_current_tenant),
+):
+    """Cria uma nova triagem auditiva para o paciente."""
+    repo = TriagemRepository(db)
+    triagem = repo.create(
+        id_tenant=current_tenant.id_tenant,
+        id_paciente=id_paciente,
+        id_usuario=current_user.id_usuario,
+        data=data,
+    )
+    db.commit()
+    db.refresh(triagem)
+    
+    # Auditoria
+    record_audit(db, current_user, "CREATE", "triagem", triagem.id_triagem, {"paciente_id": id_paciente})
+    
+    return triagem
+
+
+@router.get("/paciente/{id_paciente}", response_model=List[TriagemListResponse])
+def listar_triagens_paciente(
+    id_paciente: int,
+    fl_ativo: int = Query(1, description="Filtrar por ativo (1) ou inativo (0)"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    current_tenant: Tenant = Depends(get_current_tenant),
+):
+    """Lista todas as triagens de um paciente."""
+    repo = TriagemRepository(db)
+    triagens = repo.list_by_paciente(current_tenant.id_tenant, id_paciente, fl_ativo)
+    return triagens
+
+
+@router.get("/{id_triagem}", response_model=TriagemResponse)
+def obter_triagem(
+    id_triagem: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+    current_tenant: Tenant = Depends(get_current_tenant),
+):
+    """Obtém uma triagem por ID."""
+    repo = TriagemRepository(db)
+    triagem = repo.get_by_id_with_relations(current_tenant.id_tenant, id_triagem)
+    if not triagem:
+        raise HTTPException(status_code=404, detail="Triagem não encontrada")
+    return triagem
+
+
+@router.patch("/{id_triagem}", response_model=TriagemResponse)
+def atualizar_triagem(
+    id_triagem: int,
+    data: TriagemUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_escrita()),
+    current_tenant: Tenant = Depends(get_current_tenant),
+):
+    """Atualiza uma triagem existente."""
+    repo = TriagemRepository(db)
+    triagem = repo.get_by_id(current_tenant.id_tenant, id_triagem)
+    if not triagem:
+        raise HTTPException(status_code=404, detail="Triagem não encontrada")
+    
+    triagem = repo.update(triagem, data)
+    db.commit()
+    db.refresh(triagem)
+    
+    record_audit(db, current_user, "UPDATE", "triagem", triagem.id_triagem, {"paciente_id": triagem.id_paciente})
+    
+    return triagem
+
+
+@router.post("/{id_triagem}/corrigir", response_model=TriagemResponse)
+def corrigir_triagem(
+    id_triagem: int,
+    data: TriagemCorrecao,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_escrita()),
+    current_tenant: Tenant = Depends(get_current_tenant),
+):
+    """Cria uma nova versão da triagem como correção (mantém histórico)."""
+    repo = TriagemRepository(db)
+    triagem_original = repo.get_by_id(current_tenant.id_tenant, id_triagem)
+    if not triagem_original:
+        raise HTTPException(status_code=404, detail="Triagem original não encontrada")
+    
+    triagem = repo.corrigir(triagem_original, current_user.id_usuario, data)
+    db.commit()
+    db.refresh(triagem)
+    
+    record_audit(db, current_user, "CORRECAO", "triagem", triagem.id_triagem, {
+        "original_id": id_triagem,
+        "paciente_id": triagem.id_paciente,
+        "motivo": data.ds_motivo_correcao
+    })
+    
+    return triagem
+
+
+@router.delete("/{id_triagem}", status_code=status.HTTP_204_NO_CONTENT)
+def arquivar_triagem(
+    id_triagem: int,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(require_escrita()),
+    current_tenant: Tenant = Depends(get_current_tenant),
+):
+    """Arquiva (inativa) uma triagem."""
+    repo = TriagemRepository(db)
+    triagem = repo.get_by_id(current_tenant.id_tenant, id_triagem)
+    if not triagem:
+        raise HTTPException(status_code=404, detail="Triagem não encontrada")
+    
+    repo.delete(triagem)
+    db.commit()
+    
+    record_audit(db, current_user, "DELETE", "triagem", id_triagem, {"paciente_id": triagem.id_paciente})

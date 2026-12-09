@@ -1,6 +1,6 @@
 # app/schemas/paciente.py
 from pydantic import BaseModel, field_validator
-from typing import Optional, List, Any
+from typing import Optional, List, Any, Union
 from datetime import datetime, date
 from enum import Enum
 
@@ -14,12 +14,32 @@ class TipoEventoTimeline(str, Enum):
     RETORNO = "RETORNO"
     ENCAMINHAMENTO = "ENCAMINHAMENTO"
     PLANO = "PLANO"
+    TRIAGEM = "TRIAGEM"
+    IMITANCIOMETRIA = "IMITANCIOMETRIA"
 
 
 class StatusEncaminhamento(str, Enum):
     PENDENTE = "PENDENTE"
+    AGENDADO = "AGENDADO"
     REALIZADO = "REALIZADO"
     CANCELADO = "CANCELADO"
+    RECUSADO = "RECUSADO"
+
+
+class PrioridadeEncaminhamento(str, Enum):
+    BAIXA = "BAIXA"
+    NORMAL = "NORMAL"
+    ALTA = "ALTA"
+    URGENTE = "URGENTE"
+
+
+class TipoOrigemEncaminhamento(str, Enum):
+    TRIAGEM = "TRIAGEM"
+    IMITANCIOMETRIA = "IMITANCIOMETRIA"
+    EXAME = "EXAME"
+    QUEIXA = "QUEIXA"
+    RETORNO = "RETORNO"
+    PLANO = "PLANO"
 
 
 class StatusPlano(str, Enum):
@@ -154,6 +174,9 @@ class RetornoResponse(BaseModel):
 class EncaminhamentoCreate(BaseModel):
     ds_destino: str
     ds_motivo: Optional[str] = None
+    ds_prioridade: PrioridadeEncaminhamento = PrioridadeEncaminhamento.NORMAL
+    ds_tipo_origem: Optional[TipoOrigemEncaminhamento] = None
+    id_origem: Optional[int] = None
 
     @field_validator("ds_destino")
     @classmethod
@@ -167,9 +190,27 @@ class EncaminhamentoUpdate(BaseModel):
     ds_destino: Optional[str] = None
     ds_motivo: Optional[str] = None
     ds_status: Optional[StatusEncaminhamento] = None
+    ds_prioridade: Optional[PrioridadeEncaminhamento] = None
+    ds_tipo_origem: Optional[TipoOrigemEncaminhamento] = None
+    id_origem: Optional[int] = None
+
+
+class HistoricoEncaminhamentoResponse(BaseModel):
+    model_config = {"from_attributes": True}
+
+    id_historico: int
+    id_encaminhamento: int
+    id_tenant: int
+    id_usuario: int
+    dt_mudanca: datetime
+    ds_status_anterior: Optional[str] = None
+    ds_status_novo: str
+    ds_observacao: Optional[str] = None
 
 
 class EncaminhamentoResponse(BaseModel):
+    model_config = {"from_attributes": True}
+
     id_encaminhamento: int
     id_tenant: int
     id_paciente: int
@@ -178,11 +219,14 @@ class EncaminhamentoResponse(BaseModel):
     ds_destino: str
     ds_motivo: Optional[str] = None
     ds_status: str
+    ds_prioridade: str
+    dt_resolucao: Optional[datetime] = None
+    ds_tipo_origem: Optional[str] = None
+    id_origem: Optional[int] = None
     fl_ativo: int
     dt_criacao: datetime
     dt_atualizacao: datetime
-
-    model_config = {"from_attributes": True}
+    historico: List[HistoricoEncaminhamentoResponse] = []
 
 
 # ── PlanoAcompanhamento ──────────────────────────────────────────────────────
@@ -256,21 +300,51 @@ class TimelineCompletaResponse(BaseModel):
 
 # ── Comparação de Exames ─────────────────────────────────────────────────────
 
-class ExameComparacao(BaseModel):
+class ItemComparacaoBase(BaseModel):
+    id_referencia: int
+    tipo: str
+    dt_evento: datetime
+    ds_tipo: str
+    ds_status: str
+    ds_resumo: Optional[str] = None
+
+
+class ExameComparacao(ItemComparacaoBase):
     id_exame: int
     id_paciente: int
     nm_paciente: Optional[str] = None
-    dt_exame: datetime
-    ds_tipo: str
-    ds_status: str
     id_usuario: int
     resultado_audio: Optional[Any] = None
 
     model_config = {"from_attributes": True}
 
 
-class ComparacaoExamesResponse(BaseModel):
-    exames: List[ExameComparacao]
+class TriagemComparacao(ItemComparacaoBase):
+    id_triagem: int
+    id_paciente: int
+    nm_paciente: Optional[str] = None
+    id_usuario: int
+    ds_tipo_triagem: Optional[str] = None
+    ds_resultado_global: Optional[str] = None
+    resultado_json: Optional[Any] = None
+
+    model_config = {"from_attributes": True}
+
+
+class ImitanciometriaComparacao(ItemComparacaoBase):
+    id_imitanciometria: int
+    id_paciente: int
+    nm_paciente: Optional[str] = None
+    id_usuario: int
+    ds_tipo_imitanciometria: Optional[str] = None
+    resultado_json: Optional[Any] = None
+
+    model_config = {"from_attributes": True}
+
+
+class ComparacaoResponse(BaseModel):
+    items: List[Union[ExameComparacao, TriagemComparacao, ImitanciometriaComparacao]]
+    avisos: List[str] = []
 
 
 # ── Exportação de Histórico ──────────────────────────────────────────────────
