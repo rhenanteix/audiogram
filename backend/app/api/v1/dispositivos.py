@@ -76,7 +76,17 @@ def criar_dispositivo(
     except Exception as exc:
         db.rollback()
         logger.error("Erro ao criar dispositivo: %s", exc, exc_info=True)
-        raise HTTPException(status_code=500, detail=f"Erro ao criar dispositivo: {str(exc)}")
+        # Extrair apenas a mensagem do PostgreSQL, sem o stack trace do SQLAlchemy
+        msg = str(exc)
+        orig = getattr(exc, 'orig', None)
+        if orig is not None:
+            pg_err = getattr(orig, 'pgerror', None) or getattr(orig, 'diag', None)
+            if pg_err:
+                # Pegar apenas a primeira linha (mensagem do PG, sem detalhes SQL)
+                primeira_linha = str(pg_err).split('\n')[0]
+                if primeira_linha.strip():
+                    msg = primeira_linha.strip()
+        raise HTTPException(status_code=500, detail=f"Erro ao criar dispositivo: {msg}")
 
 
 @router.get("/paciente/{id_paciente}", response_model=List[DispositivoResponse])
