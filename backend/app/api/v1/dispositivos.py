@@ -24,6 +24,9 @@ from app.db.repositories.dispositivos import (
     RespostaQuestionarioRepository, RevisaoRepository,
 )
 from app.ee.audit import record_audit, ACAO_CREATE, ACAO_UPDATE
+import logging
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/dispositivos", tags=["Dispositivos Auditivos (Fase 3)"])
 
@@ -54,21 +57,26 @@ def criar_dispositivo(
     current_tenant: Tenant = Depends(get_current_tenant),
 ):
     _valida_paciente_no_tenant(db, current_tenant.id_tenant, id_paciente)
-    repo = DispositivoRepository(db)
-    dispositivo = repo.create(
-        id_tenant=current_tenant.id_tenant,
-        id_paciente=id_paciente,
-        id_usuario=current_user.id_usuario,
-        data=data,
-    )
-    db.commit()
-    db.refresh(dispositivo)
+    try:
+        repo = DispositivoRepository(db)
+        dispositivo = repo.create(
+            id_tenant=current_tenant.id_tenant,
+            id_paciente=id_paciente,
+            id_usuario=current_user.id_usuario,
+            data=data,
+        )
+        db.commit()
+        db.refresh(dispositivo)
 
-    record_audit(db, ACAO_CREATE, id_tenant=current_tenant.id_tenant,
-                 id_usuario=current_user.id_usuario,
-                 detalhes={"paciente_id": id_paciente, "dispositivo_id": dispositivo.id_dispositivo})
+        record_audit(db, ACAO_CREATE, id_tenant=current_tenant.id_tenant,
+                     id_usuario=current_user.id_usuario,
+                     detalhes={"paciente_id": id_paciente, "dispositivo_id": dispositivo.id_dispositivo})
 
-    return dispositivo
+        return dispositivo
+    except Exception as exc:
+        db.rollback()
+        logger.error("Erro ao criar dispositivo: %s", exc, exc_info=True)
+        raise HTTPException(status_code=500, detail=f"Erro ao criar dispositivo: {str(exc)}")
 
 
 @router.get("/paciente/{id_paciente}", response_model=List[DispositivoResponse])
