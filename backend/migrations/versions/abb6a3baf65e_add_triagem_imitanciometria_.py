@@ -24,7 +24,12 @@ def _table_exists(conn, table_name: str) -> bool:
             {"t": table_name},
         )
         return res.fetchone() is not None
-    return True  # Para PostgreSQL, assumimos que não existe e deixamos o Alembic falhar se houver conflito
+    # PostgreSQL: consulta information_schema
+    res = conn.execute(
+        sa.text("SELECT 1 FROM information_schema.tables WHERE table_name=:t"),
+        {"t": table_name},
+    )
+    return res.fetchone() is not None
 
 
 def _index_exists(conn, index_name: str) -> bool:
@@ -34,7 +39,12 @@ def _index_exists(conn, index_name: str) -> bool:
             {"i": index_name},
         )
         return res.fetchone() is not None
-    return True
+    # PostgreSQL: consulta pg_indexes
+    res = conn.execute(
+        sa.text("SELECT 1 FROM pg_indexes WHERE indexname=:i"),
+        {"i": index_name},
+    )
+    return res.fetchone() is not None
 
 
 def upgrade() -> None:
@@ -217,8 +227,13 @@ def upgrade() -> None:
             if not _index_exists(conn, 'ix_audiogram_timeline_eventos_id_tenant'):
                 op.create_index(op.f('ix_audiogram_timeline_eventos_id_tenant'), 'audiogram_timeline_eventos', ['id_tenant'], unique=False)
     else:
-        # PostgreSQL: use ALTER TYPE
-        op.alter_column('audiogram_timeline_eventos', 'ds_tipo',
+        # PostgreSQL: use ALTER TYPE (defensivo: só altera se ainda for VARCHAR)
+        from sqlalchemy import inspect
+        inspector = inspect(conn)
+        cols = {c['name']: c for c in inspector.get_columns('audiogram_timeline_eventos')}
+        tipo_col = cols.get('ds_tipo')
+        if tipo_col is not None and str(tipo_col['type']).startswith('varchar'):
+            op.alter_column('audiogram_timeline_eventos', 'ds_tipo',
                    existing_type=sa.VARCHAR(length=14),
                    type_=sa.Enum('EXAME', 'LAUDO', 'QUEIXA', 'RETORNO', 'ENCAMINHAMENTO', 'PLANO', 'TRIAGEM', 'IMITANCIOMETRIA', name='tipoeventotimeline'),
                    existing_nullable=False)
