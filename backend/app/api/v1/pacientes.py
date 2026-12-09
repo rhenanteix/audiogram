@@ -158,13 +158,12 @@ def buscar_timeline(
     try:
         timeline_items = repo.montar_timeline_completa(db, id_paciente, current_tenant.id_tenant)
     except Exception as e:
-        logger.warning("Erro ao montar timeline completa (tabelas novas podem não existir): %s", e)
-        # Fallback: retorna apenas itens básicos (exames, queixas, retornos, encaminhamentos, planos)
+        logger.warning("Erro ao montar timeline completa: %s", e)
         timeline_items = _montar_timeline_basica(db, id_paciente, current_tenant.id_tenant)
 
     # Filtrar por tipos se especificado
     if tipos:
-        timeline_items = [item for item in timeline_items if item["tipo"] in tipos]
+        timeline_items = [item for item in timeline_items if item.get("tipo") in tipos]
 
     # Paginação
     total = len(timeline_items)
@@ -241,8 +240,8 @@ def _montar_timeline_basica(db: Session, id_paciente: int, id_tenant: int) -> Li
             "id_usuario": p.id_usuario,
         })
 
-    # Ordenar por data desc
-    timeline.sort(key=lambda x: x["dt_evento"], reverse=True)
+    # Ordenar por data desc (None vai para o final)
+    timeline.sort(key=lambda x: (x["dt_evento"] is not None, x["dt_evento"] or ""), reverse=True)
     return timeline
 
 
