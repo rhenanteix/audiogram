@@ -80,12 +80,15 @@ def criar_dispositivo(
         msg = str(exc)
         orig = getattr(exc, 'orig', None)
         if orig is not None:
-            pg_err = getattr(orig, 'pgerror', None) or getattr(orig, 'diag', None)
-            if pg_err:
-                # Pegar apenas a primeira linha (mensagem do PG, sem detalhes SQL)
-                primeira_linha = str(pg_err).split('\n')[0]
-                if primeira_linha.strip():
-                    msg = primeira_linha.strip()
+            # psycopg2 expõe a mensagem na mensagem da propria excecao original
+            orig_str = str(orig)
+            if orig_str and orig_str != msg:
+                msg = orig_str
+            diag = getattr(orig, 'diag', None)
+            if diag is not None:
+                msg_primary = getattr(diag, 'message_primary', None) or getattr(diag, 'message', None)
+                if msg_primary:
+                    msg = str(msg_primary)
         raise HTTPException(status_code=500, detail=f"Erro ao criar dispositivo: {msg}")
 
 
