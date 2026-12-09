@@ -6,7 +6,7 @@ module.exports = {
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
           editUrl: 'https://github.com/rhenanteix/audiogram/edit/main/',
-          routeBasePath: '/',
+          routeBasePath: '/docs',
           path: '../docs',
           include: ['self-hosting/**/*.{md,mdx}'],
           exclude: ['**/_*.{js,jsx,ts,tsx,md,mdx}', '**/_*/**', '**/*.test.{js,jsx,ts,tsx}', '**/__tests__/**'],
@@ -20,7 +20,7 @@ module.exports = {
   title: 'Audiogram — Documentação',
   tagline: 'Software de Laudos Audiométricos White Label',
   url: 'https://rhenanteix.github.io',
-  baseUrl: '/audiogram/',
+  baseUrl: '/audiogram/docs/',
   onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
   favicon: 'img/favicon.ico',
@@ -59,15 +59,15 @@ module.exports = {
           items: [
             {
               label: 'Arquitetura',
-              to: '/self-hosting/arquitetura',
+              to: '/docs/self-hosting/arquitetura',
             },
             {
               label: 'Instalação Rápida',
-              to: '/self-hosting/instalacao-rapida',
+              to: '/docs/self-hosting/instalacao-rapida',
             },
             {
               label: 'Segurança',
-              to: '/self-hosting/seguranca',
+              to: '/docs/self-hosting/seguranca',
             },
           ],
         },

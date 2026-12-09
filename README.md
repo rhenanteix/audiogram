@@ -87,7 +87,7 @@ nano .env.prod
 ```
 
 A documentação completa de self-hosting está disponível em:
-📖 **[Documentação Self-Hosted](https://rhenanteix.github.io/audiogram/)**
+📖 **[Documentação Self-Hosted](https://rhenanteix.github.io/audiogram/docs/self-hosting/instalacao-rapida)**
 
 Cobre: arquitetura, pré-requisitos, instalação rápida, configuração, domínio/HTTPS, SMTP, PostgreSQL, backups, atualização, rollback, segurança e solução de problemas.
 
