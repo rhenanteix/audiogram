@@ -51,6 +51,7 @@ class DispositivoRepository:
             ds_observacoes=data.ds_observacoes,
             ds_tipo_origem=data.ds_tipo_origem.value if data.ds_tipo_origem else None,
             id_origem=data.id_origem,
+            fl_ativo=1,
         )
         self.db.add(dispositivo)
         self.db.flush()

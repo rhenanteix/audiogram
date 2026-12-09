@@ -1,6 +1,6 @@
 import { Table, Tag, Button, Space, Tooltip, Popconfirm, Form, Select, Modal, Typography, message, Divider } from 'antd'
 import { EditOutlined, DeleteOutlined, EyeOutlined, PlusOutlined } from '@ant-design/icons'
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import type {
   DispositivoListResponse,
   DispositivoResponse,
@@ -69,6 +69,18 @@ export default function DispositivoList({ idPaciente, onRefresh }: DispositivoLi
   const [detailVisible, setDetailVisible] = useState(false)
   const [detailItem, setDetailItem] = useState<DispositivoResponse | null>(null)
   const [filters, setFilters] = useState({ fl_ativo: 1 })
+
+  useEffect(() => {
+    loadData()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idPaciente, filters.fl_ativo])
+
+  useEffect(() => {
+    if (!modalVisible) {
+      loadData()
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [modalVisible])
 
   const loadData = async () => {
     setLoading(true)
