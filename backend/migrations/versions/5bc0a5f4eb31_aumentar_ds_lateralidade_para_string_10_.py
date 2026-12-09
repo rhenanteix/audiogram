@@ -19,13 +19,9 @@ depends_on: Union[str, Sequence[str], None] = None
 def upgrade() -> None:
     conn = op.get_bind()
     if conn.dialect.name == 'postgresql':
-        # PostgreSQL: ALTER COLUMN para aumentar o tamanho (idempotente se ja for VARCHAR(10))
-        op.alter_column('audiogram_dispositivos_auditivos', 'ds_lateralidade',
-                   existing_type=sa.String(length=2),
-                   type_=sa.String(length=10),
-                   existing_nullable=True)
+        # SQL bruto: mais confiavel que op.alter_column para aumentar VARCHAR
+        op.execute("ALTER TABLE audiogram_dispositivos_auditivos ALTER COLUMN ds_lateralidade TYPE VARCHAR(10)")
     elif conn.dialect.name == 'sqlite':
-        # SQLite: recriar tabela com coluna mais larga
         op.execute("""
             CREATE TABLE audiogram_dispositivos_auditivos_new (
                 id_dispositivo INTEGER NOT NULL PRIMARY KEY,
@@ -71,10 +67,7 @@ def upgrade() -> None:
 def downgrade() -> None:
     conn = op.get_bind()
     if conn.dialect.name == 'postgresql':
-        op.alter_column('audiogram_dispositivos_auditivos', 'ds_lateralidade',
-                   existing_type=sa.String(length=10),
-                   type_=sa.String(length=2),
-                   existing_nullable=True)
+        op.execute("ALTER TABLE audiogram_dispositivos_auditivos ALTER COLUMN ds_lateralidade TYPE VARCHAR(2)")
     elif conn.dialect.name == 'sqlite':
         op.execute("""
             CREATE TABLE audiogram_dispositivos_auditivos_new (
