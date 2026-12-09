@@ -44,7 +44,15 @@ class _CORSMiddleware(BaseHTTPMiddleware):
             logger.warning("CORS preflight BLOCKED: origin=%s", origin)
             return Response(status_code=400)
         # Request normal
-        response = await call_next(request)
+        try:
+            response = await call_next(request)
+        except Exception as exc:
+            logger.exception("Erro não tratado no middleware: %s", exc)
+            response = Response(
+                content='{"detail":"Internal Server Error"}',
+                status_code=500,
+                media_type="application/json",
+            )
         if origin:
             response.headers["Access-Control-Allow-Origin"] = origin
             response.headers["Vary"] = "Origin"
