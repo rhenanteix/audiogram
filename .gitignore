@@ -11,8 +11,10 @@ frontend/dist/
 
 # Environment / secrets
 .env
+.env.prod
 .env.*
 !.env.example
+!.env.prod.example
 *.local
 
 # Databases and generated data

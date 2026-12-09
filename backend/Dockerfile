@@ -24,11 +24,15 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copia o código fonte para a imagem Docker
 COPY . .
 
-# Diretório de dados (SQLite)
+# Diretório de dados (SQLite/Postgres)
 RUN mkdir -p /app/data
+
+# Entrypoint de produção (aguarda Postgres, roda migrações, inicia API)
+COPY entrypoint-prod.sh /app/entrypoint-prod.sh
+RUN chmod +x /app/entrypoint-prod.sh
 
 # Expõe a porta da API
 EXPOSE 8000
 
-# Comando para iniciar o servidor web
+# Comando para iniciar o servidor web (uso padrão: entrypoint-prod.sh)
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

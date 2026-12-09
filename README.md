@@ -32,7 +32,9 @@ Cada requisição ao backend deve incluir o header `X-Tenant-ID` com o slug da c
 
 ## 🚀 Início rápido
 
-### Com Docker Compose
+### 1. Desenvolvimento Local (SQLite)
+
+Para desenvolvimento e testes locais, use o `docker-compose.yml` (SQLite por padrão):
 
 ```bash
 docker compose up --build
@@ -41,7 +43,9 @@ docker compose up --build
 - Backend: `http://localhost:8000` (docs em `/docs`)
 - Frontend: `http://localhost:8080`
 
-### Variáveis de ambiente
+> ⚠️ SQLite é adequado para desenvolvimento, demonstração e pilotos pequenos. **Não use em produção.**
+
+### Variáveis de ambiente (desenvolvimento)
 
 Copie os exemplos e ajuste:
 
@@ -67,6 +71,35 @@ Principais variáveis:
 | `VITE_API_URL` | http://localhost:8000 | URL da API (frontend) |
 | `VITE_POSTHOG_KEY` / `VITE_POSTHOG_HOST` | (vazio) | Analytics PostHog (frontend). Sem key = desativado |
 
+### 2. Produção Self-Hosted (VPS + PostgreSQL + Docker Compose)
+
+Para hospedar o Audiogram em seu próprio servidor VPS, use a configuração oficial de produção:
+
+```bash
+# 1. Copie e ajuste as variáveis de ambiente
+cp .env.prod.example .env.prod
+
+# 2. Edite .env.prod com seu domínio, senhas e SECRET_KEY
+nano .env.prod
+
+# 3. Inicie a pilha
+./scripts/start.sh
+```
+
+A documentação completa de self-hosting está disponível em:
+📖 **[Documentação Self-Hosted](https://rhenanteix.github.io/audiogram/)**
+
+Cobre: arquitetura, pré-requisitos, instalação rápida, configuração, domínio/HTTPS, SMTP, PostgreSQL, backups, atualização, rollback, segurança e solução de problemas.
+
+### 3. Produção Gerenciada (Render + Vercel)
+
+Alternativa gerenciada sem gerenciar servidores:
+
+- **Backend (Render):** configure `DATABASE_URL` (Postgres gerenciado), `SECRET_KEY` forte, `APP_BASE_URL` e `AUDIOGRAM_LICENSE_KEY`.
+- **Frontend (Vercel):** configure `VITE_API_URL` apontando para a API pública.
+
+Veja o `render.yaml` de referência no repositório.
+
 ---
 
 ## 🗄️ Banco de dados
@@ -74,11 +107,17 @@ Principais variáveis:
 O seed cria automaticamente:
 - Tenant padrão (`clinica` — "Clínica Audiogram")
 - Perfis de acesso (`ADMIN`, `SUPERVISOR`, `COORDENADOR`, `OPERADOR`, `CONSULTA`)
-- Usuário admin (`admin` / `admin`)
+- Usuário admin (`admin` com senha definida via `ADMIN_PASSWORD`)
+
+> ⚠️ Em produção, não existe senha padrão `admin/admin`. Defina `ADMIN_PASSWORD` via variável de ambiente.
 
 Para criar novos tenants, use o endpoint `POST /api/v1/tenants/` ou insira diretamente na tabela `audiogram_tenants`.
 
-### Produção (Render + Vercel)
+### Banco de Produção (PostgreSQL)
+
+Em produção, **PostgreSQL é obrigatório**. O `docker-compose.prod.yml` configura PostgreSQL 16 com volumes persistentes. As migrações Alembic são aplicadas automaticamente no startup quando `RUN_MIGRATIONS=true`.
+
+### Produção (Render + Vercel) — Detalhes
 
 - **Backend (Render):** configure `DATABASE_URL` (Postgres gerenciado), `SECRET_KEY` forte, `APP_BASE_URL` e `AUDIOGRAM_LICENSE_KEY` (licença Enterprise para multi-tenancy/White Label). Aplique as migrações no primeiro deploy:
   ```bash

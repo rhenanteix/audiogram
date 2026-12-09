@@ -15,6 +15,9 @@ class Settings(BaseSettings):
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 480  # 8 horas
 
+    # Senha do admin inicial (obrigatória em produção, gerada via env)
+    ADMIN_PASSWORD: str = "admin"
+
     # Ambiente
     APP_ENV: str = "development"
     CORS_ORIGINS: list[str] = ["*"]
@@ -57,12 +60,19 @@ class Settings(BaseSettings):
         logger.debug(f"Settings loaded - DB: {self.DATABASE_URL}")
         if self.APP_ENV == "production":
             if self.SECRET_KEY == "dev-secret-key-change-me":
-                logger.warning(
-                    "SECRET_KEY padrão em produção! Defina uma chave forte via env SECRET_KEY."
+                raise ValueError(
+                    "SECRET_KEY padrão não permitido em produção. "
+                    "Defina SECRET_KEY via variável de ambiente (use scripts/generate-secret-key.sh)."
+                )
+            if self.ADMIN_PASSWORD == "admin":
+                raise ValueError(
+                    "ADMIN_PASSWORD padrão 'admin' não permitido em produção. "
+                    "Defina ADMIN_PASSWORD via variável de ambiente com uma senha segura."
                 )
             if self.CORS_ORIGINS == ["*"]:
-                logger.warning(
-                    "CORS_ORIGINS aberto (*) em produção. Restrinja aos domínios reais."
+                raise ValueError(
+                    "CORS_ORIGINS aberto (*) não permitido em produção. "
+                    "Defina CORS_ORIGINS com os domínios reais (ex: [\"https://seudominio.com.br\"])."
                 )
 
 
