@@ -223,10 +223,10 @@ export default function DispositivoList({ idPaciente, onRefresh }: DispositivoLi
         destroyOnClose
       >
         <DispositivoForm
-          initialValues={editingItem as any}
+          initialValues={editingItem ? (editingItem as any) : undefined}
           onFinish={handleSubmit}
           loading={loading}
-          dispositivoExistente={editingItem as any}
+          dispositivoExistente={editingItem ? (editingItem as any) : undefined}
         />
       </Modal>
 

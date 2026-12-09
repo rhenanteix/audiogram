@@ -55,6 +55,9 @@ export default function DispositivoForm({
 }: DispositivoFormProps) {
   const [form] = Form.useForm()
 
+  const initial = initialValues || {}
+  const dispositivo = dispositivoExistente || null
+
   const mergedValues: Record<string, unknown> = {
     ds_fabricante: '',
     ds_modelo: '',
@@ -71,32 +74,32 @@ export default function DispositivoForm({
     ds_observacoes: '',
   }
 
-  if (initialValues.ds_tipo_origem !== undefined) {
-    mergedValues.ds_tipo_origem = initialValues.ds_tipo_origem
+  if (initial.ds_tipo_origem !== undefined) {
+    mergedValues.ds_tipo_origem = initial.ds_tipo_origem
   }
-  if (initialValues.id_origem !== undefined) {
-    mergedValues.id_origem = initialValues.id_origem
+  if (initial.id_origem !== undefined) {
+    mergedValues.id_origem = initial.id_origem
   }
 
-  if (dispositivoExistente) {
-    mergedValues.ds_fabricante = dispositivoExistente.ds_fabricante || ''
-    mergedValues.ds_modelo = dispositivoExistente.ds_modelo || ''
-    mergedValues.ds_tipo = dispositivoExistente.ds_tipo || ''
-    mergedValues.ds_lateralidade = dispositivoExistente.ds_lateralidade || 'BINAURAL'
-    mergedValues.ds_numero_serie = dispositivoExistente.ds_numero_serie || ''
-    mergedValues.ds_identificador_interno = dispositivoExistente.ds_identificador_interno || ''
-    mergedValues.ds_estilo_tecnologia = dispositivoExistente.ds_estilo_tecnologia || ''
-    mergedValues.ds_canal_configuracao = dispositivoExistente.ds_canal_configuracao || ''
-    mergedValues.dt_prescricao = dispositivoExistente.dt_prescricao
-    mergedValues.dt_entrega = dispositivoExistente.dt_entrega
-    mergedValues.dt_inicio_uso = dispositivoExistente.dt_inicio_uso
-    mergedValues.ds_status = dispositivoExistente.ds_status || 'PRESCRITO'
-    mergedValues.ds_observacoes = dispositivoExistente.ds_observacoes || ''
-    if (dispositivoExistente.ds_tipo_origem !== undefined) {
-      mergedValues.ds_tipo_origem = dispositivoExistente.ds_tipo_origem
+  if (dispositivo) {
+    mergedValues.ds_fabricante = dispositivo.ds_fabricante || ''
+    mergedValues.ds_modelo = dispositivo.ds_modelo || ''
+    mergedValues.ds_tipo = dispositivo.ds_tipo || ''
+    mergedValues.ds_lateralidade = dispositivo.ds_lateralidade || 'BINAURAL'
+    mergedValues.ds_numero_serie = dispositivo.ds_numero_serie || ''
+    mergedValues.ds_identificador_interno = dispositivo.ds_identificador_interno || ''
+    mergedValues.ds_estilo_tecnologia = dispositivo.ds_estilo_tecnologia || ''
+    mergedValues.ds_canal_configuracao = dispositivo.ds_canal_configuracao || ''
+    mergedValues.dt_prescricao = dispositivo.dt_prescricao
+    mergedValues.dt_entrega = dispositivo.dt_entrega
+    mergedValues.dt_inicio_uso = dispositivo.dt_inicio_uso
+    mergedValues.ds_status = dispositivo.ds_status || 'PRESCRITO'
+    mergedValues.ds_observacoes = dispositivo.ds_observacoes || ''
+    if (dispositivo.ds_tipo_origem !== undefined) {
+      mergedValues.ds_tipo_origem = dispositivo.ds_tipo_origem
     }
-    if (dispositivoExistente.id_origem !== undefined) {
-      mergedValues.id_origem = dispositivoExistente.id_origem
+    if (dispositivo.id_origem !== undefined) {
+      mergedValues.id_origem = dispositivo.id_origem
     }
   }
 
@@ -207,7 +210,7 @@ export default function DispositivoForm({
       <Space style={{ marginTop: 16, width: '100%', justifyContent: 'flex-end' }}>
         <Button onClick={() => form.resetFields()}>Limpar</Button>
         <Button type="primary" htmlType="submit" loading={loading}>
-          {dispositivoExistente ? 'Salvar Alterações' : 'Registrar Dispositivo'}
+          {dispositivo ? 'Salvar Alterações' : 'Registrar Dispositivo'}
         </Button>
       </Space>
     </Form>
