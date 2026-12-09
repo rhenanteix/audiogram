@@ -1,0 +1,27 @@
+{
+  "id": "self-hosting/postgresql",
+  "title": "PostgreSQL",
+  "description": "O Audiogram utiliza PostgreSQL como banco de dados em produção. O SQLite é mantido apenas para desenvolvimento e pilotos locais.",
+  "source": "@site/../docs/self-hosting/postgresql.md",
+  "sourceDirName": "self-hosting",
+  "slug": "/self-hosting/postgresql",
+  "permalink": "/audiogram/self-hosting/postgresql",
+  "draft": false,
+  "unlisted": false,
+  "editUrl": "https://github.com/rhenanteix/audiogram/edit/main/../docs/self-hosting/postgresql.md",
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 7,
+  "frontMatter": {
+    "sidebar_position": 7
+  },
+  "sidebar": "selfHosting",
+  "previous": {
+    "title": "SMTP",
+    "permalink": "/audiogram/self-hosting/smtp"
+  },
+  "next": {
+    "title": "Backups",
+    "permalink": "/audiogram/self-hosting/backups"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "self-hosting/dominio-https",
+  "title": "Domínio e HTTPS",
+  "description": "O Audiogram self-hosted utiliza Caddy como proxy reverso, que gerencia certificados SSL/TLS automaticamente via Let's Encrypt.",
+  "source": "@site/../docs/self-hosting/dominio-https.md",
+  "sourceDirName": "self-hosting",
+  "slug": "/self-hosting/dominio-https",
+  "permalink": "/audiogram/self-hosting/dominio-https",
+  "draft": false,
+  "unlisted": false,
+  "editUrl": "https://github.com/rhenanteix/audiogram/edit/main/../docs/self-hosting/dominio-https.md",
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 5,
+  "frontMatter": {
+    "sidebar_position": 5
+  },
+  "sidebar": "selfHosting",
+  "previous": {
+    "title": "Configuração",
+    "permalink": "/audiogram/self-hosting/configuracao"
+  },
+  "next": {
+    "title": "SMTP",
+    "permalink": "/audiogram/self-hosting/smtp"
+  }
+}

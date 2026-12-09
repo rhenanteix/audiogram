@@ -1,0 +1,27 @@
+{
+  "id": "self-hosting/configuracao",
+  "title": "Configuração",
+  "description": "Todas as configurações de produção são feitas via variáveis de ambiente no arquivo .env.prod.",
+  "source": "@site/../docs/self-hosting/configuracao.md",
+  "sourceDirName": "self-hosting",
+  "slug": "/self-hosting/configuracao",
+  "permalink": "/audiogram/self-hosting/configuracao",
+  "draft": false,
+  "unlisted": false,
+  "editUrl": "https://github.com/rhenanteix/audiogram/edit/main/../docs/self-hosting/configuracao.md",
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 4,
+  "frontMatter": {
+    "sidebar_position": 4
+  },
+  "sidebar": "selfHosting",
+  "previous": {
+    "title": "Instalação Rápida",
+    "permalink": "/audiogram/self-hosting/instalacao-rapida"
+  },
+  "next": {
+    "title": "Domínio e HTTPS",
+    "permalink": "/audiogram/self-hosting/dominio-https"
+  }
+}

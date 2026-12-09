@@ -1,0 +1,27 @@
+{
+  "id": "self-hosting/prerequisitos",
+  "title": "Pré-requisitos",
+  "description": "Antes de instalar o Audiogram em produção, certifique-se de que o servidor atende aos requisitos abaixo.",
+  "source": "@site/../docs/self-hosting/prerequisitos.md",
+  "sourceDirName": "self-hosting",
+  "slug": "/self-hosting/prerequisitos",
+  "permalink": "/audiogram/self-hosting/prerequisitos",
+  "draft": false,
+  "unlisted": false,
+  "editUrl": "https://github.com/rhenanteix/audiogram/edit/main/../docs/self-hosting/prerequisitos.md",
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 2,
+  "frontMatter": {
+    "sidebar_position": 2
+  },
+  "sidebar": "selfHosting",
+  "previous": {
+    "title": "Visão Geral da Arquitetura",
+    "permalink": "/audiogram/self-hosting/arquitetura"
+  },
+  "next": {
+    "title": "Instalação Rápida",
+    "permalink": "/audiogram/self-hosting/instalacao-rapida"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "id": "self-hosting/atualizacao",
+  "title": "Atualização e Rollback",
+  "description": "Atualização",
+  "source": "@site/../docs/self-hosting/atualizacao.md",
+  "sourceDirName": "self-hosting",
+  "slug": "/self-hosting/atualizacao",
+  "permalink": "/audiogram/self-hosting/atualizacao",
+  "draft": false,
+  "unlisted": false,
+  "editUrl": "https://github.com/rhenanteix/audiogram/edit/main/../docs/self-hosting/atualizacao.md",
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 9,
+  "frontMatter": {
+    "sidebar_position": 9
+  },
+  "sidebar": "selfHosting",
+  "previous": {
+    "title": "Backups",
+    "permalink": "/audiogram/self-hosting/backups"
+  },
+  "next": {
+    "title": "Segurança",
+    "permalink": "/audiogram/self-hosting/seguranca"
+  }
+}

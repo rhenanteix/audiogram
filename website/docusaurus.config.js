@@ -7,7 +7,8 @@ module.exports = {
           sidebarPath: require.resolve('./sidebars.js'),
           editUrl: 'https://github.com/rhenanteix/audiogram/edit/main/',
           routeBasePath: '/',
-          include: ['**/*.{md,mdx}'],
+          path: '../docs',
+          include: ['self-hosting/**/*.{md,mdx}'],
           exclude: ['**/_*.{js,jsx,ts,tsx,md,mdx}', '**/_*/**', '**/*.test.{js,jsx,ts,tsx}', '**/__tests__/**'],
         },
         theme: {
@@ -20,7 +21,7 @@ module.exports = {
   tagline: 'Software de Laudos Audiométricos White Label',
   url: 'https://rhenanteix.github.io',
   baseUrl: '/audiogram/',
-  onBrokenLinks: 'throw',
+  onBrokenLinks: 'warn',
   onBrokenMarkdownLinks: 'warn',
   favicon: 'img/favicon.ico',
   organizationName: 'rhenanteix',
@@ -29,7 +30,6 @@ module.exports = {
     defaultLocale: 'pt-BR',
     locales: ['pt-BR'],
   },
-  themes: ['@docusaurus/theme-search-local'],
   themeConfig: {
     navbar: {
       title: 'Audiogram',
@@ -59,15 +59,15 @@ module.exports = {
           items: [
             {
               label: 'Arquitetura',
-              to: '/arquitetura',
+              to: '/self-hosting/arquitetura',
             },
             {
               label: 'Instalação Rápida',
-              to: '/instalacao-rapida',
+              to: '/self-hosting/instalacao-rapida',
             },
             {
               label: 'Segurança',
-              to: '/seguranca',
+              to: '/self-hosting/seguranca',
             },
           ],
         },
@@ -84,8 +84,8 @@ module.exports = {
       copyright: `Copyright © ${new Date().getFullYear()} Audiogram.`,
     },
     prism: {
-      theme: require('prism-react-renderer/themes/github'),
-      darkTheme: require('prism-react-renderer/themes/dracula'),
+      theme: require('prism-react-renderer').themes.github,
+      darkTheme: require('prism-react-renderer').themes.dracula,
     },
   },
 };

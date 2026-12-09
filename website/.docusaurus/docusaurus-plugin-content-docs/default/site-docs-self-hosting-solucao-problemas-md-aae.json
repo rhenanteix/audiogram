@@ -1,0 +1,23 @@
+{
+  "id": "self-hosting/solucao-problemas",
+  "title": "Solução de Problemas",
+  "description": "Caddy não inicia",
+  "source": "@site/../docs/self-hosting/solucao-problemas.md",
+  "sourceDirName": "self-hosting",
+  "slug": "/self-hosting/solucao-problemas",
+  "permalink": "/audiogram/self-hosting/solucao-problemas",
+  "draft": false,
+  "unlisted": false,
+  "editUrl": "https://github.com/rhenanteix/audiogram/edit/main/../docs/self-hosting/solucao-problemas.md",
+  "tags": [],
+  "version": "current",
+  "sidebarPosition": 11,
+  "frontMatter": {
+    "sidebar_position": 11
+  },
+  "sidebar": "selfHosting",
+  "previous": {
+    "title": "Segurança",
+    "permalink": "/audiogram/self-hosting/seguranca"
+  }
+}
