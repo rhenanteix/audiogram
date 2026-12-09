@@ -1,0 +1,125 @@
+version: '3.8'
+
+services:
+  # ── PostgreSQL (banco de produção) ──────────────────────────────────────────
+  db:
+    image: docker.io/library/postgres:16-alpine
+    container_name: audiogram-db
+    restart: always
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-audiogram}
+      POSTGRES_USER: ${POSTGRES_USER:-audiogram}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - audiogram-net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-audiogram} -d ${POSTGRES_DB:-audiogram}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+
+  # ── Backend FastAPI ─────────────────────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: audiogram-backend:prod
+    container_name: audiogram-backend
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      - DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-audiogram}:${POSTGRES_PASSWORD:-change-me}@db:5432/${POSTGRES_DB:-audiogram}
+      - SECRET_KEY=${SECRET_KEY}
+      - APP_ENV=production
+      - APP_BASE_URL=${APP_BASE_URL}
+      - CORS_ORIGINS=${CORS_ORIGINS}
+      - RUN_MIGRATIONS=true
+      - AUDIOGRAM_LICENSE_KEY=${AUDIOGRAM_LICENSE_KEY:-}
+      - REQUIRE_EMAIL_VERIFICATION=${REQUIRE_EMAIL_VERIFICATION:-false}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - SMTP_FROM=${SMTP_FROM:-}
+      - DEFAULT_TENANT_SLUG=${DEFAULT_TENANT_SLUG:-clinica}
+      - TENANT_HEADER=X-Tenant-ID
+    volumes:
+      - backend_data:/app/data
+    networks:
+      - audiogram-net
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/')"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+    entrypoint: ["/app/entrypoint-prod.sh"]
+
+  # ── Frontend React + Nginx ──────────────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_URL: ${VITE_API_URL:-/api}
+    image: audiogram-frontend:prod
+    container_name: audiogram-frontend
+    restart: always
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      - BACKEND_UPSTREAM=http://backend:8000
+    networks:
+      - audiogram-net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # ── Caddy Proxy Reverso (HTTPS automático) ──────────────────────────────────
+  caddy:
+    image: docker.io/library/caddy:2-alpine
+    container_name: audiogram-caddy
+    restart: always
+    depends_on:
+      frontend:
+        condition: service_healthy
+      backend:
+        condition: service_healthy
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - audiogram-net
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:2019/metrics"]
+      interval: 30s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+volumes:
+  postgres_data:
+    driver: local
+  caddy_data:
+    driver: local
+  caddy_config:
+    driver: local
+  backend_data:
+    driver: local
+
+networks:
+  audiogram-net:
+    driver: bridge

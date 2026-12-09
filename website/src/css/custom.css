@@ -1,0 +1,23 @@
+/**
+ * CSS personalizado para o site de documentação do Audiogram
+ */
+
+:root {
+  --ifm-color-primary: #667eea;
+  --ifm-color-primary-dark: #5568d3;
+  --ifm-color-primary-darker: #4a5cc9;
+  --ifm-color-primary-darkest: #3a4ab0;
+  --ifm-color-primary-light: #7a8cee;
+  --ifm-color-primary-lighter: #8ea1f1;
+  --ifm-color-primary-lightest: #c2d0f8;
+}
+
+.navbar__title {
+  font-weight: 700;
+  font-size: 1.5rem;
+}
+
+.hero__title {
+  font-size: 2.5rem;
+  font-weight: 700;
+}

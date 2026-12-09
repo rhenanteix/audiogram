@@ -76,7 +76,8 @@ def _startup_migrations_and_seed() -> None:
             command.upgrade(Config("alembic.ini"), "head")
             logger.info("Migrations aplicadas no startup (alembic upgrade head).")
         except Exception as exc:  # noqa: BLE001
-            logger.warning("Falha ao aplicar migrations no startup: %s", exc)
+            logger.error("FALHA CRÍTICA: não foi possível aplicar migrações. Encerrando.")
+            raise
 
     # 2. Seed (tenant padrão + admin) — roda sempre, usa SessionLocal do app
     try:
@@ -89,6 +90,9 @@ def _startup_migrations_and_seed() -> None:
         init_db(engine_=engine)
         logger.info("Seed (tenant + admin) verificado/aplicado no startup.")
     except Exception as exc:  # noqa: BLE001
+        if settings.APP_ENV == "production":
+            logger.error("FALHA CRÍTICA: não foi possível aplicar seed. Encerrando.")
+            raise
         logger.warning("Falha ao rodar seed no startup: %s", exc)
 
 

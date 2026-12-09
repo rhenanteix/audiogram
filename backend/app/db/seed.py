@@ -20,7 +20,7 @@ PERFIS = [
 DEFAULT_TENANT_SLUG = settings.DEFAULT_TENANT_SLUG
 DEFAULT_TENANT_NAME = "Clínica Audiogram"
 ADMIN_LOGIN = "admin"
-ADMIN_SENHA = "admin"
+ADMIN_SENHA = settings.ADMIN_PASSWORD
 
 
 def init_db(engine_=None, session=None) -> None:

@@ -1,0 +1,15 @@
+# Caddyfile — Audiogram Self-Hosted Production
+# Substitua SEU_DOMINIO pelo domínio real do seu servidor.
+# O Caddy gerencia HTTPS automaticamente (Let's Encrypt).
+
+{$DOMAIN} {
+    # Redirecionamento HTTP → HTTPS é automático no Caddy.
+
+    # Proxy da API para o backend FastAPI
+    handle_path /api/* {
+        reverse_proxy backend:8000
+    }
+
+    # Proxy do restante para o frontend React (Nginx)
+    reverse_proxy frontend:8080
+}
