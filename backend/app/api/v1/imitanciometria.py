@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.dependencies import get_db, get_current_user, get_current_tenant, require_escrita
-from app.db.models import User, Tenant
+from app.db.models import User, Tenant, TriagemAuditiva, Exame
 from app.schemas.imitanciometria import (
     ImitanciometriaCreate, ImitanciometriaUpdate, ImitanciometriaCorrecao,
     ImitanciometriaResponse, ImitanciometriaListResponse
@@ -16,6 +16,30 @@ import logging
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/imitanciometrias", tags=["Imitanciometria"])
+
+
+def _validate_fk_references_imit(db: Session, id_tenant: int, id_triagem_relacionada: Optional[int], id_exame_relacionado: Optional[int]) -> None:
+    """Valida se as chaves estrangeiras referenciadas existem, evitando erro 500 de FK violation."""
+    if id_triagem_relacionada is not None:
+        triagem = db.query(TriagemAuditiva).filter(
+            TriagemAuditiva.id_triagem == id_triagem_relacionada,
+            TriagemAuditiva.id_tenant == id_tenant,
+        ).first()
+        if not triagem:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Triagem relacionada (id={id_triagem_relacionada}) não encontrada para este tenant.",
+            )
+    if id_exame_relacionado is not None:
+        exame = db.query(Exame).filter(
+            Exame.id_exame == id_exame_relacionado,
+            Exame.id_tenant == id_tenant,
+        ).first()
+        if not exame:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Exame relacionado (id={id_exame_relacionado}) não encontrado para este tenant.",
+            )
 
 
 def _handle_db_error(exc: Exception, operacao: str) -> HTTPException:
@@ -33,6 +57,12 @@ def criar_imitanciometria(
 ):
     """Cria uma nova imitanciometria para o paciente."""
     try:
+        _validate_fk_references_imit(
+            db,
+            current_tenant.id_tenant,
+            data.id_triagem_relacionada,
+            data.id_exame_relacionado,
+        )
         repo = ImitanciometriaRepository(db)
         imit = repo.create(
             id_tenant=current_tenant.id_tenant,
@@ -47,6 +77,8 @@ def criar_imitanciometria(
         record_audit(db, "CREATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Imitanciometria criada (paciente {id_paciente})")
         
         return imit
+    except HTTPException:
+        raise
     except Exception as exc:
         db.rollback()
         raise _handle_db_error(exc, "criar")
@@ -96,6 +128,13 @@ def atualizar_imitanciometria(
         if not imit:
             raise HTTPException(status_code=404, detail="Imitanciometria não encontrada")
         
+        _validate_fk_references_imit(
+            db,
+            current_tenant.id_tenant,
+            data.id_triagem_relacionada,
+            data.id_exame_relacionado,
+        )
+        
         imit = repo.update(imit, data)
         db.commit()
         db.refresh(imit)
@@ -123,6 +162,13 @@ def corrigir_imitanciometria(
         imit_original = repo.get_by_id_with_medidas(current_tenant.id_tenant, id_imitanciometria)
         if not imit_original:
             raise HTTPException(status_code=404, detail="Imitanciometria original não encontrada")
+        
+        _validate_fk_references_imit(
+            db,
+            current_tenant.id_tenant,
+            data.id_triagem_relacionada,
+            data.id_exame_relacionado,
+        )
         
         imit = repo.corrigir(imit_original, current_user.id_usuario, data)
         db.commit()

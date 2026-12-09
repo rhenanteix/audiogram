@@ -4,7 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.orm import Session
 
 from app.dependencies import get_db, get_current_user, get_current_tenant, require_escrita
-from app.db.models import User, Tenant
+from app.db.models import User, Tenant, Exame, Encaminhamento
 from app.schemas.triagem import (
     TriagemCreate, TriagemUpdate, TriagemCorrecao, TriagemResponse, TriagemListResponse
 )
@@ -15,6 +15,30 @@ import logging
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/triagens", tags=["Triagens Auditivas"])
+
+
+def _validate_fk_references(db: Session, id_tenant: int, id_exame_relacionado: Optional[int], id_encaminhamento_gerado: Optional[int]) -> None:
+    """Valida se as chaves estrangeiras referenciadas existem, evitando erro 500 de FK violation."""
+    if id_exame_relacionado is not None:
+        exame = db.query(Exame).filter(
+            Exame.id_exame == id_exame_relacionado,
+            Exame.id_tenant == id_tenant,
+        ).first()
+        if not exame:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Exame relacionado (id={id_exame_relacionado}) não encontrado para este tenant.",
+            )
+    if id_encaminhamento_gerado is not None:
+        enc = db.query(Encaminhamento).filter(
+            Encaminhamento.id_encaminhamento == id_encaminhamento_gerado,
+            Encaminhamento.id_tenant == id_tenant,
+        ).first()
+        if not enc:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Encaminhamento gerado (id={id_encaminhamento_gerado}) não encontrado para este tenant.",
+            )
 
 
 def _handle_db_error(exc: Exception, operacao: str) -> HTTPException:
@@ -32,6 +56,12 @@ def criar_triagem(
 ):
     """Cria uma nova triagem auditiva para o paciente."""
     try:
+        _validate_fk_references(
+            db,
+            current_tenant.id_tenant,
+            data.id_exame_relacionado,
+            data.id_encaminhamento_gerado,
+        )
         repo = TriagemRepository(db)
         triagem = repo.create(
             id_tenant=current_tenant.id_tenant,
@@ -46,6 +76,8 @@ def criar_triagem(
         record_audit(db, "CREATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Triagem criada (paciente {id_paciente})")
         
         return triagem
+    except HTTPException:
+        raise
     except Exception as exc:
         db.rollback()
         raise _handle_db_error(exc, "criar")
@@ -95,6 +127,13 @@ def atualizar_triagem(
         if not triagem:
             raise HTTPException(status_code=404, detail="Triagem não encontrada")
         
+        _validate_fk_references(
+            db,
+            current_tenant.id_tenant,
+            data.id_exame_relacionado,
+            data.id_encaminhamento_gerado,
+        )
+        
         triagem = repo.update(triagem, data)
         db.commit()
         db.refresh(triagem)
@@ -123,6 +162,13 @@ def corrigir_triagem(
         triagem_original = repo.get_by_id(current_tenant.id_tenant, id_triagem)
         if not triagem_original:
             raise HTTPException(status_code=404, detail="Triagem original não encontrada")
+        
+        _validate_fk_references(
+            db,
+            current_tenant.id_tenant,
+            data.id_exame_relacionado,
+            data.id_encaminhamento_gerado,
+        )
         
         triagem = repo.corrigir(triagem_original, current_user.id_usuario, data)
         db.commit()
