@@ -155,11 +155,16 @@ def buscar_timeline(
         raise HTTPException(status_code=403, detail="Paciente não pertence a este tenant.")
 
     # Montar timeline composta (exames, laudos, queixas, retornos, encaminhamentos, planos, triagens, imitanciometrias)
+    timeline_items = []
     try:
         timeline_items = repo.montar_timeline_completa(db, id_paciente, current_tenant.id_tenant)
     except Exception as e:
         logger.warning("Erro ao montar timeline completa: %s", e)
-        timeline_items = _montar_timeline_basica(db, id_paciente, current_tenant.id_tenant)
+        try:
+            timeline_items = _montar_timeline_basica(db, id_paciente, current_tenant.id_tenant)
+        except Exception as e2:
+            logger.warning("Erro ao montar timeline basica: %s", e2)
+            timeline_items = []
 
     # Filtrar por tipos se especificado
     if tipos:
