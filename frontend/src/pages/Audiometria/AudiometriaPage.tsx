@@ -14,6 +14,10 @@ import SpeechAudiometryInput from './SpeechAudiometryInput'
 import type { AudiometryData, HearingLossType, HearingLossGrade } from '@/types'
 import { calculatePTA, classifyHearingLoss } from '@/types'
 import {
+  buscarPacientePorId,
+  buscarPacientes,
+} from '@/api/pacienteService'
+import {
   buscarExamePorAtendimento,
   buscarExamePorId,
   criarExameAudiometria,
@@ -258,6 +262,9 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
   )
   const [nmPaciente, setNmPaciente] = useState('')
   const [dtNascimento, setDtNascimento] = useState<string | null>(null)
+  const [pacientesOptions, setPacientesOptions] = useState<{ value: number; label: string }[]>([])
+  const [pacientesLoading, setPacientesLoading] = useState(false)
+  const [semPacientes, setSemPacientes] = useState(false)
 
   const [data, setData] = useState<AudiometryData>(emptyData())
   const [idExame, setIdExame] = useState<number | null>(idExameParam)
@@ -278,9 +285,20 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
   const hasPatientName = !!nmPaciente && nmPaciente.trim() !== ''
 
   // Atualiza o prontuário/atendimento sem limpar os demais campos.
-  // (O reset a cada alteração apagava nome, nascimento e limiares ao digitar.)
   function handlePacienteChange(value: number | null) {
     setCdPaciente(value)
+    if (value) {
+      const p = pacientesOptions.find((o) => o.value === value)
+      if (p) {
+        // Extrair nome do label (antes do parênteses)
+        const nome = p.label.split(' (')[0]
+        setNmPaciente(nome)
+      }
+      buscarPacientePorId(value).then((paciente) => {
+        setNmPaciente(paciente.nm_paciente)
+        setDtNascimento(paciente.dt_nascimento ?? null)
+      }).catch(() => {/* silencioso */})
+    }
   }
 
   function handleAtendimentoChange(value: number | null) {
@@ -320,6 +338,27 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
       .catch(() => {/* sem exame existente */ })
       .finally(() => setLoading(false))
   }, [idExameParam, cdAtendimento])
+
+  // Carrega lista de pacientes para o Select de identificação
+  useEffect(() => {
+    setPacientesLoading(true)
+    buscarPacientes()
+      .then((res) => {
+        const items = res.items ?? []
+        setSemPacientes(items.length === 0)
+        setPacientesOptions(
+          items.map((p) => ({
+            value: p.id_paciente,
+            label: `${p.nm_paciente} (${p.ds_documento || 'sem documento'})`,
+          }))
+        )
+      })
+      .catch(() => {
+        setSemPacientes(true)
+        setPacientesOptions([])
+      })
+      .finally(() => setPacientesLoading(false))
+  }, [])
 
   async function salvar() {
     if (!hasPatientName) {
@@ -463,13 +502,33 @@ export default function AudiometriaPage({ cdPaciente: cdPacienteProp, cdAtendime
             <Text strong style={{ display: 'block', marginBottom: 6 }}>
               <span style={{ color: '#ff4d4f' }}>*</span> Nome do Paciente
             </Text>
-            <Input
-              placeholder="Nome completo do paciente"
-              value={nmPaciente}
-              onChange={(e) => setNmPaciente(e.target.value)}
-              status={!hasPatientName ? 'warning' : undefined}
-              maxLength={200}
-            />
+            {semPacientes ? (
+              <Alert
+                message="Nenhum paciente cadastrado"
+                description="Cadastre um paciente primeiro no menu Pacientes antes de criar um exame de audiometria."
+                type="warning"
+                showIcon
+                style={{ width: '100%' }}
+              />
+            ) : (
+              <Select
+                style={{ width: '100%' }}
+                placeholder="Selecione o paciente"
+                value={cdPaciente ?? undefined}
+                onChange={handlePacienteChange}
+                allowClear
+                options={pacientesOptions}
+                loading={pacientesLoading}
+                status={!cdPaciente && !semPacientes ? 'warning' : undefined}
+                filterOption={false}
+              >
+                {pacientesOptions.map((opt) => (
+                  <Select.Option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </Select.Option>
+                ))}
+              </Select>
+            )}
           </Col>
           <Col xs={24} sm={12} md={6}>
             <Text strong style={{ display: 'block', marginBottom: 6 }}>Data de Nascimento</Text>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Table, Button, Tag, Space, Typography, App, Input, Modal, Form, Select, DatePicker } from 'antd'
-import { PlusOutlined, EyeOutlined, ReloadOutlined, SearchOutlined, EditOutlined, CloseOutlined } from '@ant-design/icons'
+import { PlusOutlined, EyeOutlined, ReloadOutlined, SearchOutlined, EditOutlined, DeleteOutlined, BookOutlined } from '@ant-design/icons'
 import { useNavigate } from 'react-router-dom'
 import dayjs from 'dayjs'
 import {
@@ -73,6 +73,9 @@ export default function PacientesPage() {
   const handleCreate = () => {
     setEditingPaciente(null)
     form.resetFields()
+    // Gera documento automático no estilo Aud-123 (número aleatório de 3 dígitos)
+    const numero = Math.floor(100 + Math.random() * 900).toString()
+    form.setFieldsValue({ ds_documento: `Aud-${numero}` })
     setModalVisible(true)
   }
 
@@ -222,7 +225,7 @@ export default function PacientesPage() {
     {
       title: 'Ações',
       key: 'acoes',
-      width: 180,
+      width: 200,
       render: (_: unknown, r: PacienteResponse) => (
         <Space wrap>
           <Button size="small" type="primary" icon={<EyeOutlined />} onClick={() => abrirProntuario(r)}>
@@ -231,8 +234,11 @@ export default function PacientesPage() {
           <Button size="small" icon={<EditOutlined />} onClick={() => handleEdit(r)}>
             Editar
           </Button>
-          <Button size="small" danger icon={<CloseOutlined />} onClick={() => handleArchive(r)}>
+          <Button size="small" danger icon={<BookOutlined />} onClick={() => handleArchive(r)}>
             Arquivar
+          </Button>
+          <Button size="small" danger icon={<DeleteOutlined />} onClick={() => handleArchive(r)}>
+            Desativar
           </Button>
         </Space>
       ),

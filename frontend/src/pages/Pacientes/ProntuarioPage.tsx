@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Tabs, Typography, App, Button, Space, Tag, Card, Divider, Avatar, Modal, Form, Input, Select, DatePicker, message, Alert, Spin, Empty } from 'antd'
-import { PlusOutlined, EditOutlined, CloseOutlined, EyeOutlined, ReloadOutlined, ClockCircleOutlined, FileTextOutlined, UserOutlined, SendOutlined, CalendarOutlined, ExclamationCircleOutlined, CheckOutlined } from '@ant-design/icons'
+import { Tabs, Typography, App, Button, Space, Tag, Card, Divider, Avatar, Modal, Form, Input, Select, DatePicker, Row, Col, message, Alert, Spin, Empty } from 'antd'
+import { PlusOutlined, EditOutlined, DeleteOutlined, CloseOutlined, EyeOutlined, ReloadOutlined, ClockCircleOutlined, FileTextOutlined, UserOutlined, SendOutlined, CalendarOutlined, ExclamationCircleOutlined, CheckOutlined, BookOutlined } from '@ant-design/icons'
 import { useParams, useNavigate } from 'react-router-dom'
 import {
   buscarPacientePorId,
@@ -23,6 +23,8 @@ import {
   criarPlano,
   atualizarPlano,
   arquivarPlano,
+  atualizarPaciente,
+  arquivarPaciente,
   type PacienteResponse,
   type TimelineItem,
   type ItemComparacao,
@@ -137,6 +139,57 @@ export default function ProntuarioPage() {
   const [planoModalVisible, setPlanoModalVisible] = useState(false)
   const [editingPlano, setEditingPlano] = useState<PlanoAcompanhamentoResponse | null>(null)
   const [planoForm] = Form.useForm()
+
+  // ── Paciente: editar/deletar ───────────────────────────────────────────────
+  const [editarPacienteModalVisible, setEditarPacienteModalVisible] = useState(false)
+  const [deletarPacienteModalVisible, setDeletarPacienteModalVisible] = useState(false)
+  const [editarPacienteForm] = Form.useForm<{ nm_paciente: string; ds_sexo: string; dt_nascimento: any; ds_documento: string; ds_email: string; ds_telefone: string; ds_endereco: string; ds_observacoes: string }>()
+
+  const handleEditarPaciente = () => {
+    if (!paciente) return
+    editarPacienteForm.setFieldsValue({
+      nm_paciente: paciente.nm_paciente,
+      ds_sexo: paciente.ds_sexo || '',
+      dt_nascimento: paciente.dt_nascimento ? new Date(paciente.dt_nascimento) : null,
+      ds_documento: paciente.ds_documento || '',
+      ds_email: paciente.ds_email || '',
+      ds_telefone: paciente.ds_telefone || '',
+      ds_endereco: paciente.ds_endereco || '',
+      ds_observacoes: paciente.ds_observacoes || '',
+    })
+    setEditarPacienteModalVisible(true)
+  }
+
+  const handleSalvarPaciente = async (values: any) => {
+    try {
+      await atualizarPaciente(parseInt(id_paciente!), {
+        nm_paciente: values.nm_paciente,
+        ds_sexo: values.ds_sexo,
+        dt_nascimento: values.dt_nascimento ? values.dt_nascimento.format('YYYY-MM-DD') : undefined,
+        ds_documento: values.ds_documento || undefined,
+        ds_email: values.ds_email || undefined,
+        ds_telefone: values.ds_telefone || undefined,
+        ds_endereco: values.ds_endereco || undefined,
+        ds_observacoes: values.ds_observacoes || undefined,
+      })
+      notification.success({ message: 'Paciente atualizado.' })
+      setEditarPacienteModalVisible(false)
+      loadData()
+    } catch {
+      notification.error({ message: 'Erro ao atualizar paciente.' })
+    }
+  }
+
+  const handleDeletarPaciente = async () => {
+    try {
+      await arquivarPaciente(parseInt(id_paciente!))
+      notification.success({ message: 'Paciente desativado (arquivado).' })
+      setDeletarPacienteModalVisible(false)
+      navigate('/pacientes')
+    } catch {
+      notification.error({ message: 'Erro ao desativar paciente.' })
+    }
+  }
 
   const loadData = async () => {
     if (!id_paciente) return
@@ -925,6 +978,82 @@ export default function ProntuarioPage() {
           </Space>
         </Form>
       </Modal>
+
+      {/* Editar Paciente Modal */}
+      <Modal
+        title="Editar Paciente"
+        open={editarPacienteModalVisible}
+        onCancel={() => { setEditarPacienteModalVisible(false); editarPacienteForm.resetFields(); }}
+        footer={null}
+        width={600}
+        destroyOnClose
+      >
+        <Form form={editarPacienteForm} layout="vertical" onFinish={handleSalvarPaciente}>
+          <Form.Item name="nm_paciente" label="Nome do Paciente *" rules={[{ required: true, message: 'Informe o nome' }]}>
+            <Input placeholder="Nome completo" />
+          </Form.Item>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="ds_sexo" label="Sexo">
+                <Select options={[
+                  { value: 'M', label: 'Masculino' },
+                  { value: 'F', label: 'Feminino' },
+                  { value: 'O', label: 'Outro' },
+                ]} />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="dt_nascimento" label="Data de Nascimento">
+                <DatePicker picker="date" format="DD/MM/YYYY" placeholder="Selecione a data" />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Form.Item name="ds_documento" label="Documento (CPF/CNS)">
+            <Input placeholder="Documento do paciente" />
+          </Form.Item>
+          <Row gutter={16}>
+            <Col span={12}>
+              <Form.Item name="ds_email" label="E-mail">
+                <Input placeholder="E-mail" />
+              </Form.Item>
+            </Col>
+            <Col span={12}>
+              <Form.Item name="ds_telefone" label="Telefone">
+                <Input placeholder="Telefone" />
+              </Form.Item>
+            </Col>
+          </Row>
+          <Form.Item name="ds_endereco" label="Endereço">
+            <Input placeholder="Endereço" />
+          </Form.Item>
+          <Form.Item name="ds_observacoes" label="Observações">
+            <Input.TextArea rows={3} placeholder="Observações" />
+          </Form.Item>
+          <Space style={{ marginTop: 16, width: '100%', justifyContent: 'flex-end' }}>
+            <Button onClick={() => { setEditarPacienteModalVisible(false); editarPacienteForm.resetFields(); }}>Cancelar</Button>
+            <Button type="primary" htmlType="submit">Salvar Alterações</Button>
+          </Space>
+        </Form>
+      </Modal>
+
+      {/* Deletar/Desativar Paciente Modal */}
+      <Modal
+        title="Desativar Paciente"
+        open={deletarPacienteModalVisible}
+        onCancel={() => setDeletarPacienteModalVisible(false)}
+        footer={null}
+        width={500}
+        destroyOnClose
+      >
+        <div style={{ padding: 24 }}>
+          <Typography.Text type="warning">Tem certeza que deseja desativar este paciente?</Typography.Text>
+          <Typography.Text style={{ marginTop: 8 }}>O paciente será marcado como inativo e não aparecerá nas listas ativas.</Typography.Text>
+        </div>
+        <Space style={{ marginTop: 24, width: '100%', justifyContent: 'flex-end' }}>
+          <Button onClick={() => setDeletarPacienteModalVisible(false)}>Cancelar</Button>
+          <Button type="primary" danger icon={<DeleteOutlined />} onClick={handleDeletarPaciente}>Desativar Paciente</Button>
+        </Space>
+      </Modal>
     </>
   )
 
@@ -955,6 +1084,8 @@ export default function ProntuarioPage() {
         </div>
         <Space wrap>
           <Button icon={<ReloadOutlined />} onClick={loadData}>Atualizar</Button>
+          <Button icon={<EditOutlined />} onClick={handleEditarPaciente}>Editar Paciente</Button>
+          <Button icon={<BookOutlined />} onClick={() => setDeletarPacienteModalVisible(true)}>Desativar</Button>
           <Button icon={<EyeOutlined />} type="primary" onClick={handleExportarHistorico}>Exportar Histórico</Button>
         </Space>
       </Space>

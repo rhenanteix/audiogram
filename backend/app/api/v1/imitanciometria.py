@@ -35,7 +35,7 @@ def criar_imitanciometria(
     db.refresh(imit)
     
     # Auditoria
-    record_audit(db, current_user, "CREATE", "imitanciometria", imit.id_imitanciometria, {"paciente_id": id_paciente})
+    record_audit(db, "CREATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Imitanciometria criada (paciente {id_paciente})")
     
     return imit
 
@@ -87,7 +87,7 @@ def atualizar_imitanciometria(
     db.commit()
     db.refresh(imit)
     
-    record_audit(db, current_user, "UPDATE", "imitanciometria", imit.id_imitanciometria, {"paciente_id": imit.id_paciente})
+    record_audit(db, "UPDATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Imitanciometria atualizada (paciente {imit.id_paciente})")
     
     return imit
 
@@ -110,11 +110,7 @@ def corrigir_imitanciometria(
     db.commit()
     db.refresh(imit)
     
-    record_audit(db, current_user, "CORRECAO", "imitanciometria", imit.id_imitanciometria, {
-        "original_id": id_imitanciometria,
-        "paciente_id": imit.id_paciente,
-        "motivo": data.ds_motivo_correcao
-    })
+    record_audit(db, "CORRECAO", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Correção de imitanciometria {id_imitanciometria} (paciente {imit.id_paciente}): {data.ds_motivo_correcao}")
     
     return imit
 
@@ -135,4 +131,4 @@ def arquivar_imitanciometria(
     repo.delete(imit)
     db.commit()
     
-    record_audit(db, current_user, "DELETE", "imitanciometria", id_imitanciometria, {"paciente_id": imit.id_paciente})
+    record_audit(db, "DELETE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Imitanciometria arquivada {id_imitanciometria} (paciente {imit.id_paciente})")

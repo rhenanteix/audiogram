@@ -34,7 +34,7 @@ def criar_triagem(
     db.refresh(triagem)
     
     # Auditoria
-    record_audit(db, current_user, "CREATE", "triagem", triagem.id_triagem, {"paciente_id": id_paciente})
+    record_audit(db, "CREATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Triagem criada (paciente {id_paciente})")
     
     return triagem
 
@@ -86,7 +86,7 @@ def atualizar_triagem(
     db.commit()
     db.refresh(triagem)
     
-    record_audit(db, current_user, "UPDATE", "triagem", triagem.id_triagem, {"paciente_id": triagem.id_paciente})
+    record_audit(db, "UPDATE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Triagem atualizada (paciente {triagem.id_paciente})")
     
     return triagem
 
@@ -109,11 +109,7 @@ def corrigir_triagem(
     db.commit()
     db.refresh(triagem)
     
-    record_audit(db, current_user, "CORRECAO", "triagem", triagem.id_triagem, {
-        "original_id": id_triagem,
-        "paciente_id": triagem.id_paciente,
-        "motivo": data.ds_motivo_correcao
-    })
+    record_audit(db, "CORRECAO", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Correção de triagem {id_triagem} (paciente {triagem.id_paciente}): {data.ds_motivo_correcao}")
     
     return triagem
 
@@ -134,4 +130,4 @@ def arquivar_triagem(
     repo.delete(triagem)
     db.commit()
     
-    record_audit(db, current_user, "DELETE", "triagem", id_triagem, {"paciente_id": triagem.id_paciente})
+    record_audit(db, "DELETE", id_tenant=current_tenant.id_tenant, id_usuario=current_user.id_usuario, detalhes=f"Triagem arquivada {id_triagem} (paciente {triagem.id_paciente})")
