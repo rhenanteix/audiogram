@@ -40,3 +40,7 @@ npm-debug.log*
 .DS_Store
 *.suo
 *.sw?
+
+# Docusaurus build output
+website/build/
+website/.docusaurus/

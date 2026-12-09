@@ -1,1 +1,0 @@
-"use strict";(Array.isArray(globalThis.webpackChunkaudiogram_docs)?globalThis.webpackChunkaudiogram_docs:globalThis.webpackChunkaudiogram_docs=[]).push([[317],{2308(a){a.exports=JSON.parse('{"metadata":{"permalink":"/audiogram/blog","page":1,"postsPerPage":10,"totalPages":1,"totalCount":0,"blogDescription":"Blog","blogTitle":"Blog"}}')}}]);
