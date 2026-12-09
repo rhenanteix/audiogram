@@ -15,6 +15,14 @@ class TipoEventoTimeline(str, enum.Enum):
     PLANO = "PLANO"
     TRIAGEM = "TRIAGEM"
     IMITANCIOMETRIA = "IMITANCIOMETRIA"
+    DISPOSITIVO = "DISPOSITIVO"
+    ADAPTACAO = "ADAPTACAO"
+    ENTREGA = "ENTREGA"
+    AJUSTE = "AJUSTE"
+    DEVOLUCAO = "DEVOLUCAO"
+    ACOMPANHAMENTO_SUBJETIVO = "ACOMPANHAMENTO_SUBJETIVO"
+    QUESTIONARIO = "QUESTIONARIO"
+    REVISAO = "REVISAO"
 
 
 class Tenant(Base):
@@ -296,6 +304,7 @@ class Paciente(Base):
     planos = relationship("PlanoAcompanhamento", back_populates="paciente")
     triagens = relationship("TriagemAuditiva", back_populates="paciente")
     imitanciometrias = relationship("Imitanciometria", back_populates="paciente")
+    dispositivos = relationship("DispositivoAuditivo", back_populates="paciente")
     timeline_eventos = relationship("TimelineEvento", back_populates="paciente")
 
     def __repr__(self):
@@ -594,3 +603,364 @@ class TimelineEvento(Base):
 
     def __repr__(self):
         return f"<TimelineEvento id={self.id_evento} tipo={self.ds_tipo} paciente={self.id_paciente}>"
+
+
+# ── Fase 3: Reabilitação Auditiva e Aparelhos ──────────────────────────────────
+
+class StatusDispositivo(str, enum.Enum):
+    PRESCRITO = "PRESCRITO"
+    EM_TESTE = "EM_TESTE"
+    ENTREGUE = "ENTREGUE"
+    AJUSTADO = "AJUSTADO"
+    EM_ACOMPANHAMENTO = "EM_ACOMPANHAMENTO"
+    EM_SUSPENSO = "EM_SUSPENSO"
+    FINALIZADO = "FINALIZADO"
+    DEVOLVIDO = "DEVOLVIDO"
+    CANCELADO = "CANCELADO"
+    ARQUIVADO = "ARQUIVADO"
+
+
+class TipoOrigemDispositivo(str, enum.Enum):
+    EXAME = "EXAME"
+    TRIAGEM = "TRIAGEM"
+    IMITANCIOMETRIA = "IMITANCIOMETRIA"
+    QUEIXA = "QUEIXA"
+    RETORNO = "RETORNO"
+    PLANO = "PLANO"
+    ENCAMINHAMENTO = "ENCAMINHAMENTO"
+
+
+class TipoAcompanhamentoSubjetivo(str, enum.Enum):
+    BENEFICIO_PERCEBIDO = "BENEFICIO_PERCEBIDO"
+    DIFICULDADE_RELATADA = "DIFICULDADE_RELATADA"
+    CONFORTO = "CONFORTO"
+    USO_DIARIO = "USO_DIARIO"
+    QUALIDADE_COMUNICACAO = "QUALIDADE_COMUNICACAO"
+    AMBIENTE_RUIDO = "AMBIENTE_RUIDO"
+    TOLERANCIA_DISPOSITIVO = "TOLERANCIA_DISPOSITIVO"
+    SATISFACAO = "SATISFACAO"
+    QUEIXA_OBSERVACAO = "QUEIXA_OBSERVACAO"
+    RETORNO_SOLICITADO = "RETORNO_SOLICITADO"
+
+
+class StatusRevisao(str, enum.Enum):
+    AGENDADA = "AGENDADA"
+    CONFIRMADA = "CONFIRMADA"
+    REALIZADA = "REALIZADA"
+    CANCELADA = "CANCELADA"
+    NAO_COMPARECEU = "NAO_COMPARECEU"
+    REAGENDADA = "REAGENDADA"
+
+
+class DispositivoAuditivo(Base):
+    """Registro de dispositivo auditivo associado ao paciente."""
+    __tablename__ = "audiogram_dispositivos_auditivos"
+
+    id_dispositivo = Column("id_dispositivo", Integer, primary_key=True, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_paciente = Column("id_paciente", Integer, ForeignKey("audiogram_pacientes.id_paciente"), nullable=False, index=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False, index=True)
+
+    ds_fabricante = Column("ds_fabricante", String(100), nullable=True)
+    ds_modelo = Column("ds_modelo", String(100), nullable=True)
+    ds_tipo = Column("ds_tipo", String(50), nullable=True)
+    ds_lateralidade = Column("ds_lateralidade", String(2), nullable=True)  # OD, OE, BINAURAL
+    ds_numero_serie = Column("ds_numero_serie", String(100), nullable=True)
+    ds_identificador_interno = Column("ds_identificador_interno", String(100), nullable=True)
+    ds_estilo_tecnologia = Column("ds_estilo_tecnologia", String(50), nullable=True)
+    ds_canal_configuracao = Column("ds_canal_configuracao", String(50), nullable=True)
+    dt_prescricao = Column("dt_prescricao", DateTime(timezone=True), nullable=True)
+    dt_entrega = Column("dt_entrega", DateTime(timezone=True), nullable=True)
+    dt_inicio_uso = Column("dt_inicio_uso", DateTime(timezone=True), nullable=True)
+    ds_status = Column("ds_status", SQLEnum(StatusDispositivo), default=StatusDispositivo.PRESCRITO, nullable=False)
+    ds_observacoes = Column("ds_observacoes", Text, nullable=True)
+
+    # Origem clínica (avaliação/exame que gerou a prescrição)
+    ds_tipo_origem = Column("ds_tipo_origem", String(30), nullable=True)
+    id_origem = Column("id_origem", Integer, nullable=True)
+
+    fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    dt_atualizacao = Column("dt_atualizacao", DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+    # Relacionamentos
+    tenant = relationship("Tenant")
+    paciente = relationship("Paciente", back_populates="dispositivos")
+    usuario = relationship("User")
+    historico_status = relationship("HistoricoStatusDispositivo", back_populates="dispositivo", cascade="all, delete-orphan")
+    adaptacoes = relationship("RegistroAdaptacao", back_populates="dispositivo")
+    ajustes = relationship("AjusteDispositivo", back_populates="dispositivo")
+    devolucoes = relationship("DevolucaoDispositivo", back_populates="dispositivo")
+    acompanhamentos = relationship("AcompanhamentoSubjetivo", back_populates="dispositivo")
+    questoes_aplicadas = relationship("AplicacaoQuestionario", back_populates="dispositivo")
+    medicoes = relationship("RevisaoAcompanhamento", back_populates="dispositivo")
+
+    def __repr__(self):
+        return f"<DispositivoAuditivo id={self.id_dispositivo} paciente={self.id_paciente} status={self.ds_status}>"
+
+
+class HistoricoStatusDispositivo(Base):
+    """Histórico de mudanças de status do dispositivo."""
+    __tablename__ = "audiogram_dispositivo_historico_status"
+
+    id_historico = Column("id_historico", Integer, primary_key=True, index=True)
+    id_dispositivo = Column("id_dispositivo", Integer, ForeignKey("audiogram_dispositivos_auditivos.id_dispositivo"), nullable=False, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False)
+    dt_mudanca = Column("dt_mudanca", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    ds_status_anterior = Column("ds_status_anterior", String(30), nullable=True)
+    ds_status_novo = Column("ds_status_novo", String(30), nullable=False)
+    ds_observacao = Column("ds_observacao", Text, nullable=True)
+
+    dispositivo = relationship("DispositivoAuditivo", back_populates="historico_status")
+    tenant = relationship("Tenant")
+    usuario = relationship("User")
+
+    def __repr__(self):
+        return f"<HistoricoStatusDispositivo id={self.id_historico} dispositivo={self.id_dispositivo} {self.ds_status_anterior}->{self.ds_status_novo}>"
+
+
+class RegistroAdaptacao(Base):
+    """Registro de adaptação de dispositivo auditivo."""
+    __tablename__ = "audiogram_adaptacoes"
+
+    id_adaptacao = Column("id_adaptacao", Integer, primary_key=True, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_paciente = Column("id_paciente", Integer, ForeignKey("audiogram_pacientes.id_paciente"), nullable=False, index=True)
+    id_dispositivo = Column("id_dispositivo", Integer, ForeignKey("audiogram_dispositivos_auditivos.id_dispositivo"), nullable=False, index=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False, index=True)
+
+    dt_adaptacao = Column("dt_adaptacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    ds_procedimento = Column("ds_procedimento", Text, nullable=True)
+    ds_configuracao_utilizada = Column("ds_configuracao_utilizada", Text, nullable=True)
+    ds_ouvido_direito = Column("ds_ouvido_direito", Text, nullable=True)
+    ds_ouvido_esquerdo = Column("ds_ouvido_esquerdo", Text, nullable=True)
+    ds_orientacao_entregue = Column("ds_orientacao_entregue", Text, nullable=True)
+    ds_experiencia_inicial = Column("ds_experiencia_inicial", Text, nullable=True)
+    ds_status = Column("ds_status", String(30), default="EM_ANDAMENTO", nullable=False)  # EM_ANDAMENTO, FINALIZADA, CANCELADA, ARQUIVADA
+    ds_observacoes = Column("ds_observacoes", Text, nullable=True)
+
+    # Origem clínica
+    ds_tipo_origem = Column("ds_tipo_origem", String(30), nullable=True)
+    id_origem = Column("id_origem", Integer, nullable=True)
+
+    fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    dt_atualizacao = Column("dt_atualizacao", DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+    # Relacionamentos
+    tenant = relationship("Tenant")
+    paciente = relationship("Paciente")
+    dispositivo = relationship("DispositivoAuditivo", back_populates="adaptacoes")
+    usuario = relationship("User")
+
+    def __repr__(self):
+        return f"<RegistroAdaptacao id={self.id_adaptacao} paciente={self.id_paciente} dispositivo={self.id_dispositivo}>"
+
+
+class AjusteDispositivo(Base):
+    """Registro de ajuste de dispositivo auditivo."""
+    __tablename__ = "audiogram_ajustes_dispositivos"
+
+    id_ajuste = Column("id_ajuste", Integer, primary_key=True, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_paciente = Column("id_paciente", Integer, ForeignKey("audiogram_pacientes.id_paciente"), nullable=False, index=True)
+    id_dispositivo = Column("id_dispositivo", Integer, ForeignKey("audiogram_dispositivos_auditivos.id_dispositivo"), nullable=False, index=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False, index=True)
+
+    dt_ajuste = Column("dt_ajuste", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    ds_motivo = Column("ds_motivo", Text, nullable=True)
+    ds_contexto = Column("ds_contexto", Text, nullable=True)
+    ds_orelha = Column("ds_orelha", String(2), nullable=True)  # OD, OE, BINAURAL
+    ds_alteracao_realizada = Column("ds_alteracao_realizada", Text, nullable=True)
+    ds_resultado_observado = Column("ds_resultado_observado", Text, nullable=True)
+    ds_orientacao_fornecida = Column("ds_orientacao_fornecida", Text, nullable=True)
+    dt_proximo_acompanhamento = Column("dt_proximo_acompanhamento", DateTime(timezone=True), nullable=True)
+    ds_status = Column("ds_status", String(30), default="REALIZADO", nullable=False)
+    ds_observacoes = Column("ds_observacoes", Text, nullable=True)
+
+    fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    dt_atualizacao = Column("dt_atualizacao", DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+    # Relacionamentos
+    tenant = relationship("Tenant")
+    paciente = relationship("Paciente")
+    dispositivo = relationship("DispositivoAuditivo", back_populates="ajustes")
+    usuario = relationship("User")
+
+    def __repr__(self):
+        return f"<AjusteDispositivo id={self.id_ajuste} dispositivo={self.id_dispositivo}>"
+
+
+class DevolucaoDispositivo(Base):
+    """Registro de devolução de dispositivo auditivo."""
+    __tablename__ = "audiogram_devolucoes_dispositivos"
+
+    id_devolucao = Column("id_devolucao", Integer, primary_key=True, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_paciente = Column("id_paciente", Integer, ForeignKey("audiogram_pacientes.id_paciente"), nullable=False, index=True)
+    id_dispositivo = Column("id_dispositivo", Integer, ForeignKey("audiogram_dispositivos_auditivos.id_dispositivo"), nullable=False, index=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False, index=True)
+
+    dt_devolucao = Column("dt_devolucao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    ds_motivo = Column("ds_motivo", Text, nullable=True)
+    ds_pessoa_recebeu = Column("ds_pessoa_recebeu", String(200), nullable=True)
+    ds_estado_dispositivo = Column("ds_estado_dispositivo", String(100), nullable=True)
+    ds_condicao_observada = Column("ds_condicao_observada", Text, nullable=True)
+    ds_destino_registrado = Column("ds_destino_registrado", String(200), nullable=True)
+    ds_status = Column("ds_status", String(30), default="REGISTRADA", nullable=False)
+    ds_observacoes = Column("ds_observacoes", Text, nullable=True)
+
+    fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    dt_atualizacao = Column("dt_atualizacao", DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+    # Relacionamentos
+    tenant = relationship("Tenant")
+    paciente = relationship("Paciente")
+    dispositivo = relationship("DispositivoAuditivo", back_populates="devolucoes")
+    usuario = relationship("User")
+
+    def __repr__(self):
+        return f"<DevolucaoDispositivo id={self.id_devolucao} dispositivo={self.id_dispositivo}>"
+
+
+class AcompanhamentoSubjetivo(Base):
+    """Registro de acompanhamento subjetivo da experiência do paciente."""
+    __tablename__ = "audiogram_acompanhamentos_subjetivos"
+
+    id_acompanhamento = Column("id_acompanhamento", Integer, primary_key=True, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_paciente = Column("id_paciente", Integer, ForeignKey("audiogram_pacientes.id_paciente"), nullable=False, index=True)
+    id_dispositivo = Column("id_dispositivo", Integer, ForeignKey("audiogram_dispositivos_auditivos.id_dispositivo"), nullable=True, index=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False, index=True)
+
+    dt_acompanhamento = Column("dt_acompanhamento", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    ds_tipo = Column("ds_tipo", SQLEnum(TipoAcompanhamentoSubjetivo), nullable=False)
+    ds_resposta = Column("ds_resposta", Text, nullable=True)  # resposta livre do paciente
+    ds_status = Column("ds_status", String(30), default="REGISTRADO", nullable=False)
+    ds_observacoes = Column("ds_observacoes", Text, nullable=True)
+
+    fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    dt_atualizacao = Column("dt_atualizacao", DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+    # Relacionamentos
+    tenant = relationship("Tenant")
+    paciente = relationship("Paciente")
+    dispositivo = relationship("DispositivoAuditivo", back_populates="acompanhamentos")
+    usuario = relationship("User")
+
+    def __repr__(self):
+        return f"<AcompanhamentoSubjetivo id={self.id_acompanhamento} paciente={self.id_paciente} tipo={self.ds_tipo}>"
+
+
+class Questionario(Base):
+    """Questionário de acompanhamento definido pela clínica (não cria escalas clínicas)."""
+    __tablename__ = "audiogram_questionarios"
+
+    id_questionario = Column("id_questionario", Integer, primary_key=True, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False)
+
+    nm_questionario = Column("nm_questionario", String(200), nullable=False)
+    ds_versao = Column("ds_versao", String(50), nullable=True)
+    ds_escala = Column("ds_escala", Text, nullable=True)  # descrição da escala, sem pontuação automática
+    ds_instrucoes = Column("ds_instrucoes", Text, nullable=True)
+    fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    aplicacoes = relationship("AplicacaoQuestionario", back_populates="questionario")
+
+    def __repr__(self):
+        return f"<Questionario id={self.id_questionario} nome={self.nm_questionario}>"
+
+
+class AplicacaoQuestionario(Base):
+    """Aplicação de questionário a um paciente/dispositivo."""
+    __tablename__ = "audiogram_aplicacoes_questionario"
+
+    id_aplicacao = Column("id_aplicacao", Integer, primary_key=True, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_paciente = Column("id_paciente", Integer, ForeignKey("audiogram_pacientes.id_paciente"), nullable=False, index=True)
+    id_dispositivo = Column("id_dispositivo", Integer, ForeignKey("audiogram_dispositivos_auditivos.id_dispositivo"), nullable=True, index=True)
+    id_questionario = Column("id_questionario", Integer, ForeignKey("audiogram_questionarios.id_questionario"), nullable=True, index=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False, index=True)
+
+    dt_aplicacao = Column("dt_aplicacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    ds_status = Column("ds_status", String(30), default="APLICADO", nullable=False)
+    ds_observacoes = Column("ds_observacoes", Text, nullable=True)
+
+    fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    questionario = relationship("Questionario", back_populates="aplicacoes")
+    respostas = relationship("RespostaQuestionario", back_populates="aplicacao", cascade="all, delete-orphan")
+    tenant = relationship("Tenant")
+    paciente = relationship("Paciente")
+    dispositivo = relationship("DispositivoAuditivo", back_populates="questoes_aplicadas")
+    usuario = relationship("User")
+
+    def __repr__(self):
+        return f"<AplicacaoQuestionario id={self.id_aplicacao} paciente={self.id_paciente}>"
+
+
+class RespostaQuestionario(Base):
+    """Resposta individual a uma questão do questionário."""
+    __tablename__ = "audiogram_respostas_questionario"
+
+    id_resposta = Column("id_resposta", Integer, primary_key=True, index=True)
+    id_aplicacao = Column("id_aplicacao", Integer, ForeignKey("audiogram_aplicacoes_questionario.id_aplicacao"), nullable=False, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+
+    ds_pergunta = Column("ds_pergunta", Text, nullable=False)
+    ds_resposta = Column("ds_resposta", Text, nullable=True)  # resposta livre do paciente
+    nr_valor_numerico = Column("nr_valor_numerico", Numeric(5, 2), nullable=True)  # apenas se fornecido pelo profissional
+    ds_observacao = Column("ds_observacao", Text, nullable=True)
+
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    aplicacao = relationship("AplicacaoQuestionario", back_populates="respostas")
+    tenant = relationship("Tenant")
+
+    def __repr__(self):
+        return f"<RespostaQuestionario id={self.id_resposta} aplicacao={self.id_aplicacao}>"
+
+
+class RevisaoAcompanhamento(Base):
+    """Agendamento mínimo de revisão de acompanhamento."""
+    __tablename__ = "audiogram_revisoes_acompanhamento"
+
+    id_revisao = Column("id_revisao", Integer, primary_key=True, index=True)
+    id_tenant = Column("id_tenant", Integer, ForeignKey("audiogram_tenants.id_tenant"), nullable=False, index=True)
+    id_paciente = Column("id_paciente", Integer, ForeignKey("audiogram_pacientes.id_paciente"), nullable=False, index=True)
+    id_dispositivo = Column("id_dispositivo", Integer, ForeignKey("audiogram_dispositivos_auditivos.id_dispositivo"), nullable=True, index=True)
+    id_usuario = Column("id_usuario", Integer, ForeignKey("audiogram_usuarios.id_usuario"), nullable=False, index=True)
+
+    dt_prevista = Column("dt_prevista", DateTime(timezone=True), nullable=False)
+    dt_realizada = Column("dt_realizada", DateTime(timezone=True), nullable=True)
+    ds_motivo = Column("ds_motivo", Text, nullable=True)
+    ds_origem_solicitacao = Column("ds_origem_solicitacao", String(100), nullable=True)
+    ds_status = Column("ds_status", SQLEnum(StatusRevisao), default=StatusRevisao.AGENDADA, nullable=False)
+    ds_observacoes = Column("ds_observacoes", Text, nullable=True)
+    ds_registro_correspondente = Column("ds_registro_correspondente", String(200), nullable=True)
+
+    fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+    dt_atualizacao = Column("dt_atualizacao", DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
+
+    # Relacionamentos
+    tenant = relationship("Tenant")
+    paciente = relationship("Paciente")
+    dispositivo = relationship("DispositivoAuditivo", back_populates="medicoes")
+    usuario = relationship("User")
+
+    def __repr__(self):
+        return f"<RevisaoAcompanhamento id={self.id_revisao} paciente={self.id_paciente} status={self.ds_status}>"
+
+
+# ── Relacionamentos reversos no Paciente ───────────────────────────────────────
+
+# (adicionados abaixo no final do bloco Paciente via edit separado se necessário)
+

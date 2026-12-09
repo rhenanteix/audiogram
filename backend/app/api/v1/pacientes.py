@@ -403,20 +403,35 @@ def exportar_historico(
     if paciente.id_tenant != current_tenant.id_tenant:
         raise HTTPException(status_code=403, detail="Paciente não pertence a este tenant.")
 
-    timeline_items = repo.montar_timeline_completa(db, id_paciente, current_tenant.id_tenant)
+    timeline_items = []
+    try:
+        timeline_items = repo.montar_timeline_completa(db, id_paciente, current_tenant.id_tenant)
+    except Exception as e:
+        logger.warning("Erro ao montar timeline completa: %s", e)
+        try:
+            timeline_items = _montar_timeline_basica(db, id_paciente, current_tenant.id_tenant)
+        except Exception as e2:
+            logger.warning("Erro ao montar timeline basica: %s", e2)
+            timeline_items = []
 
     # Enriquecer com nome do usuário
     from app.db.repositories.user import get_by_id
     items = []
     for item in timeline_items:
-        usuario = get_by_id(db, item["id_usuario"])
+        usuario = None
+        try:
+            uid = item.get("id_usuario")
+            if uid is not None:
+                usuario = get_by_id(db, uid)
+        except Exception:
+            usuario = None
         items.append({
             "tipo": item["tipo"],
             "id_referencia": item["id_referencia"],
             "dt_evento": item["dt_evento"],
             "ds_resumo": item["ds_resumo"],
             "ds_detalhes": item["ds_detalhes"],
-            "id_usuario": item["id_usuario"],
+            "id_usuario": item.get("id_usuario"),
             "nm_usuario": usuario.nm_usuario if usuario else None,
         })
 

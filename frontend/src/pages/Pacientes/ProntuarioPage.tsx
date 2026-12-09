@@ -36,6 +36,7 @@ import triagemService from '@/api/triagemService'
 import imitanciometriaService from '@/api/imitanciometriaService'
 import TriagemList from '@/components/Pacientes/TriagemList'
 import ImitanciometriaList from '@/components/Pacientes/ImitanciometriaList'
+import DispositivoList from '@/components/Pacientes/DispositivoList'
 import posthog, { isPostHogConfigured } from '@/posthog'
 
 const { Title, Text, Paragraph } = Typography
@@ -49,6 +50,14 @@ const TIPO_LABELS: Record<TipoEventoTimeline, string> = {
   PLANO: 'Plano',
   TRIAGEM: 'Triagem',
   IMITANCIOMETRIA: 'Imitanciometria',
+  DISPOSITIVO: 'Dispositivo',
+  ADAPTACAO: 'Adaptação',
+  ENTREGA: 'Entrega',
+  AJUSTE: 'Ajuste',
+  DEVOLUCAO: 'Devolução',
+  ACOMPANHAMENTO_SUBJETIVO: 'Acompanhamento Subjetivo',
+  QUESTIONARIO: 'Questionário',
+  REVISAO: 'Revisão',
 }
 
 const TIPO_ICONS: Record<TipoEventoTimeline, React.ReactNode> = {
@@ -60,6 +69,14 @@ const TIPO_ICONS: Record<TipoEventoTimeline, React.ReactNode> = {
   PLANO: <CalendarOutlined style={{ color: '#13c2c2' }} />,
   TRIAGEM: <CheckOutlined style={{ color: '#52c41a' }} />,
   IMITANCIOMETRIA: <CheckOutlined style={{ color: '#1890ff' }} />,
+  DISPOSITIVO: <EyeOutlined style={{ color: '#eb2f96' }} />,
+  ADAPTACAO: <UserOutlined style={{ color: '#52c41a' }} />,
+  ENTREGA: <SendOutlined style={{ color: '#1890ff' }} />,
+  AJUSTE: <EditOutlined style={{ color: '#722ed1' }} />,
+  DEVOLUCAO: <CloseOutlined style={{ color: '#f5222d' }} />,
+  ACOMPANHAMENTO_SUBJETIVO: <ClockCircleOutlined style={{ color: '#13c2c2' }} />,
+  QUESTIONARIO: <FileTextOutlined style={{ color: '#722ed1' }} />,
+  REVISAO: <CalendarOutlined style={{ color: '#eb2f96' }} />,
 }
 
 const TIPO_TAG_COLORS: Record<TipoEventoTimeline, string> = {
@@ -71,6 +88,14 @@ const TIPO_TAG_COLORS: Record<TipoEventoTimeline, string> = {
   PLANO: 'cyan',
   TRIAGEM: 'green',
   IMITANCIOMETRIA: 'blue',
+  DISPOSITIVO: 'magenta',
+  ADAPTACAO: 'green',
+  ENTREGA: 'blue',
+  AJUSTE: 'purple',
+  DEVOLUCAO: 'red',
+  ACOMPANHAMENTO_SUBJETIVO: 'cyan',
+  QUESTIONARIO: 'purple',
+  REVISAO: 'magenta',
 }
 
 function formatDateTime(dateStr: string) {
@@ -139,7 +164,10 @@ export default function ProntuarioPage() {
   if (!id_paciente) return null
 
   const handleCompare = async () => {
-    const totalSelected = selectedExames.length + selectedTriagens.length + selectedImitanciometrias.length
+    const totalSelected =
+      selectedExames.length +
+      selectedTriagens.length +
+      selectedImitanciometrias.length
     if (totalSelected < 2) {
       message.warning('Selecione pelo menos 2 itens para comparar.')
       return
@@ -956,6 +984,9 @@ export default function ProntuarioPage() {
         </Tabs.TabPane>
         <Tabs.TabPane tab="Planos de Acompanhamento" key="planos">
           {renderPlanosTab()}
+        </Tabs.TabPane>
+        <Tabs.TabPane tab="Aparelhos Auditivos" key="dispositivos">
+          <DispositivoList idPaciente={parseInt(id_paciente!)} onRefresh={loadData} />
         </Tabs.TabPane>
       </Tabs>
 

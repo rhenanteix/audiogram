@@ -173,6 +173,14 @@ export type TipoEventoTimeline =
   | 'PLANO'
   | 'TRIAGEM'
   | 'IMITANCIOMETRIA'
+  | 'DISPOSITIVO'
+  | 'ADAPTACAO'
+  | 'ENTREGA'
+  | 'AJUSTE'
+  | 'DEVOLUCAO'
+  | 'ACOMPANHAMENTO_SUBJETIVO'
+  | 'QUESTIONARIO'
+  | 'REVISAO'
 
 export interface TimelineItem {
   tipo: TipoEventoTimeline
@@ -189,7 +197,7 @@ export interface TimelineCompletaResponse {
 
 // ── Comparação ───────────────────────────────────────────────────────────────
 
-export type TipoItemComparacao = 'EXAME' | 'TRIAGEM' | 'IMITANCIOMETRIA';
+export type TipoItemComparacao = 'EXAME' | 'TRIAGEM' | 'IMITANCIOMETRIA' | 'DISPOSITIVO';
 
 export interface ItemComparacaoBase {
   id_referencia: number;
@@ -300,7 +308,7 @@ export async function buscarTimeline(
 // Comparação
 export async function compararItens(
   idPaciente: number,
-  params: { id_exames?: number[]; id_triagens?: number[]; id_imitanciometrias?: number[] }
+  params: { id_exames?: number[]; id_triagens?: number[]; id_imitanciometrias?: number[]; id_dispositivos?: number[] }
 ): Promise<ComparacaoResponse> {
   const { data } = await api.get<ComparacaoResponse>(`/pacientes/${idPaciente}/comparacao`, {
     params,

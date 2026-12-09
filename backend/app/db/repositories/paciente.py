@@ -84,11 +84,11 @@ def criar_paciente(
         nm_paciente=payload["nm_paciente"].strip(),
         dt_nascimento=_parse_date(payload.get("dt_nascimento")),
         ds_sexo=payload.get("ds_sexo"),
-        ds_documento=payload.get("ds_documento", "").strip() or None,
-        ds_email=payload.get("ds_email", "").strip() or None,
-        ds_telefone=payload.get("ds_telefone", "").strip() or None,
-        ds_endereco=payload.get("ds_endereco", "").strip() or None,
-        ds_observacoes=payload.get("ds_observacoes", "").strip() or None,
+        ds_documento=(payload.get("ds_documento") or "").strip() or None,
+        ds_email=(payload.get("ds_email") or "").strip() or None,
+        ds_telefone=(payload.get("ds_telefone") or "").strip() or None,
+        ds_endereco=(payload.get("ds_endereco") or "").strip() or None,
+        ds_observacoes=(payload.get("ds_observacoes") or "").strip() or None,
         fl_ativo=1,
     )
     db.add(paciente)
@@ -109,14 +109,16 @@ def atualizar_paciente(
     payload: dict,
     id_usuario: int,
 ) -> Paciente:
-    paciente.nm_paciente = payload["nm_paciente"].strip()
+    if "nm_paciente" in payload and payload["nm_paciente"]:
+        paciente.nm_paciente = payload["nm_paciente"].strip()
     paciente.dt_nascimento = _parse_date(payload.get("dt_nascimento"))
-    paciente.ds_sexo = payload.get("ds_sexo")
-    paciente.ds_documento = payload.get("ds_documento", "").strip() or None
-    paciente.ds_email = payload.get("ds_email", "").strip() or None
-    paciente.ds_telefone = payload.get("ds_telefone", "").strip() or None
-    paciente.ds_endereco = payload.get("ds_endereco", "").strip() or None
-    paciente.ds_observacoes = payload.get("ds_observacoes", "").strip() or None
+    if "ds_sexo" in payload:
+        paciente.ds_sexo = payload.get("ds_sexo")
+    paciente.ds_documento = (payload.get("ds_documento") or "").strip() or None
+    paciente.ds_email = (payload.get("ds_email") or "").strip() or None
+    paciente.ds_telefone = (payload.get("ds_telefone") or "").strip() or None
+    paciente.ds_endereco = (payload.get("ds_endereco") or "").strip() or None
+    paciente.ds_observacoes = (payload.get("ds_observacoes") or "").strip() or None
     paciente.dt_atualizacao = datetime.utcnow()
 
     db.commit()
