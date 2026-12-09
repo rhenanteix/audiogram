@@ -55,11 +55,11 @@ export default function DispositivoForm({
 }: DispositivoFormProps) {
   const [form] = Form.useForm()
 
-  const defaultValues = useMemo(() => ({
+  const mergedValues: Record<string, unknown> = {
     ds_fabricante: '',
     ds_modelo: '',
     ds_tipo: '',
-    ds_lateralidade: 'BINAURAL' as Lateralidade,
+    ds_lateralidade: 'BINAURAL',
     ds_numero_serie: '',
     ds_identificador_interno: '',
     ds_estilo_tecnologia: '',
@@ -67,32 +67,42 @@ export default function DispositivoForm({
     dt_prescricao: undefined,
     dt_entrega: undefined,
     dt_inicio_uso: undefined,
-    ds_status: 'PRESCRITO' as StatusDispositivo,
+    ds_status: 'PRESCRITO',
     ds_observacoes: '',
-    ds_tipo_origem: undefined as TipoOrigemDispositivo | undefined,
-    id_origem: undefined,
-    ...initialValues,
-  }), [initialValues])
-
-  if (dispositivoExistente && !form.getFieldsValue(true).ds_fabricante) {
-    form.setFieldsValue({
-      ds_fabricante: dispositivoExistente.ds_fabricante || '',
-      ds_modelo: dispositivoExistente.ds_modelo || '',
-      ds_tipo: dispositivoExistente.ds_tipo || '',
-      ds_lateralidade: dispositivoExistente.ds_lateralidade,
-      ds_numero_serie: dispositivoExistente.ds_numero_serie || '',
-      ds_identificador_interno: dispositivoExistente.ds_identificador_interno || '',
-      ds_estilo_tecnologia: dispositivoExistente.ds_estilo_tecnologia || '',
-      ds_canal_configuracao: dispositivoExistente.ds_canal_configuracao || '',
-      dt_prescricao: dispositivoExistente.dt_prescricao,
-      dt_entrega: dispositivoExistente.dt_entrega,
-      dt_inicio_uso: dispositivoExistente.dt_inicio_uso,
-      ds_status: dispositivoExistente.ds_status,
-      ds_observacoes: dispositivoExistente.ds_observacoes || '',
-      ds_tipo_origem: dispositivoExistente.ds_tipo_origem,
-      id_origem: dispositivoExistente.id_origem,
-    })
   }
+
+  if (initialValues.ds_tipo_origem !== undefined) {
+    mergedValues.ds_tipo_origem = initialValues.ds_tipo_origem
+  }
+  if (initialValues.id_origem !== undefined) {
+    mergedValues.id_origem = initialValues.id_origem
+  }
+
+  if (dispositivoExistente) {
+    mergedValues.ds_fabricante = dispositivoExistente.ds_fabricante || ''
+    mergedValues.ds_modelo = dispositivoExistente.ds_modelo || ''
+    mergedValues.ds_tipo = dispositivoExistente.ds_tipo || ''
+    mergedValues.ds_lateralidade = dispositivoExistente.ds_lateralidade || 'BINAURAL'
+    mergedValues.ds_numero_serie = dispositivoExistente.ds_numero_serie || ''
+    mergedValues.ds_identificador_interno = dispositivoExistente.ds_identificador_interno || ''
+    mergedValues.ds_estilo_tecnologia = dispositivoExistente.ds_estilo_tecnologia || ''
+    mergedValues.ds_canal_configuracao = dispositivoExistente.ds_canal_configuracao || ''
+    mergedValues.dt_prescricao = dispositivoExistente.dt_prescricao
+    mergedValues.dt_entrega = dispositivoExistente.dt_entrega
+    mergedValues.dt_inicio_uso = dispositivoExistente.dt_inicio_uso
+    mergedValues.ds_status = dispositivoExistente.ds_status || 'PRESCRITO'
+    mergedValues.ds_observacoes = dispositivoExistente.ds_observacoes || ''
+    if (dispositivoExistente.ds_tipo_origem !== undefined) {
+      mergedValues.ds_tipo_origem = dispositivoExistente.ds_tipo_origem
+    }
+    if (dispositivoExistente.id_origem !== undefined) {
+      mergedValues.id_origem = dispositivoExistente.id_origem
+    }
+  }
+
+  const defaultValues = useMemo(() => mergedValues, [
+    JSON.stringify(mergedValues),
+  ])
 
   return (
     <Form
