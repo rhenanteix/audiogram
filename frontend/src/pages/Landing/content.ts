@@ -5,63 +5,131 @@ export const content = {
   },
 
   nav: {
+    menus: [
+      {
+        key: 'solucoes',
+        label: 'Soluções',
+        columns: [
+          {
+            heading: 'Use cases',
+            items: [
+              { icon: 'ear', title: 'Audiometria clínica', description: 'Exames de rotina e acompanhamento auditivo.' },
+              { icon: 'chart', title: 'Laudos em escala', description: 'Do primeiro laudo ao volume da sua clínica.' },
+              { icon: 'users', title: 'Clínicas com várias unidades', description: 'Uma conta, todas as unidades no mesmo lugar.' },
+            ],
+          },
+          {
+            heading: 'Indústrias',
+            items: [
+              { icon: 'building', title: 'Clínicas de fonoaudiologia', description: 'Laudos rápidos, com a sua marca.' },
+              { icon: 'shield', title: 'Clínicas de audiologia', description: 'Histórico completo de cada paciente.' },
+              { icon: 'network', title: 'Redes de clínicas', description: 'Padronize o laudo em todas as unidades.' },
+            ],
+          },
+        ],
+      },
+      {
+        key: 'plataforma',
+        label: 'Plataforma',
+        columns: [
+          {
+            heading: 'Lançar e unificar',
+            items: [
+              { icon: 'chart', title: 'Lançar limiares', description: 'Via aérea e óssea, OD e OE, em segundos.' },
+              { icon: 'users', title: 'Pacientes unificados', description: 'Um registro por paciente, com todo o histórico.' },
+            ],
+          },
+          {
+            heading: 'Analisar e laudar',
+            items: [
+              { icon: 'ear', title: 'Audiograma automático', description: 'A plotagem acontece enquanto você lança.' },
+              { icon: 'report', title: 'Laudo PDF com sua marca', description: 'Pronto para imprimir ou enviar.' },
+            ],
+          },
+          {
+            heading: 'Agir e gerenciar',
+            items: [
+              { icon: 'bell', title: 'Alertas e acompanhamento', description: 'Saiba o que precisa de atenção.' },
+              { icon: 'plug', title: 'Integrações', description: 'API e webhooks para os seus sistemas.' },
+            ],
+          },
+        ],
+      },
+      {
+        key: 'open-source',
+        label: 'Open Source',
+        columns: [
+          {
+            heading: 'A vantagem open source',
+            items: [
+              { icon: 'code', title: 'Por que open source', description: 'Leia o código que cuida dos seus dados.' },
+              { icon: 'server', title: 'Self-host em qualquer lugar', description: 'No seu servidor, na sua nuvem, no seu banco.' },
+            ],
+          },
+          {
+            heading: 'Construa em cima',
+            items: [
+              { icon: 'plug', title: 'API e Webhooks', description: 'Uma API estável para integrar tudo.' },
+              { icon: 'database', title: 'Seus dados, seu banco', description: 'Exporte quando quiser. Sem refém.' },
+            ],
+          },
+        ],
+      },
+    ],
     links: [
-      { label: 'Soluções', href: '#solucoes' },
-      { label: 'Sobre a Plataforma', href: '#sobre' },
-      { label: 'Open Source', href: '#codigo-aberto' },
       { label: 'Preços', href: '/pricing' },
-      { label: 'Fale Conosco', href: '#contato' },
+      { label: 'FAQ', href: '#faq' },
     ],
   },
 
   links: {
-    // Repositório do código (troque a URL aqui).
     repo: 'https://github.com/rhenanteix/audiogram',
-    // Instagram / contato (troque a URL aqui).
     instagram: 'https://www.instagram.com/',
-    // E-mail do projeto (fácil de copiar no rodapé).
     email: 'audiometria@ribeiraconnect.com.br',
   },
 
   hero: {
-    badge: 'Open Source (AGPLv3) • Self-Hosted',
-    headline: 'Laudos audiométricos precisos, prontos em segundos.',
+    badge: 'Open Source (AGPLv3) • Audiometria digital',
+    headline: 'Seus laudos. Seus pacientes. Seu servidor.',
     subtitle:
-      'A plataforma completa para fonoaudiólogos e clínicas ocupacionais. Instale gratuitamente no seu servidor — código 100% aberto (AGPLv3).',
-    primaryCta: 'Ver no GitHub',
-    primaryHref: 'https://github.com/rhenanteix/audiogram',
-    secondaryCta: 'Documentação',
-    secondaryHref: 'https://github.com/rhenanteix/audiogram#readme',
+      'Laudos audiométricos precisos, prontos em segundos. Código aberto: rode no seu servidor ou hospede conosco — sempre com a marca da sua clínica.',
+    primaryCta: 'Testar grátis',
+    secondaryCta: 'Ver no GitHub',
+    secondaryHref: 'https://github.com/rhenanteix/audiogram',
+    rentVsOwn: {
+      rentTitle: 'Alugar',
+      rentItems: ['Mensalidade por usuário', 'Seus dados no servidor do fornecedor', 'Migrar custa caro'],
+      ownTitle: 'Ter — Audiogram',
+      ownItems: ['Você escolhe como rodar', 'Seus dados no seu banco', 'Exporte quando quiser'],
+    },
   },
 
-  trust: {
-    title: 'Clínicas e parceiros',
-    // Placeholders — substituir por logos reais quando houver.
-    logos: ['Clínica A', 'Clínica B', 'Clínica C', 'Clínica D', 'Clínica E'],
-    disclaimer: 'Logos e nomes exibidos como placeholder.',
-  },
-
-  useCases: {
-    title: 'Três formas de usar',
-    subtitle: 'Escolha como consumir a audiometria — do navegador à integração profunda.',
-    cards: [
+  whyNow: {
+    badge: 'Por que agora',
+    title: 'O laudo deixou de ser papel. Virou dado.',
+    subtitle:
+      'Cada limiar lançado é histórico do paciente. Num sistema fechado, esse histórico fica preso ao fornecedor. No Audiogram, ele fica com você.',
+    pillars: [
       {
-        icon: 'saas',
-        title: 'SaaS',
-        description: 'Clínicas e profissionais usam direto pelo navegador, sem instalar nada.',
-        benefit: 'Comece em minutos, de qualquer lugar.',
+        icon: 'chart',
+        title: 'Custo',
+        text: 'O núcleo é open source e gratuito para sempre. Você paga só pela praticidade da hospedagem — nunca por exame, paciente ou usuário no self-host.',
+        stat: 'R$ 0',
+        statLabel: 'para rodar no seu servidor',
       },
       {
-        icon: 'api',
-        title: 'API',
-        description: 'Desenvolvedores e empresas integram a audiometria aos seus próprios sistemas.',
-        benefit: 'Audiometria sob demanda, no seu produto.',
+        icon: 'history',
+        title: 'Clareza',
+        text: 'Histórico completo de cada paciente: limiares, audiogramas e laudos no mesmo lugar, sem retrabalho manual.',
+        stat: '3 passos',
+        statLabel: 'do zero ao primeiro laudo',
       },
       {
-        icon: 'integration',
-        title: 'Integração clínica',
-        description: 'Funciona junto com equipamentos e softwares de audiometria já usados na clínica.',
-        benefit: 'Aproveite o que você já tem.',
+        icon: 'shield',
+        title: 'Controle',
+        text: 'Seus dados de saúde no seu servidor ou na nossa nuvem, com controle de acesso, auditoria e LGPD.',
+        stat: '100%',
+        statLabel: 'código aberto e auditável',
       },
     ],
   },
@@ -86,9 +154,9 @@ export const content = {
       { icon: 'shield', title: 'Segurança dos dados', description: 'Controle de acesso e cuidado com dados sensíveis de saúde.' },
       { icon: 'users', title: 'Multiusuário', description: 'Equipe trabalhando de forma colaborativa e organizada.' },
       { icon: 'plug', title: 'Compatibilidade', description: 'Integração com equipamentos e softwares de audiometria do mercado.' },
-      { icon: 'users', title: 'Multiclínicas', description: 'Gerencie várias unidades em um só painel.', badge: 'Nuvem / Enterprise' },
+      { icon: 'users', title: 'Multiclínicas', description: 'Gerencie várias unidades em um só painel.', badge: 'Enterprise' },
       { icon: 'api', title: 'Webhooks e API', description: 'Integre eventos e exames aos seus sistemas.', badge: 'Enterprise' },
-      { icon: 'eye', title: 'Remoção de marca', description: 'Use sua própria identidade visual nos laudos.', badge: 'Nuvem / Enterprise' },
+      { icon: 'eye', title: 'Remoção de marca', description: 'Use sua própria identidade visual nos laudos.', badge: 'Hospedado / Enterprise' },
     ],
   },
 
@@ -96,37 +164,38 @@ export const content = {
     id: 'codigo-aberto',
     badge: 'Open-Core · Transparência total',
     title: 'Código aberto, construído em público.',
-    text: 'Na área da saúde, ninguém deve ficar refém de sistemas fechados. O núcleo do Audiogram é Open Source (AGPLv3): audite, estude e rode no seu servidor. Para financiar a evolução, oferecemos a Nuvem Gerenciada e a Licença Enterprise.',
+    text: 'Na área da saúde, ninguém deve ficar refém de sistemas fechados. O núcleo do Audiogram é Open Source (AGPLv3): audite, estude e rode no seu servidor. Para financiar a evolução, oferecemos a hospedagem gerenciada e a Licença Enterprise.',
     cards: [
       {
         icon: 'code',
         title: 'Autonomia — Self-Hosted',
-        text: 'Para clínicas com equipe de TI. Código auditável no GitHub (AGPLv3), sem limite de exames, 1 clínica por instalação e assinatura discreta no rodapé.',
+        text: 'Para clínicas com equipe de TI. Código auditável no GitHub (AGPLv3), exames, pacientes e usuários ilimitados, 1 clínica por instalação e assinatura discreta no rodapé.',
       },
       {
         icon: 'shield',
-        title: 'Tranquilidade — Nuvem Gerenciada',
+        title: 'Tranquilidade — Hospedado conosco',
         text: 'Para quem quer foco no paciente. Servidores seguros, backups automáticos, sua logo e cores sem marca do sistema e suporte prioritário.',
       },
     ],
-    primaryCta: 'Ver código no GitHub',
+    primaryCta: 'Ver no GitHub',
   },
 
   pricing: {
     id: 'planos',
-    badge: '100% Open Source (AGPLv3) • Livre para sempre',
-    title: 'Gratuito para sempre. Feito para qualquer clínica usar sem limites.',
+    badge: 'Preços',
+    title: 'Pague pela praticidade, não por exame.',
     subtitle:
-      'Baixe o código aberto e rode no seu próprio servidor com tudo o que você precisa para realizar exames e emitir laudos. Pague apenas se quiser a praticidade da nossa nuvem ou personalizações exclusivas.',
+      'Baixe o código aberto e rode no seu próprio servidor. Pague apenas se quiser a praticidade da nossa nuvem ou personalizações exclusivas.',
     plans: [
       {
         key: 'community',
-        name: 'Open Source',
-        tag: 'Community Edition',
+        name: 'Self-hosted',
+        tag: 'Open Source',
         badge: 'Código Aberto • Uso Livre',
-        price: 'R$ 0 — Grátis para sempre',
+        price: 'R$ 0',
+        priceNote: 'Grátis para sempre',
         description:
-          'Tudo o que você precisa para rodar a audiometria da sua clínica no seu servidor, sem mensalidades e sem limites.',
+          'Tudo o que você precisa para rodar a audiometria da sua clínica no seu servidor, sem mensalidades.',
         cta: 'Baixar no GitHub (Grátis)',
         ctaHref: 'https://github.com/rhenanteix/audiogram',
         ctaStyle: 'blue',
@@ -140,24 +209,23 @@ export const content = {
           'Controle de perfis de acesso (Admin, Operador, Consulta)',
           'Código auditável e comunidade no GitHub (AGPLv3)',
         ],
-        highlight: true,
       },
       {
-        key: 'clinic',
-        name: 'Clínica Pro',
-        tag: 'Nuvem Gerenciada & Personalização',
-        badge: 'Praticidade + Sua Marca',
-        price: 'A partir de R$ 59/mês',
+        key: 'hosted',
+        name: 'Hospedado conosco',
+        tag: 'Nuvem Gerenciada',
+        badge: 'Disponível hoje',
+        price: 'R$ 69,90/mês',
+        priceNote: 'por clínica',
         description:
           'Para quem não quer cuidar de servidores e deseja personalizar o sistema com a identidade visual da clínica.',
-        cta: 'Testar na Nuvem (14 dias grátis)',
-        ctaHref: '/register',
-        ctaStyle: 'gradient',
+        cta: 'Testar grátis',
+        ctaStyle: 'dark',
         includesLabel: 'Tudo do Open Source, mais:',
         items: [
           'Zero infraestrutura: nós cuidamos da hospedagem, SSL e backups diários',
           'Personalização visual: sua logo, cores e remoção da assinatura padrão do rodapé',
-          'Envio rápido de laudos por WhatsApp e E-mail',
+          'Envio de laudos por WhatsApp e e-mail',
           'Sugestão automática de conclusão diagnóstica (IA)',
           'Suporte técnico prioritário com nossa equipe',
         ],
@@ -169,31 +237,33 @@ export const content = {
         tag: 'Redes & Integrações',
         badge: 'Redes & Integrações',
         price: 'Sob consulta',
+        priceNote: 'Anual, conforme o programa',
         description:
-          'Para redes de saúde ocupacional (SST) e empresas que precisam gerenciar múltiplas unidades ou integrar via API.',
-        cta: 'Falar com Especialista',
-        ctaHref: 'mailto:audiometria@ribeiraconnect.com.br',
+          'Para redes de clínicas que precisam gerenciar múltiplas unidades ou integrar via API.',
+        cta: 'Falar com nosso time',
         ctaStyle: 'ghost',
-        includesLabel: 'Tudo do Clínica Pro, mais:',
+        includesLabel: 'Tudo do Hospedado, mais:',
         items: [
-          'Multi-tenancy ilimitado: várias clínicas e unidades no mesmo painel',
-          '100% White Label: domínio próprio (https://suaclinica.com.br)',
+          'Várias clínicas e unidades no mesmo painel',
+          '100% White Label: domínio próprio',
           'API e Webhooks para integração com prontuários eletrônicos (PEP)',
-          'Logs completos de auditoria médica (LGPD) e SLA dedicado',
+          'Logs de auditoria (LGPD) e SLA dedicado',
         ],
       },
     ],
     guarantee: {
       icon: 'shield',
       title: 'Sem bloqueios artificiais. Sem venda casada.',
-      text: 'Acreditamos que ferramentas essenciais de saúde devem ser acessíveis. Na versão Open Source você não encontra limites escondidos de pacientes, exames ou profissionais. Nossa receita vem exclusivamente de clínicas que preferem terceirizar a infraestrutura na nuvem ou precisam de personalizações avançadas.',
-    },
-    upcoming: {
-      badge: 'Em breve',
-      title: 'Mais produtos para Medicina do Trabalho e Segurança do Trabalho',
-      text: 'O Audiogram é o primeiro de uma família de ferramentas open source para saúde ocupacional. Em breve, novos módulos e produtos para Medicina do Trabalho (SST) e Segurança do Trabalho, com a mesma filosofia: código aberto, sem limites e sem taxa por profissional.',
+      text: 'Acreditamos que ferramentas essenciais de saúde devem ser acessíveis. Na versão Open Source, exames, pacientes e profissionais são ilimitados. Nossa receita vem de clínicas que preferem terceirizar a infraestrutura na nuvem ou precisam de personalizações avançadas.',
     },
     note: 'Sem fidelidade e sem surpresas: comece grátis e evolua quando precisar.',
+  },
+
+  finalCta: {
+    title: 'Veja rodando na sua clínica.',
+    subtitle: 'Traga suas dúvidas sobre implantação, preço e migração.',
+    primaryCta: 'Testar grátis',
+    secondaryCta: 'Falar com nosso time',
   },
 
   faq: {
@@ -210,9 +280,19 @@ export const content = {
           'Sem limite de exames ou pacientes. A versão Community é limitada a 1 clínica por instalação, exibe a assinatura discreta "Gerado por Audiogram" no rodapé do PDF e não inclui webhooks, backups automáticos ou suporte técnico.',
       },
       {
+        question: 'Onde ficam os meus dados?',
+        answer:
+          'Você escolhe: no seu servidor (self-hosted, no seu banco) ou na nossa nuvem gerenciada. Em nenhum dos dois casos seus dados são usados para treinar modelos, e você pode exportá-los quando quiser.',
+      },
+      {
         question: 'Posso começar rodando por conta própria e migrar para a nuvem depois?',
         answer:
-          'Sim. A estrutura de dados é compatível, então você pode começar no seu servidor e migrar para a Nuvem Gerenciada a qualquer momento, sem perder exames ou pacientes.',
+          'Sim. A estrutura de dados é compatível, então você pode começar no seu servidor e migrar para a hospedagem gerenciada a qualquer momento, sem perder exames ou pacientes.',
+      },
+      {
+        question: 'O que acontece se eu cancelar a hospedagem?',
+        answer:
+          'Seus exames e pacientes continuam seus: você exporta os dados e pode passar a rodar a versão Open Source no seu próprio servidor, sem perder o histórico.',
       },
       {
         question: 'Posso usar o código aberto para criar meu próprio sistema e revender?',
@@ -226,6 +306,7 @@ export const content = {
     tagline: 'Audiometria digital para clínicas, profissionais e desenvolvedores.',
     links: [
       { label: 'Funcionalidades', href: '#funcionalidades' },
+      { label: 'Como funciona', href: '#como-funciona' },
       { label: 'Código aberto', href: '#codigo-aberto' },
       { label: 'Preços', href: '/pricing' },
       { label: 'FAQ', href: '#faq' },
@@ -234,9 +315,9 @@ export const content = {
     contactEmail: 'audiometria@ribeiraconnect.com.br',
     copyLabel: 'Copiar e-mail',
     copiedLabel: 'Copiado!',
-    // Login desativado por enquanto.
-    // login: { label: 'Entrar na plataforma', href: '/login' },
     privacy: 'Política de Privacidade',
     copyright: '© {ano} Audiogram. Todos os direitos reservados.',
   },
 } as const
+
+export type ContactMode = 'trial' | 'talk'

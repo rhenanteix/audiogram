@@ -14,6 +14,12 @@ export type IconName =
   | 'eye'
   | 'check'
   | 'arrow'
+  | 'ear'
+  | 'building'
+  | 'network'
+  | 'bell'
+  | 'server'
+  | 'database'
 
 const paths: Record<IconName, JSX.Element> = {
   saas: (
@@ -83,6 +89,46 @@ const paths: Record<IconName, JSX.Element> = {
   ),
   check: <path d="M4 12l5 5L20 6" />,
   arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  ear: (
+    <>
+      <path d="M6 10a6 6 0 1 1 12 0c0 3-2 4-2 6a4 4 0 0 1-8 0" />
+      <path d="M12 10a2.5 2.5 0 0 1 2.5 2.5" />
+    </>
+  ),
+  building: (
+    <>
+      <rect x="4" y="3" width="16" height="18" rx="1" />
+      <path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2M10 21v-3h4v3" />
+    </>
+  ),
+  network: (
+    <>
+      <circle cx="12" cy="5" r="2.5" />
+      <circle cx="5" cy="19" r="2.5" />
+      <circle cx="19" cy="19" r="2.5" />
+      <path d="M12 7.5 6.5 16.8M12 7.5l5.5 9.3M7.5 19h9" />
+    </>
+  ),
+  bell: (
+    <>
+      <path d="M18 9a6 6 0 1 0-12 0c0 5-2 6-2 6h16s-2-1-2-6" />
+      <path d="M10 20a2 2 0 0 0 4 0" />
+    </>
+  ),
+  server: (
+    <>
+      <rect x="3" y="4" width="18" height="7" rx="2" />
+      <rect x="3" y="13" width="18" height="7" rx="2" />
+      <path d="M7 7.5h.01M7 16.5h.01" />
+    </>
+  ),
+  database: (
+    <>
+      <ellipse cx="12" cy="5" rx="8" ry="3" />
+      <path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5" />
+      <path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" />
+    </>
+  ),
 }
 
 interface IconProps extends SVGProps<SVGSVGElement> {
