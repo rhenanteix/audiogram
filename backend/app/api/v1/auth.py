@@ -127,6 +127,22 @@ def update_me(
     return current_user
 
 
+@router.patch("/me", response_model=UserResponse)
+def patch_me(
+    payload: UserUpdate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    """Atualizacao parcial do perfil do próprio usuário (PATCH)."""
+    if payload.nr_conselho is not None:
+        current_user.nr_conselho = payload.nr_conselho.strip() or None
+    if payload.ds_especialidade is not None:
+        current_user.ds_especialidade = payload.ds_especialidade.strip() or None
+    db.commit()
+    db.refresh(current_user)
+    return current_user
+
+
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 def register_user(
     request: Request,
