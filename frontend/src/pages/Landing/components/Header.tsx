@@ -52,6 +52,28 @@ export default function Header({ onContactClick }: HeaderProps) {
           </ul>
         </nav>
 
+        <div className="site-header__actions">
+          {onContactClick && (
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={onContactClick}
+            >
+              Fale Conosco
+            </button>
+          )}
+          <button
+            type="button"
+            className="nav-toggle"
+            aria-expanded={open}
+            aria-label={open ? 'Fechar menu' : 'Abrir menu'}
+            onClick={() => setOpen((v) => !v)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+        </div>
       </div>
     </header>
   )

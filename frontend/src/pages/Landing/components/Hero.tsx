@@ -1,16 +1,11 @@
 import { motion, useReducedMotion } from 'motion/react'
 import { Link } from 'react-router-dom'
-import { MailOutlined } from '@ant-design/icons'
 import { content } from '../content'
 import AudiogramMockup from './AudiogramMockup'
 
-interface HeroProps {
-  onContactClick?: () => void
-}
-
 const signals = ['Sem cartão de crédito', 'Pronto em 30s', 'Open Source (AGPLv3)']
 
-export default function Hero({ onContactClick }: HeroProps) {
+export default function Hero() {
   const reduce = useReducedMotion()
 
   const fade = (delay: number) => ({

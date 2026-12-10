@@ -41,7 +41,7 @@ export default function LandingPage() {
     <div className="landing">
       <Header onContactClick={() => setContactModalOpen(true)} />
       <main>
-        <Hero onContactClick={() => setContactModalOpen(true)} />
+        <Hero />
         <HowItWorks />
         <Features />
         <OpenSource />
