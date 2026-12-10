@@ -49,17 +49,6 @@ export default function Header({ onContactClick }: HeaderProps) {
                 </li>
               ),
             )}
-            {onContactClick && (
-              <li key="contato">
-                <button
-                  type="button"
-                  onClick={() => { setOpen(false); onContactClick() }}
-                  className="nav-contact-btn"
-                >
-                  Fale Conosco
-                </button>
-              </li>
-            )}
           </ul>
         </nav>
 
