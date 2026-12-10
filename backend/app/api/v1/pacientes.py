@@ -6,6 +6,8 @@ from datetime import datetime
 from typing import Optional, List
 import io
 import logging
+import secrets
+import string
 
 from app.dependencies import get_db, get_current_user, require_escrita, get_current_tenant
 from app.db.models import User, Tenant, Paciente, Exame, Laudo
@@ -67,9 +69,24 @@ def criar_paciente(
     current_tenant: Tenant = Depends(get_current_tenant),
     db: Session = Depends(get_db),
 ):
+    # Gerar documento aleatorio (AUD-XXXXXX) quando nao fornecido
+    documento = payload.ds_documento
+    if not documento:
+        for _ in range(10):
+            candidato = "AUD-" + "".join(secrets.choice(string.digits) for _ in range(6))
+            existente = repo.get_paciente_por_documento(db, current_tenant.id_tenant, candidato)
+            if not existente:
+                documento = candidato
+                break
+        if not documento:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Não foi possível gerar um documento único para o paciente.",
+            )
+
     # Verificar duplicidade por documento
-    if payload.ds_documento:
-        existente = repo.get_paciente_por_documento(db, current_tenant.id_tenant, payload.ds_documento)
+    if documento:
+        existente = repo.get_paciente_por_documento(db, current_tenant.id_tenant, documento)
         if existente:
             raise HTTPException(
                 status_code=status.HTTP_409_CONFLICT,
@@ -83,7 +100,9 @@ def criar_paciente(
                 }
             )
 
-    paciente = repo.criar_paciente(db, payload.model_dump(), current_user.id_usuario, current_tenant.id_tenant)
+    dados = payload.model_dump()
+    dados["ds_documento"] = documento
+    paciente = repo.criar_paciente(db, dados, current_user.id_usuario, current_tenant.id_tenant)
     return paciente
 
 
