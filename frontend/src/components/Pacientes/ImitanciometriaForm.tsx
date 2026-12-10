@@ -97,7 +97,7 @@ function MedidaCard({ medida, index, tipoPrincipal, onChange, onRemove }: {
             <Select
               style={{ width: '100%' }}
               value={medida.ds_tipo_avaliacao}
-              onChange={(val) => onChange(medida.key, 'ds_tipo_avaliacao', val)}
+              onChange={(val: string | number) => onChange(medida.key, 'ds_tipo_avaliacao', val)}
               options={TIPO_IMITANCIOMETRIA_OPCOES.map(o => ({ label: o.label, value: o.value }))}
             />
           </Form.Item>
@@ -108,7 +108,7 @@ function MedidaCard({ medida, index, tipoPrincipal, onChange, onRemove }: {
             <Select
               style={{ width: '100%' }}
               value={medida.ds_lateralidade}
-              onChange={(val) => onChange(medida.key, 'ds_lateralidade', val)}
+              onChange={(val: string | number) => onChange(medida.key, 'ds_lateralidade', val)}
               options={LATERALIDADE_OPCOES.map(o => ({ label: o.label, value: o.value }))}
             />
           </Form.Item>
@@ -165,7 +165,7 @@ function MedidaCard({ medida, index, tipoPrincipal, onChange, onRemove }: {
           <Col xs={24} sm={12} lg={6}>
             <Form.Item name={[medida.key, 'ds_classificacao_curva']} label="Classif. Curva">
               <Select style={{ width: '100%' }} value={medida.ds_classificacao_curva}
-                onChange={(val) => onChange(medida.key, 'ds_classificacao_curva', val)}
+                onChange={(val: string | number) => onChange(medida.key, 'ds_classificacao_curva', val)}
                 allowClear placeholder="Selecione" options={CLASSIFICACAO_CURVA_OPCOES} />
             </Form.Item>
           </Col>
@@ -175,7 +175,7 @@ function MedidaCard({ medida, index, tipoPrincipal, onChange, onRemove }: {
           <Col xs={24} sm={12} lg={6}>
             <Form.Item name={[medida.key, 'nr_frequencia']} label="Freq. (Hz)">
               <Select style={{ width: '100%' }} value={medida.nr_frequencia?.toString()}
-                onChange={(val) => onChange(medida.key, 'nr_frequencia', val ? parseInt(val) : undefined)}
+                onChange={(val: string | number) => onChange(medida.key, 'nr_frequencia', val ? parseInt(val as string) : undefined)}
                 allowClear placeholder="—" options={FREQUENCIA_OPCOES} />
             </Form.Item>
           </Col>
@@ -194,7 +194,7 @@ function MedidaCard({ medida, index, tipoPrincipal, onChange, onRemove }: {
           <Col xs={24} sm={12} lg={6}>
             <Form.Item name={[medida.key, 'ds_tipo_reflexo']} label="Tipo Reflexo">
               <Select style={{ width: '100%' }} value={medida.ds_tipo_reflexo}
-                onChange={(val) => onChange(medida.key, 'ds_tipo_reflexo', val)}
+                onChange={(val: string | number) => onChange(medida.key, 'ds_tipo_reflexo', val)}
                 allowClear placeholder="—" options={TIPO_REFLEXO_OPCOES.map(o => ({ label: o.label, value: o.value }))} />
             </Form.Item>
           </Col>
