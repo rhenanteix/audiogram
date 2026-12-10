@@ -19,9 +19,9 @@ services:
       - key: APP_ENV
         value: production
       - key: APP_BASE_URL
-        value: https://audiometria.ribeiraconnect.com.br
+        value: https://audiogram.ribeiraconnect.com.br
       - key: CORS_ORIGINS
-        value: '["https://audiometria.ribeiraconnect.com.br"]'
+        value: '["https://audiogram.ribeiraconnect.com.br"]'
       - key: RUN_MIGRATIONS
         value: "true"
       - key: AUDIOGRAM_LICENSE_KEY

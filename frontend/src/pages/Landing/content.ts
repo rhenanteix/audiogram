@@ -78,6 +78,7 @@ export const content = {
     ],
     links: [
       { label: 'Preços', href: '/pricing' },
+      { label: 'Documentação', href: '/docs/' },
       { label: 'FAQ', href: '#faq' },
     ],
   },
@@ -309,6 +310,7 @@ export const content = {
       { label: 'Como funciona', href: '#como-funciona' },
       { label: 'Código aberto', href: '#codigo-aberto' },
       { label: 'Preços', href: '/pricing' },
+      { label: 'Documentação', href: '/docs/' },
       { label: 'FAQ', href: '#faq' },
     ],
     contactLabel: 'Contato',

@@ -100,7 +100,7 @@ export default function Header({ onContactClick }: HeaderProps) {
             {content.nav.links.map((link) =>
               link.href.startsWith('/') ? (
                 <li key={link.href}>
-                  <Link to={link.href} onClick={() => setMobileOpen(false)}>
+                  <Link reloadDocument={link.href.startsWith('/docs')} to={link.href} onClick={() => setMobileOpen(false)}>
                     {link.label}
                   </Link>
                 </li>

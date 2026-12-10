@@ -20,8 +20,8 @@ services:
 
   frontend:
     build:
-      context: ./frontend
-      dockerfile: Dockerfile
+      context: .
+      dockerfile: frontend/Dockerfile
       args:
         # Caminho vazio faz o Axios usar "/api" relativo, roteado pelo proxy reverso do Nginx
         VITE_API_URL: ""

@@ -6,9 +6,9 @@ module.exports = {
         docs: {
           sidebarPath: require.resolve('./sidebars.js'),
           editUrl: 'https://github.com/rhenanteix/audiogram/edit/main/',
-          routeBasePath: '/docs',
+          routeBasePath: '/',
           path: '../docs',
-          include: ['self-hosting/**/*.{md,mdx}'],
+          include: ['introducao.mdx', 'guias/**/*.{md,mdx}', 'api/**/*.{md,mdx}', 'desenvolvimento/**/*.{md,mdx}', 'self-hosting/**/*.{md,mdx}'],
           exclude: ['**/_*.{js,jsx,ts,tsx,md,mdx}', '**/_*/**', '**/*.test.{js,jsx,ts,tsx}', '**/__tests__/**'],
         },
         theme: {
@@ -19,10 +19,11 @@ module.exports = {
   ],
   title: 'Audiogram — Documentação',
   tagline: 'Software de Laudos Audiométricos White Label',
-  url: process.env.DOCUSAURUS_URL || 'https://rhenanteix.github.io',
-  baseUrl: process.env.DOCUSAURUS_BASE_URL || '/audiogram/docs/',
-  onBrokenLinks: 'warn',
-  onBrokenMarkdownLinks: 'warn',
+  url: process.env.DOCUSAURUS_URL || 'https://audiogram.ribeiraconnect.com.br',
+  baseUrl: process.env.DOCUSAURUS_BASE_URL || '/docs/',
+  trailingSlash: true,
+  onBrokenLinks: 'throw',
+  markdown: { hooks: { onBrokenMarkdownLinks: 'throw' } },
   favicon: 'img/favicon.ico',
   organizationName: 'rhenanteix',
   projectName: 'audiogram',
@@ -31,6 +32,7 @@ module.exports = {
     locales: ['pt-BR'],
   },
   themeConfig: {
+    colorMode: { defaultMode: 'light', respectPrefersColorScheme: true },
     navbar: {
       title: 'Audiogram',
       logo: {
@@ -38,10 +40,12 @@ module.exports = {
         src: 'img/logo.svg',
       },
       items: [
+        { href: 'https://audiogram.ribeiraconnect.com.br/', label: 'Voltar ao site', position: 'right' },
+        { href: 'https://audiogram.ribeiraconnect.com.br/login', label: 'Acessar plataforma ↗', position: 'right', className: 'docs-app-link' },
         {
           type: 'docSidebar',
-          sidebarId: 'selfHosting',
-          label: 'Self-Hosted',
+          sidebarId: 'documentation',
+          label: 'Documentação',
           position: 'left',
         },
         {
@@ -59,15 +63,15 @@ module.exports = {
           items: [
             {
               label: 'Arquitetura',
-              to: '/docs/self-hosting/arquitetura',
+              to: '/self-hosting/arquitetura',
             },
             {
               label: 'Instalação Rápida',
-              to: '/docs/self-hosting/instalacao-rapida',
+              to: '/self-hosting/instalacao-rapida',
             },
             {
               label: 'Segurança',
-              to: '/docs/self-hosting/seguranca',
+              to: '/self-hosting/seguranca',
             },
           ],
         },

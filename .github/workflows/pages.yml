@@ -39,7 +39,8 @@ jobs:
         working-directory: website
         env:
           # GitHub Pages base URL
-          BASE_URL: /audiogram/
+          DOCUSAURUS_URL: https://rhenanteix.github.io
+          DOCUSAURUS_BASE_URL: /audiogram/
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3

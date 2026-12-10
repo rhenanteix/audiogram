@@ -1,0 +1,38 @@
+---
+title: Introdução
+slug: /
+description: Documentação do Audiogram. Guias de uso, API, desenvolvimento e implantação na sua infraestrutura.
+---
+
+import Link from '@docusaurus/Link';
+
+<p className="docs-eyebrow">Documentação · Audiogram</p>
+
+# Sua clínica. Seus dados. Seu Audiogram.
+
+<p className="docs-lead">Tudo para usar, integrar e hospedar a plataforma de audiometria — do primeiro paciente à operação em produção.</p>
+
+O Audiogram reúne pacientes, avaliações auditivas e laudos em uma plataforma web de código aberto. Esta documentação acompanha os módulos implementados no repositório e os caminhos de implantação disponíveis.
+
+<div className="docs-grid">
+<Link className="docs-card" to="/guias/primeiros-passos"><span aria-hidden="true">↗</span><strong>Comece por aqui</strong><p>Conheça a plataforma e organize o primeiro atendimento da sua clínica.</p></Link>
+<Link className="docs-card" to="/guias/audiometria"><span aria-hidden="true">∿</span><strong>Exames e laudos</strong><p>Registre limiares, acompanhe o audiograma e gere documentos em PDF.</p></Link>
+<Link className="docs-card" to="/guias/pacientes"><span aria-hidden="true">◎</span><strong>Jornada do paciente</strong><p>Cadastro, histórico, acompanhamento e avaliações complementares.</p></Link>
+<Link className="docs-card" to="/self-hosting/instalacao-rapida"><span aria-hidden="true">▤</span><strong>Hospede você mesmo</strong><p>Instale com Docker, PostgreSQL e HTTPS na sua infraestrutura.</p></Link>
+<Link className="docs-card" to="/api/visao-geral"><span aria-hidden="true">⌘</span><strong>Referência da API</strong><p>Autenticação, contexto da clínica e catálogo de endpoints.</p></Link>
+<Link className="docs-card" to="/desenvolvimento/ambiente"><span aria-hidden="true">⌁</span><strong>Desenvolvimento</strong><p>Prepare o ambiente, entenda a arquitetura e contribua com o projeto.</p></Link>
+</div>
+
+## Escolha seu caminho
+
+- **Equipe clínica:** comece pelo acesso, cadastro do paciente e fluxo de audiometria.
+- **Responsável pela infraestrutura:** siga a instalação e configure backups, SMTP e segurança.
+- **Desenvolvedor:** consulte a arquitetura e o contrato OpenAPI da sua instalação.
+
+## O que está disponível
+
+O código atual inclui audiometria tonal e vocal, pacientes e histórico longitudinal, prontuários, triagem auditiva, imitanciometria e acompanhamento de dispositivos auditivos. Recursos de licenciamento e permissões podem alterar o que cada instalação disponibiliza.
+
+## Sobre esta documentação
+
+Os guias públicos são mantidos em `docs/` e publicados com Docusaurus. Planejamentos internos, históricos de implementação e arquivos de prontuários não integram o site público. Para propostas e problemas técnicos, use o [repositório do projeto](https://github.com/rhenanteix/audiogram).

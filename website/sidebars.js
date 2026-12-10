@@ -1,5 +1,8 @@
 module.exports = {
-  selfHosting: [
+  documentation: [
+    'introducao',
+    { type: 'category', label: 'Plataforma', collapsed: false, items: ['guias/primeiros-passos', 'guias/audiometria', 'guias/pacientes', 'guias/avaliacoes', 'guias/administracao'] },
+    { type: 'category', label: 'Desenvolvedores', collapsed: false, items: ['api/visao-geral', 'api/endpoints', 'desenvolvimento/ambiente', 'desenvolvimento/arquitetura', 'desenvolvimento/contribuicao', 'desenvolvimento/publicacao'] },
     {
       type: 'category',
       label: 'Self-Hosted',

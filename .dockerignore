@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/dist
+**/build
+**/.docusaurus
+**/.env
+**/.env.*
+**/__pycache__
+backend/data
+docs/prontuarios

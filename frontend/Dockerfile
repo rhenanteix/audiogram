@@ -1,17 +1,21 @@
 # ── Estágio 1: Build da aplicação React + TypeScript (Vite) ──────────────────
 FROM docker.io/library/node:20-alpine AS builder
 
-WORKDIR /app
+WORKDIR /app/frontend
 
 # Instala dependências aproveitando o cache de camadas do Docker
-COPY package.json package-lock.json ./
+COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 
 # Copia o código-fonte e executa a compilação otimizada de produção
-COPY . .
+COPY frontend/ ./
+COPY website/ /app/website/
+COPY docs/ /app/docs/
+COPY scripts/build-docs.mjs /app/scripts/build-docs.mjs
+RUN npm ci --prefix /app/website
 ARG VITE_API_URL=""
 ENV VITE_API_URL=${VITE_API_URL}
-RUN npm run build
+RUN npm run build:site
 
 # ── Estágio 2: Runtime seguro e leve com Nginx Unprivileged (Non-Root) ───────
 FROM docker.io/nginxinc/nginx-unprivileged:1.27-alpine AS production
@@ -21,10 +25,10 @@ FROM docker.io/nginxinc/nginx-unprivileged:1.27-alpine AS production
 ENV BACKEND_UPSTREAM=http://backend:8000
 
 # Copia o template de configuração (processado automaticamente com envsubst pelo entrypoint oficial)
-COPY nginx/default.conf.template /etc/nginx/templates/default.conf.template
+COPY frontend/nginx/default.conf.template /etc/nginx/templates/default.conf.template
 
 # Copia apenas os artefatos estáticos compilados com permissão do usuário não-root (nginx)
-COPY --from=builder --chown=nginx:nginx /app/dist /usr/share/nginx/html
+COPY --from=builder --chown=nginx:nginx /app/frontend/dist /usr/share/nginx/html
 
 USER nginx
 EXPOSE 8080

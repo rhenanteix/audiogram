@@ -1,5 +1,25 @@
 {
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
+  "buildCommand": "npm ci --prefix ../website && npm run build:site",
+  "outputDirectory": "dist",
+  "routes": [
+    {
+      "handle": "filesystem"
+    },
+    {
+      "src": "/docs",
+      "headers": {
+        "Location": "/docs/"
+      },
+      "status": 308
+    },
+    {
+      "src": "/docs/(.*)",
+      "dest": "/docs/404.html",
+      "status": 404
+    },
+    {
+      "src": "/(.*)",
+      "dest": "/index.html"
+    }
   ]
 }

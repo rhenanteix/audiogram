@@ -32,7 +32,7 @@ export default function Footer() {
           <ul>
             {content.footer.links.map((link) => (
               <li key={link.href}>
-                <Link to={link.href.startsWith('/') ? link.href : `/${link.href}`}>
+                <Link reloadDocument={link.href.startsWith('/docs')} to={link.href.startsWith('/') ? link.href : `/${link.href}`}>
                   {link.label}
                 </Link>
               </li>
