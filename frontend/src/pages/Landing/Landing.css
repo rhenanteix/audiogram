@@ -1674,11 +1674,11 @@
 .nav-dropdown__panel {
   position: absolute;
   top: calc(100% + 10px);
-  left: 50%;
-  transform: translate(-50%, 6px);
+  left: 0;
+  transform: translate(0, 6px);
   display: grid;
   gap: 28px;
-  min-width: 560px;
+  min-width: 480px;
   padding: 26px 28px;
   background: #fff;
   border: 1px solid var(--line);
@@ -1696,7 +1696,7 @@
   opacity: 1;
   visibility: visible;
   pointer-events: auto;
-  transform: translate(-50%, 0);
+  transform: translate(0, 0);
 }
 .nav-dropdown__panel--open .dd-item {
   animation: dd-in 0.3s ease both;
