@@ -960,6 +960,26 @@ class RevisaoAcompanhamento(Base):
         return f"<RevisaoAcompanhamento id={self.id_revisao} paciente={self.id_paciente} status={self.ds_status}>"
 
 
+# ── Contato / Lead da Landing ───────────────────────────────────────────────────
+
+class Contato(Base):
+    """Mensagem de contato da landing page (nome, sobrenome, email, empresa, tamanho da empresa)."""
+    __tablename__ = "audiogram_contatos"
+
+    id_contato = Column("id_contato", Integer, primary_key=True, index=True)
+    nm_primeiro_nome = Column("nm_primeiro_nome", String(100), nullable=False)
+    nm_sobrenome = Column("nm_sobrenome", String(100), nullable=False)
+    ds_email = Column("ds_email", String(200), nullable=False, index=True)
+    ds_empresa = Column("ds_empresa", String(200), nullable=True)
+    ds_tamanho_empresa = Column("ds_tamanho_empresa", String(50), nullable=True)
+    ds_observacao = Column("ds_observacao", Text, nullable=True)
+    fl_ativo = Column("fl_ativo", Integer, default=1, nullable=False)
+    dt_criacao = Column("dt_criacao", DateTime(timezone=True), server_default=func.now(), nullable=False)
+
+    def __repr__(self):
+        return f"<Contato id={self.id_contato} email={self.ds_email}>"
+
+
 # ── Relacionamentos reversos no Paciente ───────────────────────────────────────
 
 # (adicionados abaixo no final do bloco Paciente via edit separado se necessário)

@@ -1,6 +1,6 @@
 # app/api/v1/router.py
 from fastapi import APIRouter
-from app.api.v1 import auth, exames, home, tenants, prontuarios, system, onboarding, pacientes, triagem, imitanciometria, dispositivos
+from app.api.v1 import auth, exames, home, tenants, prontuarios, system, onboarding, pacientes, triagem, imitanciometria, dispositivos, contato
 
 api_router = APIRouter()
 
@@ -36,3 +36,6 @@ api_router.include_router(system.router)
 
 # Módulo 3 — Tenants / White-label
 api_router.include_router(tenants.router)
+
+# Módulo 4 — Contato / Lead da Landing Page
+api_router.include_router(contato.router)

@@ -1570,3 +1570,43 @@
   max-width: 760px;
   margin: 0 auto;
 }
+
+/* ---------- Botão de contato no Header ---------- */
+.nav-contact-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 12px 16px;
+  margin-top: 8px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-contact-btn:hover {
+  background: var(--blue);
+  color: #fff;
+  border-color: var(--blue);
+}
+
+.site-header--scrolled .nav-contact-btn {
+  display: none;
+}
+
+/* ---------- Contact Form Modal ---------- */
+.contact-form-modal .ant-modal-body {
+  padding: 0 !important;
+}
+
+.contact-form-modal .ant-form-item-label > label {
+  font-weight: 600;
+  color: var(--ink);
+  font-size: 14px;
+}
+

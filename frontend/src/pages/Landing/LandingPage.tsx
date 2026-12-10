@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import Header from './components/Header'
 import Hero from './components/Hero'
 import HowItWorks from './components/HowItWorks'
@@ -6,9 +6,12 @@ import Features from './components/Features'
 import OpenSource from './components/OpenSource'
 import FAQ from './components/FAQ'
 import Footer from './components/Footer'
+import ContactForm from './components/ContactForm'
 import './Landing.css'
 
 export default function LandingPage() {
+  const [contactModalOpen, setContactModalOpen] = useState(false)
+
   useEffect(() => {
     const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     const targets = document.querySelectorAll<HTMLElement>('.section')
@@ -36,14 +39,15 @@ export default function LandingPage() {
 
   return (
     <div className="landing">
-      <Header />
+      <Header onContactClick={() => setContactModalOpen(true)} />
       <main>
-        <Hero />
+        <Hero onContactClick={() => setContactModalOpen(true)} />
         <HowItWorks />
         <Features />
         <OpenSource />
         <FAQ />
       </main>
+      <ContactForm open={contactModalOpen} onClose={() => setContactModalOpen(false)} />
       <Footer />
     </div>
   )

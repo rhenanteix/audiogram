@@ -6,11 +6,11 @@ export const content = {
 
   nav: {
     links: [
-      { label: 'Funcionalidades', href: '#funcionalidades' },
+      { label: 'Soluções', href: '#solucoes' },
+      { label: 'Sobre a Plataforma', href: '#sobre' },
       { label: 'Open Source', href: '#codigo-aberto' },
-      { label: 'Como Funciona', href: '#como-funciona' },
       { label: 'Preços', href: '/pricing' },
-      { label: 'FAQ', href: '#faq' },
+      { label: 'Fale Conosco', href: '#contato' },
     ],
   },
 

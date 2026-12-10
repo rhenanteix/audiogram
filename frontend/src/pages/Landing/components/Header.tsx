@@ -2,7 +2,11 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { content } from '../content'
 
-export default function Header() {
+interface HeaderProps {
+  onContactClick?: () => void
+}
+
+export default function Header({ onContactClick }: HeaderProps) {
   const [scrolled, setScrolled] = useState(false)
   const [open, setOpen] = useState(false)
 
@@ -32,16 +36,43 @@ export default function Header() {
                 </li>
               ) : (
                 <li key={link.href}>
-                  <Link to={`/${link.href}`} onClick={() => setOpen(false)}>
+                  <a
+                    href={`#${link.href.replace('#', '')}`}
+                    onClick={() => setOpen(false)}
+                    onMouseDown={(e) => {
+                      e.preventDefault()
+                      window.location.href = link.href
+                    }}
+                  >
                     {link.label}
-                  </Link>
+                  </a>
                 </li>
               ),
+            )}
+            {onContactClick && (
+              <li key="contato">
+                <button
+                  type="button"
+                  onClick={() => { setOpen(false); onContactClick() }}
+                  className="nav-contact-btn"
+                >
+                  Fale Conosco
+                </button>
+              </li>
             )}
           </ul>
         </nav>
 
         <div className="site-header__actions">
+          {onContactClick && (
+            <button
+              type="button"
+              className="btn btn--primary btn--sm"
+              onClick={onContactClick}
+            >
+              Fale Conosco
+            </button>
+          )}
           <button
             type="button"
             className="nav-toggle"
