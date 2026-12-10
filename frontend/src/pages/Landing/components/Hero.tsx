@@ -62,15 +62,6 @@ export default function Hero({ onContactClick }: HeroProps) {
               </svg>
               {content.hero.secondaryCta}
             </a>
-            {onContactClick && (
-              <button
-                type="button"
-                className="btn btn--ghost btn--lg"
-                onClick={onContactClick}
-              >
-                <MailOutlined /> Fale Conosco
-              </button>
-            )}
           </motion.div>
 
           <motion.ul className="hero__signals" {...fade(0.34)}>
